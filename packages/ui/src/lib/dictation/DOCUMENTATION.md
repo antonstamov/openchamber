@@ -16,9 +16,13 @@ This module owns microphone capture, chunk conversion, ordered replay and the ru
 - The sender never forgets a stream silently: `cancel` and `clearAll` tell the server, because a stream left open there keeps the speech model loaded. A finished stream is dropped when its text arrives; a failed one is cancelled at once, since a retry replays into a new stream. Stopping capture flushes the microphone tail, which opens a stream when none exists, so a cancel stops capture first and drops the stream after it.
 - `stream_released` during a recording keeps the microphone and the buffered audio; the next segment or the confirm opens a new id and replays from the first segment. The released id, then the new one from before its connection, stay active, so a runtime switch still fails the recording and its audio never reaches another host by itself; a reconnect alone does not reopen it, because that would reload the model for a silent microphone.
 - Cancel ends a dictation in the client even while the socket is down: its pending start and finish are dropped, so a reconnect neither resends them nor keeps dialing for it, and a start that answers after the cancel reports nothing.
-- The microphone source preference (`default` or `built-in`) lives in the voice settings next to the other dictation preferences and defaults to `default`, so capture constraints stay exactly as before until the user opts in. `built-in` resolves through `enumerateDevices` to a `deviceId` exact match and falls back to the system default whenever no device can be identified or the exact match fails, so a missing headset never fails the recording.
+- The microphone source preference (`default` or `built-in`) is an Android-app-only setting: outside the native Android app (`getClientPlatform() !== 'android'`) capture coerces a saved `built-in` to `default` without enumerating devices, so the stored value never changes capture constraints there. On Android `built-in` resolves through `enumerateDevices` to a `deviceId` exact match and falls back to the system default whenever no device can be identified or the exact match fails, so a missing headset never fails the recording.
 
 ## Decisions
+
+### Why capture coerces `built-in` to `default` outside the Android app
+
+The stored preference syncs with the profile, so a value saved on Android follows the user to web, desktop and VS Code, where the picker is hidden but the stored value is still read at capture time. Coercing at the single capture entry (`acquireDictationMicrophoneStream`) instead of rewriting the stored value keeps the Android choice intact for the next Android session, while guaranteeing the saved value cannot change constraints anywhere else.
 
 ### Why the built-in microphone is picked by label and not by device order
 

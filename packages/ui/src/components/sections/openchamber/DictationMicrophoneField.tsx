@@ -10,7 +10,8 @@ export const DictationMicrophoneField: React.FC = () => {
     const dictationMicrophoneSource = useConfigStore((state) => state.dictationMicrophoneSource);
     const setDictationMicrophoneSource = useConfigStore((state) => state.setDictationMicrophoneSource);
 
-    // Android-only setting: other runtimes have no such choice and keep the system default.
+    // Native-Android-app-only setting (getClientPlatform() === 'android' means Capacitor Android,
+    // not mobile browsers): other runtimes keep the system default with no such choice.
     if (getClientPlatform() !== 'android') return null;
 
     return (
