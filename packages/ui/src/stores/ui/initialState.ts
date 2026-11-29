@@ -90,6 +90,7 @@ export const createInitialUIState = (): Pick<UIStore,
   | 'sessionSuggestionEnabled'
   | 'sessionWorkEnabled'
   | 'sessionWorkDoneHintEnabled'
+  | 'sessionWorkAutoDoneDays'
   | 'sessionReviewOfferEnabled'
   | 'sessionGoalEnabled'
   | 'sessionGoalChecker'
@@ -327,6 +328,7 @@ export const createInitialUIState = (): Pick<UIStore,
   sessionSuggestionEnabled: true,
   sessionWorkEnabled: true,
   sessionWorkDoneHintEnabled: true,
+  sessionWorkAutoDoneDays: 0,
   sessionReviewOfferEnabled: false,
   sessionGoalEnabled: true,
   sessionGoalChecker: 'small-model',

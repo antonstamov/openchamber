@@ -192,6 +192,7 @@ export interface UIStore {
   sessionSuggestionEnabled: boolean;
   sessionWorkEnabled: boolean;
   sessionWorkDoneHintEnabled: boolean;
+  sessionWorkAutoDoneDays: number;
   sessionReviewOfferEnabled: boolean;
   sessionGoalEnabled: boolean;
   sessionGoalChecker: SessionGoalChecker;
@@ -468,6 +469,7 @@ export interface UIStore {
   setSessionSuggestionEnabled: (value: boolean) => void;
   setSessionWorkEnabled: (value: boolean) => void;
   setSessionWorkDoneHintEnabled: (value: boolean) => void;
+  setSessionWorkAutoDoneDays: (days: number) => void;
   setSessionReviewOfferEnabled: (value: boolean) => void;
   setSessionGoalEnabled: (value: boolean) => void;
   setSessionGoalChecker: (value: SessionGoalChecker) => void;

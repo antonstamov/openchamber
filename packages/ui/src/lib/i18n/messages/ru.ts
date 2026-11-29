@@ -880,6 +880,7 @@ export const dict = {
   'sessions.sidebar.session.export.dialog.confirm': 'Экспорт',
   'sessions.sidebar.session.status.active': 'Сессия активна',
   'sessions.sidebar.session.status.unread': 'Непрочитанные обновления',
+  'sessions.sidebar.session.status.failed': 'Последний ход завершился с ошибкой',
   'sessions.sidebar.session.status.backgroundSubagent': 'Субагент работает в фоне',
   'sessions.sidebar.session.status.backgroundCommand': 'Команда выполняется в фоне',
   'sessions.sidebar.session.status.backgroundImage': 'Изображение создаётся в фоне',

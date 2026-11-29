@@ -14,6 +14,7 @@ export const createPreferenceActions: UIStoreSlice<
   | 'setSessionSuggestionEnabled'
   | 'setSessionWorkEnabled'
   | 'setSessionWorkDoneHintEnabled'
+  | 'setSessionWorkAutoDoneDays'
   | 'setSessionReviewOfferEnabled'
   | 'setSessionGoalEnabled'
   | 'setSessionGoalChecker'
@@ -137,6 +138,10 @@ export const createPreferenceActions: UIStoreSlice<
 
   setSessionWorkDoneHintEnabled: (value) => {
     set({ sessionWorkDoneHintEnabled: value });
+  },
+  setSessionWorkAutoDoneDays: (days) => {
+    const normalized = Number.isFinite(days) ? Math.max(0, Math.min(365, Math.round(days))) : 0;
+    set({ sessionWorkAutoDoneDays: normalized });
   },
 
   setSessionReviewOfferEnabled: (value) => {

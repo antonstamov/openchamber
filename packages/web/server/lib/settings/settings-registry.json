@@ -837,6 +837,9 @@
     "sessionWorkDoneHintEnabled": {
       "scope": "profile"
     },
+    "sessionWorkAutoDoneDays": {
+      "scope": "profile"
+    },
     "sessionReviewOfferEnabled": {
       "scope": "profile",
       "surfaces": [
