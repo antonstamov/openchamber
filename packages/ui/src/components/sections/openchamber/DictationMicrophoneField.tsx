@@ -2,12 +2,16 @@ import React from 'react';
 
 import { SettingsChipGroup, SettingsFieldRow } from '@/components/sections/shared/SettingsSection';
 import { useI18n } from '@/lib/i18n';
+import { getClientPlatform } from '@/lib/platform';
 import { useConfigStore } from '@/stores/useConfigStore';
 
 export const DictationMicrophoneField: React.FC = () => {
     const { t } = useI18n();
     const dictationMicrophoneSource = useConfigStore((state) => state.dictationMicrophoneSource);
     const setDictationMicrophoneSource = useConfigStore((state) => state.setDictationMicrophoneSource);
+
+    // Android-only setting: other runtimes have no such choice and keep the system default.
+    if (getClientPlatform() !== 'android') return null;
 
     return (
         <SettingsFieldRow
