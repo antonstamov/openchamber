@@ -17,6 +17,7 @@ import { uiBlocksI18n } from './ui-blocks.i18n';
 import { updateDialogCanaryI18n } from './update-dialog-canary.i18n';
 import { updateIdleI18n } from './update-idle.i18n';
 import { aboutReleaseNotesI18n } from './about-release-notes.i18n';
+import { connectionUnavailableI18n } from './connection-unavailable.i18n';
 import { updateCheckErrorsI18n } from './update-check-errors.i18n';
 import { secretRequestI18n } from './secret-request.i18n';
 import { questionsInChatI18n } from './questions-in-chat.i18n';
@@ -223,6 +224,7 @@ export const dict = {
   ...updateDialogCanaryI18n.ru,
   ...updateIdleI18n.ru,
   ...aboutReleaseNotesI18n.ru,
+  ...connectionUnavailableI18n.ru,
   ...updateCheckErrorsI18n.ru,
   ...secretRequestI18n.ru,
   ...questionsInChatI18n.ru,
@@ -1686,6 +1688,7 @@ export const dict = {
   'contextPanel.browser.crashed': 'Эта страница перестала отвечать',
   'contextPanel.browser.crashedHint': 'Страница аварийно завершалась несколько раз подряд. Перезагрузите, чтобы попробовать ещё раз.',
   'contextPanel.browser.devServers.title': 'Запущенные dev-серверы',
+  'contextPanel.browser.devServers.otherFolders': 'Другие',
   'projectActions.toast.multipleServers': 'Запустилось несколько серверов — выберите один в панели браузера',
   'contextPanel.browser.devServers.justStarted': 'Только что запущенные',
   'contextPanel.browser.devServers.unavailable': 'Не удалось проверить запущенные dev-серверы.',
