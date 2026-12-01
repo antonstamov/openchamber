@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { afterEach, beforeEach, expect, test } from 'bun:test';
 
 import {
     acquireDictationMicrophoneStream,
@@ -69,7 +69,31 @@ const withMediaDevices = (devices: {
     return calls;
 };
 
+const setClientPlatform = (platform: 'android' | 'web'): void => {
+    const value = platform === 'android'
+        ? { Capacitor: { getPlatform: () => 'android', isNativePlatform: () => true } }
+        : {};
+    Object.defineProperty(globalThis, 'window', { configurable: true, value });
+};
+
+let previousWindow: unknown;
+let hadWindow = false;
+
+beforeEach(() => {
+    hadWindow = 'window' in globalThis;
+    previousWindow = (globalThis as { window?: unknown }).window;
+});
+
+afterEach(() => {
+    if (hadWindow) {
+        Object.defineProperty(globalThis, 'window', { configurable: true, writable: true, value: previousWindow });
+    } else {
+        Reflect.deleteProperty(globalThis, 'window');
+    }
+});
+
 test('records with the built-in device id when one is visible', async () => {
+    setClientPlatform('android');
     const calls = withMediaDevices({
         enumerateDevices: async () => [
             { deviceId: 'bt', kind: 'audioinput', label: 'Bluetooth Headset' },
@@ -84,6 +108,7 @@ test('records with the built-in device id when one is visible', async () => {
 });
 
 test('falls back to the system default when no device is visible', async () => {
+    setClientPlatform('android');
     const calls = withMediaDevices({
         enumerateDevices: async () => [],
         getUserMedia: async () => 'stream',
@@ -95,6 +120,7 @@ test('falls back to the system default when no device is visible', async () => {
 });
 
 test('falls back to the system default without enumerateDevices', async () => {
+    setClientPlatform('android');
     const calls = withMediaDevices({
         enumerateDevices: undefined,
         getUserMedia: async () => 'stream',
@@ -106,6 +132,7 @@ test('falls back to the system default without enumerateDevices', async () => {
 });
 
 test('retries with the system default when the exact device is gone', async () => {
+    setClientPlatform('android');
     const calls = withMediaDevices({
         enumerateDevices: async () => [{ deviceId: 'gone', kind: 'audioinput', label: 'Built-in Microphone' }],
         getUserMedia: async (constraints) => {
@@ -135,6 +162,23 @@ test('never enumerates for the default source', async () => {
     });
 
     await acquireDictationMicrophoneStream('default');
+
+    expect(enumerated).toBe(false);
+    expect(calls).toEqual([{ audio: buildDictationAudioConstraints() }]);
+});
+
+test('ignores a saved built-in source outside the Android app', async () => {
+    setClientPlatform('web');
+    let enumerated = false;
+    const calls = withMediaDevices({
+        enumerateDevices: async () => {
+            enumerated = true;
+            return [{ deviceId: 'builtin', kind: 'audioinput', label: 'Built-in Microphone' }];
+        },
+        getUserMedia: async () => 'stream',
+    });
+
+    await acquireDictationMicrophoneStream('built-in');
 
     expect(enumerated).toBe(false);
     expect(calls).toEqual([{ audio: buildDictationAudioConstraints() }]);

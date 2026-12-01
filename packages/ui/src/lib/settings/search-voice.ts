@@ -1,3 +1,4 @@
+import { getClientPlatform } from '@/lib/platform';
 import { useConfigStore } from '@/stores/useConfigStore';
 import type { SettingsSearchItem } from './search';
 
@@ -29,7 +30,7 @@ export const VOICE_SEARCH_ITEMS: readonly SettingsSearchItem[] = [
     keywords: ['stt', 'dictation', 'microphone', 'bluetooth', 'headset', 'built-in', 'microphone source'],
     isAvailable: (ctx) => {
       const state = ctx.voiceSettings ?? useConfigStore.getState();
-      return state.dictationEnabled;
+      return state.dictationEnabled && getClientPlatform() === 'android';
     },
   },
   {

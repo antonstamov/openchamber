@@ -1,3 +1,5 @@
+import { getClientPlatform } from '@/lib/platform';
+
 export type DictationMicrophoneSource = 'default' | 'built-in';
 
 export const DICTATION_MICROPHONE_SOURCE_STORAGE_KEY = 'dictationMicrophoneSource';
@@ -76,10 +78,15 @@ export const acquireDictationMicrophoneStream = async (
     if (!mediaDevices || !mediaDevices.getUserMedia) {
         throw new Error('Microphone capture is not supported in this environment');
     }
-    if (preference !== 'built-in') {
+    // The built-in source is an Android-app-only setting; a saved 'built-in'
+    // value outside the Android app must not change capture constraints.
+    const effectivePreference: DictationMicrophoneSource = preference === 'built-in' && getClientPlatform() === 'android'
+        ? 'built-in'
+        : 'default';
+    if (effectivePreference !== 'built-in') {
         return requestDefaultMicrophone(mediaDevices);
     }
-    const deviceId = await resolveDictationMicrophoneDeviceId(preference);
+    const deviceId = await resolveDictationMicrophoneDeviceId(effectivePreference);
     if (!deviceId) {
         return requestDefaultMicrophone(mediaDevices);
     }

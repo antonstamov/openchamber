@@ -152,7 +152,11 @@ test('stopping does not wait for the audio context to close', async () => {
     expect(stoppedTracks).toEqual(['track']);
 });
 
-test('passes the built-in device id to getUserMedia', async () => {    Object.defineProperty(globalThis.navigator, 'mediaDevices', {
+test('passes the built-in device id to getUserMedia', async () => {    Object.defineProperty(globalThis.window, 'Capacitor', {
+        configurable: true,
+        value: { getPlatform: () => 'android', isNativePlatform: () => true },
+    });
+    Object.defineProperty(globalThis.navigator, 'mediaDevices', {
         configurable: true,
         value: {
             enumerateDevices: async () => [
