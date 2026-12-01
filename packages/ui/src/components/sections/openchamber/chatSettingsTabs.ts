@@ -52,6 +52,7 @@ const SEARCH_TARGET_TABS = new Map<string, ChatSettingsTab>([
   ['chat.draft-starters-visible', 'assistance'],
   ['chat.session-recap', 'assistance'],
   ['chat.session-suggestion', 'assistance'],
+  ['sessions.work-done-hint', 'assistance'],
   ['chat.session-review-offer', 'assistance'],
   ['chat.session-goal', 'assistance'],
   ['chat.session-goal-checker', 'assistance'],

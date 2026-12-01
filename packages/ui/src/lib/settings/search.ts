@@ -621,7 +621,7 @@ const SETTINGS_SEARCH_ITEMS: readonly SettingsSearchItem[] = [
   ...SESSION_COST_SEARCH_ITEMS,
   {
     id: 'sessions.work-done-hint',
-    page: 'sessions',
+    page: 'chat',
     titleKey: 'settings.openchamber.sessionWork.field.doneHint',
     descriptionKey: 'settings.openchamber.sessionWork.field.doneHintInfo',
     keywords: ['in work', 'done', 'looks done', 'hint', 'banner', 'composer', 'mark done'],

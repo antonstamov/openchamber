@@ -156,6 +156,37 @@ describe('ChatSettings', () => {
     }
   });
 
+  test('search reaches the done hint on the chat page and opens the Assistance tab', async () => {
+    const t = (key: I18nKey): string => key;
+    const result = buildSettingsSearchResults({ query: 'looks done', runtimeCtx, t, getPageTitle: (page) => `${page}-page` })
+      .find((item) => item.id === 'sessions.work-done-hint');
+    expect(result?.page).toBe('chat');
+    expect(chatSettingsTabForSearchTarget('sessions.work-done-hint')).toBe('assistance');
+    useChatSettingsTabStore.setState({ tab: 'assistance' });
+    await act(async () => root.render(<I18nProvider><ChatSettings /></I18nProvider>));
+
+    const field = host.querySelector('[data-settings-item="sessions.work-done-hint"]');
+    if (!field) throw new Error('Missing done hint setting');
+  });
+
+  test('the done hint checkbox on the Assistance tab toggles the store', async () => {
+    useChatSettingsTabStore.setState({ tab: 'assistance' });
+    const previous = useUIStore.getState().sessionWorkDoneHintEnabled;
+    useUIStore.setState({ sessionWorkDoneHintEnabled: false });
+    try {
+      await act(async () => root.render(<I18nProvider><ChatSettings /></I18nProvider>));
+      const row = host.querySelector('[data-settings-item="sessions.work-done-hint"]');
+      if (!row) throw new Error('Missing done hint setting');
+      const checkbox = row.querySelector<HTMLElement>('[role="checkbox"]');
+      if (!checkbox) throw new Error('Missing done hint checkbox');
+      expect(checkbox.getAttribute('aria-label')).toBe('Show the done hint in the composer');
+      await act(async () => checkbox.click());
+      expect(useUIStore.getState().sessionWorkDoneHintEnabled).toBe(true);
+    } finally {
+      useUIStore.setState({ sessionWorkDoneHintEnabled: previous });
+    }
+  });
+
   test('search reaches the approval text field and edits or clears its value', async () => {
     const t = (key: I18nKey): string => key;
     const result = buildSettingsSearchResults({ query: 'lgtm', runtimeCtx, t, getPageTitle: (page) => `${page}-page` })

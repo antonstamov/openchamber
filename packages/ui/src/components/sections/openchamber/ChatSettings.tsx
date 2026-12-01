@@ -36,6 +36,7 @@ import { DEFAULT_SELECTION_APPROVAL_TEXT, useUIStore, type ChatWidth, type Docum
 
 import { MessageSearchSettings } from './MessageSearchSettings';
 import { SessionGoalCheckerField, SessionGoalMaxTurnsField } from './SessionGoalCheckerField';
+import { SessionDoneHintField } from './SessionDoneHintField';
 import { chatSettingsTabAnchors, useChatSettingsTabStore, type ChatSettingsTab } from './chatSettingsTabs';
 
 type ChipOption<T extends string> = { id: T; labelKey: I18nKey };
@@ -696,6 +697,7 @@ const AssistanceTab: React.FC = () => {
           ariaLabel={t('settings.openchamber.visual.field.sessionSuggestionAria')}
           settingsItem="chat.session-suggestion"
         />
+        <SessionDoneHintField />
         {isVSCode ? null : (
           <SettingsCheckboxRow
             checked={jevAvailable && sessionReviewOfferEnabled}
