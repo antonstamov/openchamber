@@ -29,13 +29,13 @@ import { type useFileViewModes } from './useFilePreviewModes';
 import { useRuntimeAPIs } from '@/hooks/useRuntimeAPIs';
 import { useI18n } from '@/lib/i18n';
 
-export function useArtifactPreview({ draft, fileAssets, fileDocument, fileFreshness, fileKinds, fileSaving, imageFullscreen, imageNavigation, layout, tabs, viewModes, files, t }: {
-  draft: Pick<ReturnType<typeof useFileDraft>, 'draftContent' | 'setDraftContent'>;
+export function useArtifactPreview({ draft, fileSaving, fileAssets, fileDocument, fileFreshness, fileKinds, imageFullscreen, imageNavigation, layout, tabs, viewModes, files, t }: {
+  draft: Pick<ReturnType<typeof useFileDraft>, 'draftContent'>;
+  fileSaving: Pick<ReturnType<typeof useFileSaving>, 'editDraft' | 'readFile'>;
   fileAssets: Pick<ReturnType<typeof useFileAssets>, 'assetAuthErrorFallback' | 'binaryFileActions' | 'downloadButton' | 'imageSrc' | 'isPdfAssetAuthLoading' | 'loadDataBytes' | 'loadOfficeBytes' | 'maxDataBytes' | 'pdfSrc' | 'rawAsset' | 'saveOfficeBytes' | 'tableDelimiter'>;
   fileDocument: Pick<ReturnType<typeof useFileDocument>, 'artifactSize' | 'contentDetectedBinary' | 'fileContent' | 'fileContentRevision' | 'fileError' | 'fileLoading'>;
   fileFreshness: Pick<ReturnType<typeof useFileFreshness>, 'reloadSelectedFile'>;
   fileKinds: Pick<ReturnType<typeof useFileKinds>, 'canEdit' | 'isMermaid' | 'isNotebook' | 'isSelectedFont' | 'isSelectedImage' | 'isSelectedMedia' | 'isSelectedPdf' | 'isSelectedVideo' | 'isSvgSource' | 'isTable' | 'isUnsupportedBinary'>;
-  fileSaving: Pick<ReturnType<typeof useFileSaving>, 'readFile'>;
   imageFullscreen: Pick<ReturnType<typeof useFileImageFullscreen>, 'available' | 'setOpen'>;
   imageNavigation: Pick<ReturnType<typeof useFileImageNavigation>, 'imageNeighbors'>;
   layout: Pick<ReturnType<typeof useFileLayout>, 'suppressFileLoadingIndicator'>;
@@ -44,7 +44,8 @@ export function useArtifactPreview({ draft, fileAssets, fileDocument, fileFreshn
   files: ReturnType<typeof useRuntimeAPIs>['files'];
   t: ReturnType<typeof useI18n>['t'];
 }) {
-  const { draftContent, setDraftContent } = draft;
+  const { draftContent } = draft;
+  const { editDraft } = fileSaving;
   const { assetAuthErrorFallback, binaryFileActions, downloadButton, imageSrc, isPdfAssetAuthLoading, loadDataBytes, loadOfficeBytes, maxDataBytes, pdfSrc, rawAsset, saveOfficeBytes, tableDelimiter } = fileAssets;
   const { artifactSize, contentDetectedBinary, fileContent, fileContentRevision, fileError, fileLoading } = fileDocument;
   const { reloadSelectedFile } = fileFreshness;
@@ -70,7 +71,7 @@ export function useArtifactPreview({ draft, fileAssets, fileDocument, fileFreshn
     binaryTextRequestRef.current = request;
     setBinaryText({ path, content: null, loading: true, error: null });
     void readFile(path).then(
-      (content) => {
+      ({ content }) => {
         if (binaryTextRequestRef.current !== request) {
           return;
         }
@@ -186,7 +187,7 @@ export function useArtifactPreview({ draft, fileAssets, fileDocument, fileFreshn
           content={canEdit ? draftContent : fileContent}
           delimiter={tableDelimiter}
           sizeBytes={artifactSize}
-          onContentChange={canEdit ? setDraftContent : undefined}
+          onContentChange={canEdit ? editDraft : undefined}
         />,
       );
     }

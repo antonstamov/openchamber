@@ -1,3 +1,4 @@
+import { fetchWithOutboundProxy } from './outbound-proxy.js';
 import { spawnSync } from 'child_process';
 import crypto from 'crypto';
 import fs from 'fs';
@@ -9,7 +10,6 @@ import { fetchUpdateNotes } from './changelog/update-notes.js';
 import { compareVersions } from './version-order.js';
 import { isUsageReportingAllowed } from './usage-reporting.js';
 import { getSpawnSyncBaseOptions, spawnPackageManagerProbe } from './package-manager-probe.js';
-
 import { resolveNpmRegistryRequest } from './npm/npm-registry-config.js';
 import type { JsonObject, JsonValue } from './shared/json-values.js';
 
@@ -160,7 +160,7 @@ const FORK_ANDROID_APK_RE = /^OpenChamber-(\d+\.\d+\.\d+)-\d+-android\.apk$/;
  */
 async function fetchForkAndroidApk() {
   try {
-    const response = await fetch(`${GITHUB_RELEASES_API_URL}/latest`, {
+    const response = await fetchWithOutboundProxy(`${GITHUB_RELEASES_API_URL}/latest`, {
       headers: {
         Accept: 'application/vnd.github+json',
         'User-Agent': 'openchamber-update-check',
@@ -207,7 +207,7 @@ async function checkForUpdatesFromApi(currentVersion: VersionValue, options: Upd
       reportUsage,
     };
 
-    const response = await fetch(UPDATE_CHECK_URL, {
+    const response = await fetchWithOutboundProxy(UPDATE_CHECK_URL, {
       method: 'POST',
       headers: {
         Accept: 'application/json',
@@ -830,7 +830,7 @@ export function readUpdateChannel(currentVersion = getCurrentVersion()) {
 async function fetchDistTags() {
   try {
     const request = resolveNpmRegistryRequest(PACKAGE_NAME);
-    const response = await fetch(request.url, {
+    const response = await fetchWithOutboundProxy(request.url, {
       headers: { Accept: 'application/json', ...request.headers },
       signal: AbortSignal.timeout(10000),
     });
@@ -851,7 +851,7 @@ export async function fetchRequiredOpenCodeVersion(version: VersionValue) {
   if (!target) return null;
   try {
     const request = resolveNpmRegistryRequest(PACKAGE_NAME, target);
-    const response = await fetch(request.url, {
+    const response = await fetchWithOutboundProxy(request.url, {
       headers: { Accept: 'application/json', ...request.headers },
       signal: AbortSignal.timeout(10000),
     });
@@ -870,7 +870,7 @@ async function getLatestVersion() {
 }
 
 async function fetchChangelogNotes(fromVersion: VersionValue, toVersion: VersionValue) {
-  return (await fetchUpdateNotes<VersionValue>(fromVersion, toVersion, compareVersions)) ?? undefined;
+  return (await fetchUpdateNotes<VersionValue>(fromVersion, toVersion, compareVersions, { fetch: fetchWithOutboundProxy })) ?? undefined;
 }
 
 /**
@@ -880,7 +880,7 @@ async function fetchChangelogNotes(fromVersion: VersionValue, toVersion: Version
  */
 async function checkForkWebUpdate(currentVersion: VersionValue) {
   try {
-    const response = await fetch(`${GITHUB_RELEASES_API_URL}/latest`, {
+    const response = await fetchWithOutboundProxy(`${GITHUB_RELEASES_API_URL}/latest`, {
       headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'openchamber-update-check' },
       signal: AbortSignal.timeout(10000),
     });

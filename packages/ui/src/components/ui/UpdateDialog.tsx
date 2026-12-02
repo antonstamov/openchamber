@@ -20,7 +20,7 @@ import { formatCanaryBuild, parseCanaryVersion } from '@/lib/updateChannel';
 import { formatReleaseDate, linkReleaseNoteMentions, parseReleaseNotesMarkdown, type ReleaseNotesContent } from '@/components/update/releaseNotes';
 import { ReleaseNotesBody } from '@/components/update/ReleaseNotesBody';
 
-type WebUpdateState = 'idle' | 'updating' | 'restarting' | 'reconnecting' | 'error';
+type WebUpdateState = 'idle' | 'updating' | 'restarting' | 'reconnecting' | 'error' | 'failed';
 
 interface UpdateDialogProps {
   open: boolean;
@@ -167,6 +167,7 @@ export const UpdateDialog: React.FC<UpdateDialogProps> = ({
   const [webUpdateState, setWebUpdateState] = useState<WebUpdateState>('idle');
   const [webError, setWebError] = useState<string | null>(null);
   const [webManualCommand, setWebManualCommand] = useState<string | null>(null);
+  const [stillRunningVersion, setStillRunningVersion] = useState<string | null>(null);
 
   const releaseUrl = info?.version
     ? (info.releaseUrl || `${GITHUB_RELEASES_URL}/tag/${parseCanaryVersion(info.version) ? 'canary' : `v${info.version}`}`)
@@ -204,6 +205,7 @@ export const UpdateDialog: React.FC<UpdateDialogProps> = ({
       setWebUpdateState('idle');
       setWebError(null);
       setWebManualCommand(null);
+      setStillRunningVersion(null);
     }
   }, [open]);
 
@@ -245,6 +247,9 @@ export const UpdateDialog: React.FC<UpdateDialogProps> = ({
     } else if (applied.status === 'failed') {
       setWebUpdateState('error');
       setWebError(applied.error);
+    } else if (applied.status === 'install-failed') {
+      setWebUpdateState('failed');
+      setStillRunningVersion(applied.currentVersion || info?.currentVersion || '');
     } else if (applied.stage === 'restart') {
       setWebUpdateState('error');
       setWebError(t('updateDialog.error.restartFailed'));
@@ -262,7 +267,10 @@ export const UpdateDialog: React.FC<UpdateDialogProps> = ({
     void handleOpenExternal(mobileUpdateUrl);
   }, [handleOpenExternal, mobileUpdateUrl]);
 
-  const isWebUpdating = webUpdateState !== 'idle' && webUpdateState !== 'error';
+  const isWebUpdating = webUpdateState !== 'idle' && webUpdateState !== 'error' && webUpdateState !== 'failed';
+  const installFailure = webUpdateState === 'failed' && stillRunningVersion !== null
+    ? t('updateDialog.error.installFailed', { version: describeVersion(stillRunningVersion, info?.version) })
+    : null;
 
   const changelog = useMemo<ParsedChangelog | null>(() => {
     if (!info?.body) {
@@ -418,7 +426,7 @@ export const UpdateDialog: React.FC<UpdateDialogProps> = ({
             </div>
           )}
 
-          {isWebRuntime && info?.packageManager !== 'electron' && info?.installBlocked !== 'manual-install' && webUpdateState === 'error' && (
+          {isWebRuntime && info?.packageManager !== 'electron' && info?.installBlocked !== 'manual-install' && (webUpdateState === 'error' || webUpdateState === 'failed') && (
             <div className="space-y-2 mt-4">
               <div className="flex items-center gap-2 typography-meta text-muted-foreground">
                 <Icon name="terminal" className="h-4 w-4" />
@@ -479,9 +487,9 @@ export const UpdateDialog: React.FC<UpdateDialogProps> = ({
             </p>
           )}
 
-          {(error || webError || idleFailure) && (
+          {(error || webError || installFailure || idleFailure) && (
             <div className="p-3 mt-4 bg-[var(--status-error-background)] border border-[var(--status-error-border)] rounded-lg">
-              <p className="text-sm text-[var(--status-error)]">{error || webError || idleFailure}</p>
+              <p className="text-sm text-[var(--status-error)]">{error || webError || installFailure || idleFailure}</p>
             </div>
           )}
         </div>
@@ -575,7 +583,16 @@ export const UpdateDialog: React.FC<UpdateDialogProps> = ({
               </Button>
             )}
 
-            {isWebRuntime && !isWebUpdating && !desktopHostInstall && (
+            {isWebRuntime && webUpdateState === 'failed' && (
+              <button
+                onClick={() => onOpenChange(false)}
+                className="flex items-center justify-center gap-2 px-5 py-2 rounded-md text-sm font-medium border border-[var(--border)] text-foreground hover:bg-[var(--interactive-hover)] transition-colors"
+              >
+                {t('dialog.common.actions.close')}
+              </button>
+            )}
+
+            {isWebRuntime && !isWebUpdating && webUpdateState !== 'failed' && !desktopHostInstall && (
               <button
                 onClick={handleWebUpdate}
                 disabled={needsNewerOpenCode}

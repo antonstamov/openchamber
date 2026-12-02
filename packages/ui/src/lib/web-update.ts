@@ -19,7 +19,7 @@ const checkResponse = z.object({
 const healthResponse = z.object({
   openchamberVersion: z.string().min(1).optional(),
 });
-const errorResponse = z.object({ error: z.string(), code: z.string().optional() });
+const errorResponse = z.object({ error: z.string(), code: z.string().optional(), currentVersion: z.string().optional() });
 
 /**
  * Whether the restarted server really serves the new interface, not just the
@@ -89,7 +89,8 @@ type UpdateStallStage = 'install' | 'restart' | 'serve';
 type AppliedResult =
   | { status: 'applied' }
   | ({ status: 'timeout' } & Partial<{ stage: UpdateStallStage; manualCommand: string } & RestartManagerInfo>)
-  | { status: 'failed'; error: string };
+  | { status: 'failed'; error: string }
+  | { status: 'install-failed'; currentVersion?: string };
 
 export async function installWebUpdate(fetchUpdate = runtimeFetch): Promise<InstallResult> {
   try {
@@ -168,6 +169,9 @@ export async function waitForUpdateApplied(
         const parsed = errorResponse.safeParse(await response.json().catch(() => null));
         if (parsed.success && parsed.data.code === 'DESKTOP_UPDATE_RESTART_FAILED') {
           return { status: 'failed', error: parsed.data.error };
+        }
+        if (parsed.success && parsed.data.code === 'UPDATE_INSTALL_FAILED') {
+          return { status: 'install-failed', currentVersion: parsed.data.currentVersion };
         }
         if (target.owner === 'package-manager' && (response.status === 401 || response.status === 403)) {
           const probe = await isRestartedServerServingUI(fetchUpdate, signal, { previousVersion });

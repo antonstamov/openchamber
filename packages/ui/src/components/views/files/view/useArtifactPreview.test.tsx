@@ -27,7 +27,7 @@ const file = (path: string): FileNode => ({
 });
 
 const args = (overrides: Partial<Omit<Args, 't'>> & { selectedPath: string; sniffed: boolean; size: number | null; readFile: Args['fileSaving']['readFile'] }): Omit<Args, 't'> => ({
-  draft: { draftContent: '', setDraftContent: () => {} },
+  draft: { draftContent: '' },
   fileAssets: {
     assetAuthErrorFallback: '',
     binaryFileActions: <span />,
@@ -64,7 +64,7 @@ const args = (overrides: Partial<Omit<Args, 't'>> & { selectedPath: string; snif
     isTable: false,
     isUnsupportedBinary: true,
   },
-  fileSaving: { readFile: overrides.readFile },
+  fileSaving: { readFile: overrides.readFile, editDraft: () => {} },
   imageFullscreen: { available: false, setOpen: () => {} },
   imageNavigation: { imageNeighbors: null },
   layout: { suppressFileLoadingIndicator: false },
@@ -117,10 +117,10 @@ afterEach(async () => {
 
 describe('useArtifactPreview binary-as-text override', () => {
   test('a sniffed-as-binary text file offers Show as text, an extension binary does not', async () => {
-    await render(args({ selectedPath: '/repo/app.log', sniffed: true, size: 100, readFile: async () => '' }));
+    await render(args({ selectedPath: '/repo/app.log', sniffed: true, size: 100, readFile: async () => ({ content: '' }) }));
     expect(buttonWithText('Show as text')).not.toBeNull();
 
-    await render(args({ selectedPath: '/repo/app.bin', sniffed: false, size: 100, readFile: async () => '' }));
+    await render(args({ selectedPath: '/repo/app.bin', sniffed: false, size: 100, readFile: async () => ({ content: '' }) }));
     expect(buttonWithText('Show as text')).toBeNull();
     expect(container?.textContent).toContain('Download');
   });
@@ -133,7 +133,7 @@ describe('useArtifactPreview binary-as-text override', () => {
       size: 100,
       readFile: async (path) => {
         read.push(path);
-        return 'line one\nline two';
+        return { content: 'line one\nline two' };
       },
     }));
     const button = buttonWithText('Show as text');
@@ -162,7 +162,7 @@ describe('useArtifactPreview binary-as-text override', () => {
       selectedPath: '/repo/app.log',
       sniffed: true,
       size: 100,
-      readFile: async () => 'logged',
+      readFile: async () => ({ content: 'logged' }),
     });
     await render(shown);
     const button = buttonWithText('Show as text');
@@ -171,14 +171,14 @@ describe('useArtifactPreview binary-as-text override', () => {
     await act(async () => {});
     expect(container?.querySelector('pre')?.textContent).toBe('logged');
 
-    await render(args({ selectedPath: '/repo/other.log', sniffed: true, size: 50, readFile: async () => 'other' }));
+    await render(args({ selectedPath: '/repo/other.log', sniffed: true, size: 50, readFile: async () => ({ content: 'other' }) }));
     expect(container?.querySelector('pre')).toBeNull();
     expect(buttonWithText('Show as text')).not.toBeNull();
   });
 
   test('a late first read resolving after a switch is discarded', async () => {
-    let releaseA!: (content: string) => void;
-    const pendingA = new Promise<string>((resolve) => {
+    let releaseA!: (result: { content: string }) => void;
+    const pendingA = new Promise<{ content: string }>((resolve) => {
       releaseA = resolve;
     });
     await render(args({ selectedPath: '/repo/a.log', sniffed: true, size: 10, readFile: () => pendingA }));
@@ -186,9 +186,9 @@ describe('useArtifactPreview binary-as-text override', () => {
     if (!button) throw new Error('no Show as text button');
     await click(button);
 
-    await render(args({ selectedPath: '/repo/b.log', sniffed: true, size: 10, readFile: async () => 'bee' }));
+    await render(args({ selectedPath: '/repo/b.log', sniffed: true, size: 10, readFile: async () => ({ content: 'bee' }) }));
     await act(async () => {
-      releaseA('ay');
+      releaseA({ content: 'ay' });
       await pendingA;
     });
     expect(container?.querySelector('pre')).toBeNull();
