@@ -65,6 +65,7 @@ import { pluginsGridI18n } from './plugins-grid.i18n';
 import { integrationsCatalogI18n } from './integrations-catalog.i18n';
 import { diffFindI18n } from './diff-find.i18n';
 import { diffReviewedI18n } from './diff-reviewed.i18n';
+import { gitRepositoriesI18n } from './git-repositories.i18n';
 import { contextWindowI18n } from './context-window.i18n';
 import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
@@ -210,6 +211,7 @@ export const dict = {
   ...integrationsCatalogI18n['tr'],
   ...diffFindI18n['tr'],
   ...diffReviewedI18n['tr'],
+  ...gitRepositoriesI18n['tr'],
   ...contextWindowI18n['tr'],
   ...markdownOutlineI18n['tr'],
   ...markdownGithubI18n['tr'],
@@ -401,6 +403,7 @@ export const dict = {
   'mobile.sessions.showMore': '{count} tane daha göster',
   'mobile.sessions.search.section.archived': 'Arşivlenenler',
   'mobile.sessions.clearSearchAria': 'Aramayı temizle',
+  'mobile.sessions.showAllAria': 'Tüm session\'ları göster',
   'mobile.header.noProject': 'Bir proje seç',
   'mobile.header.activeSession': 'Etkin session',
   'mobile.header.noSession': 'Etkin session yok',
@@ -1190,7 +1193,7 @@ export const dict = {
   'gitView.stashes.actions.pop': 'Pop',
   'gitView.stashes.actions.stashCurrent': 'Mevcut değişiklikleri stash et',
   'gitView.stashes.actions.stashCurrentWithCount': '{count} dosyayı stash et',
-  'gitView.stashes.confirm.drop': '{ref} drop edilsin mi?',
+  'gitView.stashes.confirm.drop': '{name} drop edilsin mi?',
   'gitView.stashes.description': 'Bu repository\'nin Git stash\'lerini kaydedin, geri yükleyin ve temizleyin.',
   'gitView.stashes.empty.list': 'Henüz stash yok.',
   'gitView.stashes.empty.search': 'Eşleşen stash yok.',
@@ -1658,6 +1661,7 @@ export const dict = {
   'sidebarFilesTree.toast.revealFailed': 'Yol gösterilemedi',
   'sidebarFilesTree.toast.filenameRequired': 'Dosya adı gerekli',
   'sidebarFilesTree.toast.writeNotSupported': 'Yazma desteklenmiyor',
+  'sidebarFilesTree.toast.createNotSupported': 'Bu sunucu dosyaları güvenli biçimde oluşturamıyor. Yeni Dosya\'yı kullanmak için oradaki OpenChamber\'ı güncelleyin',
   'sidebarFilesTree.toast.fileCreated': 'Dosya oluşturuldu',
   'sidebarFilesTree.toast.operationFailed': 'İşlem başarısız',
   'sidebarFilesTree.toast.uploaded': 'Dosyalar karşıya yüklendi',
@@ -3156,6 +3160,7 @@ export const dict = {
   'relayConnection.limitReached.title': "Relay bağlantıyı reddetti",
   'relayConnection.limitReached.description': "Bu instance için çok fazla cihaz veya yeniden bağlanma var. Başka bir cihazda OpenChamber'ı kapatın ya da bir dakika bekleyip yeniden deneyin.",
   'relayConnection.limitReached.retry': "Yeniden dene",
+  'miniChat.window.title': 'Mini Sohbet',
   'miniChat.header.newSession': 'Yeni session',
   'miniChat.header.session': 'Session',
   'miniChat.header.defaultAgent': 'Varsayılan agent',
@@ -3784,7 +3789,7 @@ export const dict = {
   'gitView.hydration.identity': 'Bu sunucu için kimlik',
   'gitView.hydration.authorizationNeeded': 'Bazı submodule\'ler veya LFS dosyaları, OpenChamber\'ın henüz ulaşamadığı sunucularda. Her biri için bir kimlik seçip yeniden indirin.',
   'gitView.hydration.chooseEndpoint': 'Bir sunucu seçin',
-  'gitView.hydration.lfsMissing': 'Git LFS kurulu değil. git-lfs\'i kurup yeniden indirin.',
+  'gitView.hydration.lfsMissing': 'Gerekirse sunucuya Git LFS kurun. OpenChamber\'ı çalıştıran kullanıcı olarak git lfs install komutunu çalıştırıp yeniden indirin.',
   'gitView.hydration.kind.submodule': 'Submodule',
   'gitView.hydration.kind.lfs': 'Git LFS',
   'gitView.hydration.status.succeeded': 'Tamamlandı',
@@ -3792,7 +3797,7 @@ export const dict = {
   'gitView.hydration.status.cancelled': 'İptal edildi',
   'gitView.hydration.status.authorization-required': 'Yetkilendirme gerekli',
   'gitView.hydration.status.invalid': 'Geçersiz yapılandırma',
-  'gitView.hydration.status.client-missing': 'Git LFS kurulu değil',
+  'gitView.hydration.status.client-missing': 'Git LFS yapılandırması gerekli',
   'gitView.hydration.status.not-needed': 'Gerekli değil',
   'gitView.publish.title': 'Yayınla',
   'gitView.publish.pushTo': 'Şuraya push et…',
@@ -3827,7 +3832,7 @@ export const dict = {
   'gitView.identity.unavailableNeedsSsh': 'SSH üzerinden push eder, ama bu repository HTTPS kullanıyor',
   'gitView.context.settings': 'Git Ayarları\'nı aç',
   'worktree.bootstrap.toast.authorizationRequired': 'OpenChamber repository\'ye veya submodule\'lerine ulaşamıyor. Erişimi Repository\'yi yapılandır\'da ayarlayıp tekrar deneyin.',
-  'worktree.bootstrap.toast.lfsClientMissing': 'Sunucuya Git LFS kurun, ardından worktree kurulumunu yeniden deneyin.',
+  'worktree.bootstrap.toast.lfsClientMissing': 'Gerekirse sunucuya Git LFS kurun. Sunucuda OpenChamber\'ı çalıştıran kullanıcı olarak git lfs install komutunu çalıştırın ve worktree kurulumunu yeniden deneyin.',
   'worktree.bootstrap.toast.invalidConfiguration': 'Repository submodule ve Git LFS yapılandırmasını gözden geçirin, ardından yeniden deneyin.',
   'worktree.bootstrap.toast.repositoryTooManyFiles': 'Repository\'de çok fazla dosya var.',
   'worktree.bootstrap.toast.branchNameConflict': 'Dal adı mevcut bir dalla çakışıyor: aynı ad ya da biri diğerinin içinde. Dalı yeniden adlandırın ve worktree\'yi yeniden oluşturun.',

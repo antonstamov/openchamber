@@ -66,6 +66,7 @@ import { pluginsGridI18n } from './plugins-grid.i18n';
 import { integrationsCatalogI18n } from './integrations-catalog.i18n';
 import { diffFindI18n } from './diff-find.i18n';
 import { diffReviewedI18n } from './diff-reviewed.i18n';
+import { gitRepositoriesI18n } from './git-repositories.i18n';
 import { contextWindowI18n } from './context-window.i18n';
 import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
@@ -185,7 +186,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.hydration.identity': 'Identidad para este servidor',
   'gitView.hydration.authorizationNeeded': 'Algunos submódulos o archivos LFS están en servidores a los que OpenChamber aún no llega. Elige una identidad para cada uno y descarga de nuevo.',
   'gitView.hydration.chooseEndpoint': 'Elige un servidor',
-  'gitView.hydration.lfsMissing': 'Git LFS no está instalado. Instala git-lfs y descarga de nuevo.',
+  'gitView.hydration.lfsMissing': 'Instala Git LFS en el servidor si hace falta. Ejecuta git lfs install con la cuenta que ejecuta OpenChamber y vuelve a descargar.',
   'gitView.hydration.kind.submodule': 'Submódulo',
   'gitView.hydration.kind.lfs': 'Git LFS',
   'gitView.hydration.status.succeeded': 'Completado',
@@ -193,7 +194,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.hydration.status.cancelled': 'Cancelado',
   'gitView.hydration.status.authorization-required': 'Autorización necesaria',
   'gitView.hydration.status.invalid': 'Configuración no válida',
-  'gitView.hydration.status.client-missing': 'Git LFS no instalado',
+  'gitView.hydration.status.client-missing': 'Hay que configurar Git LFS',
   'gitView.hydration.status.not-needed': 'No es necesario',
   'gitView.publish.title': 'Publicar',
   'gitView.publish.pushTo': 'Push a…',
@@ -282,6 +283,7 @@ export const dict: Record<I18nKey, string> = {
   ...integrationsCatalogI18n['es'],
   ...diffFindI18n['es'],
   ...diffReviewedI18n['es'],
+  ...gitRepositoriesI18n['es'],
   ...contextWindowI18n['es'],
   ...markdownOutlineI18n['es'],
   ...markdownGithubI18n['es'],
@@ -488,6 +490,7 @@ export const dict: Record<I18nKey, string> = {
   "mobile.sessions.showMore": "Mostrar {count} más",
   "mobile.sessions.search.section.archived": "Archivadas",
   "mobile.sessions.clearSearchAria": "Limpiar búsqueda",
+  "mobile.sessions.showAllAria": "Mostrar todas las sesiones",
   "mobile.header.noProject": "Selecciona un proyecto",
   "mobile.header.activeSession": "Sesión activa",
   "mobile.header.noSession": "No hay sesión activa",
@@ -1280,7 +1283,7 @@ export const dict: Record<I18nKey, string> = {
   "gitView.stashes.actions.pop": "Pop",
   "gitView.stashes.actions.stashCurrent": "Stash current changes",
   "gitView.stashes.actions.stashCurrentWithCount": "Stash {count} files",
-  "gitView.stashes.confirm.drop": "Drop {ref}?",
+  "gitView.stashes.confirm.drop": "Drop {name}?",
   "gitView.stashes.description": "Save, restore, and clean up Git stashes for this repository.",
   "gitView.stashes.empty.list": "No stashes yet.",
   "gitView.stashes.empty.search": "No matching stashes.",
@@ -1344,7 +1347,7 @@ export const dict: Record<I18nKey, string> = {
   "worktree.bootstrap.toast.failed": "Error al configurar el worktree",
   "worktree.bootstrap.toast.failedDescription": "El worktree se creó, pero la configuración en segundo plano no terminó.",
   'worktree.bootstrap.toast.authorizationRequired': 'OpenChamber no llega al repositorio o a sus submódulos. Configura el acceso en Configurar repositorio y vuelve a intentarlo.',
-  "worktree.bootstrap.toast.lfsClientMissing": "Instala Git LFS en el servidor y vuelve a configurar el worktree.",
+  "worktree.bootstrap.toast.lfsClientMissing": "Instala Git LFS en el servidor si hace falta. Ejecuta git lfs install en el servidor con la cuenta que ejecuta OpenChamber y vuelve a intentar la configuración del worktree.",
   "worktree.bootstrap.toast.invalidConfiguration": "Revisa la configuración de submódulos y Git LFS del repositorio, y vuelve a intentarlo.",
   "worktree.bootstrap.toast.repositoryTooManyFiles": "El repositorio tiene demasiados archivos.",
   "worktree.bootstrap.toast.branchNameConflict": "El nombre de la rama choca con una rama existente: el mismo nombre o uno anidado dentro del otro. Cambia el nombre de la rama y vuelve a crear el worktree.",
@@ -1741,6 +1744,7 @@ export const dict: Record<I18nKey, string> = {
   "sidebarFilesTree.toast.revealFailed": "No se pudo revelar la ruta",
   "sidebarFilesTree.toast.filenameRequired": "El nombre de archivo es obligatorio",
   "sidebarFilesTree.toast.writeNotSupported": "La escritura no es compatible",
+  "sidebarFilesTree.toast.createNotSupported": "Este servidor no puede crear archivos de forma segura. Actualiza OpenChamber en él para usar Nuevo archivo",
   "sidebarFilesTree.toast.fileCreated": "Archivo creado",
   "sidebarFilesTree.toast.operationFailed": "No se pudo completar la operación",
   "sidebarFilesTree.toast.uploaded": "Archivos subidos",
@@ -3300,6 +3304,7 @@ export const dict: Record<I18nKey, string> = {
   "relayConnection.limitReached.title": "El Relay rechazó la conexión",
   "relayConnection.limitReached.description": "Demasiados dispositivos o reconexiones para esta instancia. Cierra OpenChamber en otro dispositivo o espera un minuto y vuelve a intentarlo.",
   "relayConnection.limitReached.retry": "Reintentar",
+  "miniChat.window.title": "Minichat",
   "miniChat.header.newSession": "Nueva sesión",
   "miniChat.header.session": "Sesión",
   "miniChat.header.defaultAgent": "Agente predeterminado",

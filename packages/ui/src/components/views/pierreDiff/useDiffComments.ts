@@ -19,6 +19,7 @@ interface DiffCommentsInput {
   modified: string;
   incomingFileDiff: FileDiffMetadata | undefined;
   fileName: string | undefined;
+  commentLabel?: string;
   language: string;
   commentOrigin: DiffCommentOrigin | undefined;
   enableComments: boolean;
@@ -32,6 +33,7 @@ export const useDiffComments = ({
   modified,
   incomingFileDiff,
   fileName,
+  commentLabel,
   language,
   commentOrigin,
   enableComments,
@@ -45,7 +47,7 @@ export const useDiffComments = ({
   ), [incomingFileDiff, modified, original]);
   const diffCommentController = useInlineCommentController<SelectedLineRange>({
     source: 'diff',
-    fileLabel: fileName || 'unknown',
+    fileLabel: commentLabel || fileName || 'unknown',
     origin: commentOrigin,
     language,
     getCodeForRange: (range) => extractSelectedCode(original, modified, incomingFileDiff, range),

@@ -65,6 +65,7 @@ import { pluginsGridI18n } from './plugins-grid.i18n';
 import { integrationsCatalogI18n } from './integrations-catalog.i18n';
 import { diffFindI18n } from './diff-find.i18n';
 import { diffReviewedI18n } from './diff-reviewed.i18n';
+import { gitRepositoriesI18n } from './git-repositories.i18n';
 import { contextWindowI18n } from './context-window.i18n';
 import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
@@ -174,7 +175,7 @@ export const dict = {
   'gitView.hydration.identity': 'Identity for this server',
   'gitView.hydration.authorizationNeeded': 'Some submodules or LFS files are on servers OpenChamber can\'t reach yet. Choose an identity for each one, then download again.',
   'gitView.hydration.chooseEndpoint': 'Choose a server',
-  'gitView.hydration.lfsMissing': 'Git LFS isn\'t installed. Install git-lfs, then download again.',
+  'gitView.hydration.lfsMissing': 'Install Git LFS on the server if needed. Run git lfs install as the user running OpenChamber, then download again.',
   'gitView.hydration.kind.submodule': 'Submodule',
   'gitView.hydration.kind.lfs': 'Git LFS',
   'gitView.hydration.status.succeeded': 'Completed',
@@ -182,7 +183,7 @@ export const dict = {
   'gitView.hydration.status.cancelled': 'Cancelled',
   'gitView.hydration.status.authorization-required': 'Authorization required',
   'gitView.hydration.status.invalid': 'Invalid configuration',
-  'gitView.hydration.status.client-missing': 'Git LFS not installed',
+  'gitView.hydration.status.client-missing': 'Git LFS setup required',
   'gitView.hydration.status.not-needed': 'Not needed',
   'gitView.publish.title': 'Publish',
   'gitView.publish.pushTo': 'Push to…',
@@ -271,6 +272,7 @@ export const dict = {
   ...integrationsCatalogI18n['en'],
   ...diffFindI18n['en'],
   ...diffReviewedI18n['en'],
+  ...gitRepositoriesI18n['en'],
   ...contextWindowI18n['en'],
   ...markdownOutlineI18n['en'],
   ...markdownGithubI18n['en'],
@@ -477,6 +479,7 @@ export const dict = {
   'mobile.sessions.showMore': 'Show {count} more',
   'mobile.sessions.search.section.archived': 'Archived',
   'mobile.sessions.clearSearchAria': 'Clear search',
+  'mobile.sessions.showAllAria': 'Show all sessions',
   'mobile.header.noProject': 'Select a project',
   'mobile.header.activeSession': 'Active session',
   'mobile.header.noSession': 'No active session',
@@ -1285,7 +1288,7 @@ export const dict = {
   'gitView.stashes.actions.pop': 'Pop',
   'gitView.stashes.actions.stashCurrent': 'Stash current changes',
   'gitView.stashes.actions.stashCurrentWithCount': 'Stash {count} files',
-  'gitView.stashes.confirm.drop': 'Drop {ref}?',
+  'gitView.stashes.confirm.drop': 'Drop {name}?',
   'gitView.stashes.description': 'Save, restore, and clean up Git stashes for this repository.',
   'gitView.stashes.empty.list': 'No stashes yet.',
   'gitView.stashes.empty.search': 'No matching stashes.',
@@ -1349,7 +1352,7 @@ export const dict = {
   'worktree.bootstrap.toast.failed': 'Worktree setup failed',
   'worktree.bootstrap.toast.failedDescription': 'The worktree was created, but background setup did not finish.',
   'worktree.bootstrap.toast.authorizationRequired': 'OpenChamber can\'t reach the repository or its submodules. Set up access in Configure repository, then retry.',
-  'worktree.bootstrap.toast.lfsClientMissing': 'Install Git LFS on the server, then retry worktree setup.',
+  'worktree.bootstrap.toast.lfsClientMissing': 'Install Git LFS on the server if needed. Run git lfs install on the server as the user running OpenChamber, then retry worktree setup.',
   'worktree.bootstrap.toast.invalidConfiguration': 'Review the repository submodule and Git LFS configuration, then retry.',
   'worktree.bootstrap.toast.repositoryTooManyFiles': 'The repository has too many files.',
   'worktree.bootstrap.toast.branchNameConflict': 'The branch name clashes with an existing branch: the same name, or one nested inside the other. Rename the branch and create the worktree again.',
@@ -1785,6 +1788,7 @@ export const dict = {
   'sidebarFilesTree.toast.revealFailed': 'Failed to reveal path',
   'sidebarFilesTree.toast.filenameRequired': 'Filename is required',
   'sidebarFilesTree.toast.writeNotSupported': 'Write not supported',
+  'sidebarFilesTree.toast.createNotSupported': 'This server can\'t create files safely. Update OpenChamber on it to use New File',
   'sidebarFilesTree.toast.fileCreated': 'File created',
   'sidebarFilesTree.toast.operationFailed': 'Operation failed',
   'sidebarFilesTree.toast.uploaded': 'Files uploaded',
@@ -3344,6 +3348,7 @@ export const dict = {
   'relayConnection.limitReached.title': "The relay refused the connection",
   'relayConnection.limitReached.description': "Too many devices or reconnects for this instance. Close OpenChamber on another device or wait a minute, then try again.",
   'relayConnection.limitReached.retry': "Try again",
+  'miniChat.window.title': 'Mini Chat',
   'miniChat.header.newSession': 'New session',
   'miniChat.header.session': 'Session',
   'miniChat.header.defaultAgent': 'Default agent',

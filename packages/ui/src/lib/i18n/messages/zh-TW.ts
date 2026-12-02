@@ -66,6 +66,7 @@ import { pluginsGridI18n } from './plugins-grid.i18n';
 import { integrationsCatalogI18n } from './integrations-catalog.i18n';
 import { diffFindI18n } from './diff-find.i18n';
 import { diffReviewedI18n } from './diff-reviewed.i18n';
+import { gitRepositoriesI18n } from './git-repositories.i18n';
 import { contextWindowI18n } from './context-window.i18n';
 import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
@@ -175,7 +176,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.hydration.identity': '此伺服器的身分',
   'gitView.hydration.authorizationNeeded': '部分子模組或 LFS 檔案位於 OpenChamber 還無法到達的伺服器上。請為每個選擇身分，然後重新下載。',
   'gitView.hydration.chooseEndpoint': '選擇伺服器',
-  'gitView.hydration.lfsMissing': '尚未安裝 Git LFS。請安裝 git-lfs 後重新下載。',
+  'gitView.hydration.lfsMissing': '如有需要，請先在伺服器上安裝 Git LFS。以執行 OpenChamber 的使用者身分執行 git lfs install，然後重新下載。',
   'gitView.hydration.kind.submodule': '子模組',
   'gitView.hydration.kind.lfs': 'Git LFS',
   'gitView.hydration.status.succeeded': '已完成',
@@ -183,7 +184,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.hydration.status.cancelled': '已取消',
   'gitView.hydration.status.authorization-required': '需要授權',
   'gitView.hydration.status.invalid': '設定無效',
-  'gitView.hydration.status.client-missing': '尚未安裝 Git LFS',
+  'gitView.hydration.status.client-missing': '需要設定 Git LFS',
   'gitView.hydration.status.not-needed': '無需處理',
   'gitView.publish.title': '發佈',
   'gitView.publish.pushTo': 'Push 到…',
@@ -272,6 +273,7 @@ export const dict: Record<I18nKey, string> = {
   ...integrationsCatalogI18n['zh-TW'],
   ...diffFindI18n['zh-TW'],
   ...diffReviewedI18n['zh-TW'],
+  ...gitRepositoriesI18n['zh-TW'],
   ...contextWindowI18n['zh-TW'],
   ...markdownOutlineI18n['zh-TW'],
   ...markdownGithubI18n['zh-TW'],
@@ -478,6 +480,7 @@ export const dict: Record<I18nKey, string> = {
   'mobile.sessions.showMore': '再顯示 {count} 個',
   'mobile.sessions.search.section.archived': '已封存',
   'mobile.sessions.clearSearchAria': '清除搜尋',
+  'mobile.sessions.showAllAria': '顯示所有會話',
   'mobile.header.noProject': '選擇專案',
   'mobile.header.activeSession': '作用中會話',
   'mobile.header.noSession': '沒有作用中會話',
@@ -1305,7 +1308,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.stashes.actions.pop': 'Pop',
   'gitView.stashes.actions.stashCurrent': 'Stash 目前的變更',
   'gitView.stashes.actions.stashCurrentWithCount': 'Stash {count} 個檔案',
-  'gitView.stashes.confirm.drop': 'Drop {ref}？',
+  'gitView.stashes.confirm.drop': 'Drop {name}？',
   'gitView.stashes.description': '儲存、還原與清理此儲存庫的 Git stashes。',
   'gitView.stashes.empty.list': '目前沒有 stashes。',
   'gitView.stashes.empty.search': '沒有符合的 stashes。',
@@ -1369,7 +1372,7 @@ export const dict: Record<I18nKey, string> = {
   'worktree.bootstrap.toast.failed': 'worktree 設定失敗',
   'worktree.bootstrap.toast.failedDescription': 'worktree 已建立，但背景設定未完成。',
   'worktree.bootstrap.toast.authorizationRequired': 'OpenChamber 無法到達該儲存庫或其子模組。請在「設定儲存庫」中設定存取，然後重試。',
-  'worktree.bootstrap.toast.lfsClientMissing': '請在伺服器上安裝 Git LFS，然後重試 worktree 設定。',
+  'worktree.bootstrap.toast.lfsClientMissing': '如有需要，請先在伺服器上安裝 Git LFS。在伺服器上以執行 OpenChamber 的使用者身分執行 git lfs install，然後重試 worktree 設定。',
   'worktree.bootstrap.toast.invalidConfiguration': '請檢查儲存庫的子模組與 Git LFS 設定，然後重試。',
   'worktree.bootstrap.toast.repositoryTooManyFiles': '儲存庫中的檔案太多。',
   'worktree.bootstrap.toast.branchNameConflict': '分支名稱與現有分支衝突：名稱相同，或其中一個巢狀於另一個之下。請重新命名分支，然後重新建立 worktree。',
@@ -1770,6 +1773,7 @@ export const dict: Record<I18nKey, string> = {
   'sidebarFilesTree.toast.revealFailed': '定位路徑失敗',
   'sidebarFilesTree.toast.filenameRequired': '檔案名稱不能為空',
   'sidebarFilesTree.toast.writeNotSupported': '不支援寫入',
+  'sidebarFilesTree.toast.createNotSupported': '此伺服器無法安全地建立檔案。請更新該伺服器上的 OpenChamber 以使用新增檔案',
   'sidebarFilesTree.toast.fileCreated': '檔案已建立',
   'sidebarFilesTree.toast.operationFailed': '操作失敗',
   'sidebarFilesTree.toast.uploaded': '檔案已上傳',
@@ -3318,6 +3322,7 @@ export const dict: Record<I18nKey, string> = {
   'relayConnection.limitReached.title': "Relay 拒絕了連線",
   'relayConnection.limitReached.description': "此實例的裝置或重新連線次數過多。請在另一台裝置上關閉 OpenChamber，或等待一分鐘後重試。",
   'relayConnection.limitReached.retry': "重試",
+  'miniChat.window.title': 'Mini Chat',
   'miniChat.header.newSession': '新會話',
   'miniChat.header.session': '會話',
   'miniChat.header.defaultAgent': '預設 Agent',

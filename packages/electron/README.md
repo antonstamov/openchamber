@@ -28,7 +28,18 @@ window options live in `early-startup.mjs` so the early window and any later
 main window are built from one definition; both bundles import that module at
 runtime rather than inlining it, or the handoff would see two copies.
 Window state is saved only while the main window is not minimized, so transient
-minimized bounds cannot replace the last normal size or maximized state.
+minimized bounds cannot replace the last normal size or maximized state. A
+maximized or fullscreen window saves the windowed size it had before, so
+un-maximizing after a restart returns to that size instead of the work area.
+State written by an older build while maximized or fullscreen holds only the
+maximized work-area or fullscreen display size and no `boundsSource`, so startup
+ignores that size once and opens the window at its default windowed size on the
+same display, picked by the saved rectangle; the next save records the windowed
+size again. On macOS Electron's `getNormalBounds()` keeps the frame from the
+app's last own resize, so a user resize followed by the green button or a
+title-bar zoom would report the older size; the windowed rectangle last read
+from the window wins there. Quit waits for a geometry write already started,
+including one from a window that has closed, before the process exits.
 
 Linux startup enables Chromium's speech-dispatcher backend before `ready` for
 Browser read-aloud. It uses the host's `libspeechd` and speech-dispatcher service
@@ -254,7 +265,7 @@ IPC results if its endpoint changes while the read is pending.
 | `shell-environment.mjs` | Asynchronous login-shell environment discovery and shared one-shot probe |
 | `windows-app-discovery.mjs` | Windows "Open in": which apps are installed, their icons, and launch candidates. Every `where.exe` and PowerShell lookup is awaited, because a synchronous spawn per candidate froze the window for the whole scan |
 | `linux-app-discovery.mjs` | Linux "Open in": installed FreeDesktop entries, their icons, launch candidates and the chain that runs them. The generic "Terminal" id tries `xdg-terminal-exec` first with `--dir=<path>`, the only spelling the reference implementation parses. The binary runs only after its file, or the file a packaged launcher forwards to, shows support for `--dir=`, and `--print-id` runs bounded only where that file lists it, because older versions ignore that flag and `--help` and open a terminal. Explicit apps reach it only after their own entry fails. Every terminal candidate starts in the project directory; entries get it as an argument through `%f`/`%F` or a known working-directory option. A single-instance terminal without either opens in its own directory. A candidate that exits non-zero within 1 second counts as failed and the chain moves on (#6092) |
-| `preload.mjs` | Safe bridge from the rendered UI to Electron IPC |
+| `preload.cjs` | Safe bridge from the rendered UI to Electron IPC |
 | `ssh-manager.mjs` | SSH host import, connection lifecycle, tunnel/port forwarding helpers |
 | `startup-ssh.mjs` | Opening the default SSH instance's tunnel during startup, bounded, with teardown so a failed attempt boots Local (`sshStartupFallbackHostId` in the boot outcome) |
 | `dev-dock-identity.mjs` | Unpackaged macOS runs only: the dev icon, the app icon behind construction tape, in the Dock and the issue or PR number from the checked-out branch on its badge, so copies from several worktrees can be told apart. On a numbered branch the number keeps the badge over the unread-chats count; without a number the count works as in the packaged app |
@@ -680,11 +691,11 @@ geometry after a resize and when the window enters or leaves fullscreen. Native
 fullscreen transitions can change the titlebar insets without changing window
 bounds.
 
-Renderer code should call the desktop bridge exposed by `preload.mjs`. Do not import Electron from shared UI code.
+Renderer code should call the desktop bridge exposed by `preload.cjs`. Do not import Electron from shared UI code.
 
 Add new native capabilities in this order:
 
-1. Add or update the `preload.mjs` bridge only if a new renderer-facing shape is needed.
+1. Add or update the `preload.cjs` bridge only if a new renderer-facing shape is needed.
 2. Add the real command handling in `main.mjs` under `openchamber:invoke`.
 3. Gate privileged commands in main process logic so remote pages cannot access local filesystem or shell capabilities. A command added to `COMMANDS_SAFE_FOR_REMOTE` (`remote-page-policy.mjs`) takes input from, and answers, another server's page: parse what it stores and strip credentials from what it returns (`remote-page-policy.mjs`). Splash colours, for example, end up in the trusted splash page, and `desktop_hosts_get` hands remote pages the host list without tokens or auth headers.
 4. Keep shared UI runtime contracts in `packages/ui` and server/runtime APIs in `packages/web` when the behavior is not inherently native.

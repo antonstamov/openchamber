@@ -66,6 +66,7 @@ import { pluginsGridI18n } from './plugins-grid.i18n';
 import { integrationsCatalogI18n } from './integrations-catalog.i18n';
 import { diffFindI18n } from './diff-find.i18n';
 import { diffReviewedI18n } from './diff-reviewed.i18n';
+import { gitRepositoriesI18n } from './git-repositories.i18n';
 import { contextWindowI18n } from './context-window.i18n';
 import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
@@ -175,7 +176,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.hydration.identity': 'Tożsamość dla tego serwera',
   'gitView.hydration.authorizationNeeded': 'Niektóre submoduły lub pliki LFS są na serwerach, do których OpenChamber jeszcze nie sięga. Wybierz tożsamość dla każdego i pobierz ponownie.',
   'gitView.hydration.chooseEndpoint': 'Wybierz serwer',
-  'gitView.hydration.lfsMissing': 'Git LFS nie jest zainstalowany. Zainstaluj git-lfs i pobierz ponownie.',
+  'gitView.hydration.lfsMissing': 'W razie potrzeby zainstaluj Git LFS na serwerze. Uruchom git lfs install na koncie, na którym działa OpenChamber, a następnie ponów pobieranie.',
   'gitView.hydration.kind.submodule': 'Podmoduł',
   'gitView.hydration.kind.lfs': 'Git LFS',
   'gitView.hydration.status.succeeded': 'Ukończono',
@@ -183,7 +184,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.hydration.status.cancelled': 'Anulowano',
   'gitView.hydration.status.authorization-required': 'Wymagana autoryzacja',
   'gitView.hydration.status.invalid': 'Nieprawidłowa konfiguracja',
-  'gitView.hydration.status.client-missing': 'Git LFS niezainstalowany',
+  'gitView.hydration.status.client-missing': 'Wymagana konfiguracja Git LFS',
   'gitView.hydration.status.not-needed': 'Niewymagane',
   'gitView.publish.title': 'Opublikuj',
   'gitView.publish.pushTo': 'Wypchnij do…',
@@ -272,6 +273,7 @@ export const dict: Record<I18nKey, string> = {
   ...integrationsCatalogI18n['pl'],
   ...diffFindI18n['pl'],
   ...diffReviewedI18n['pl'],
+  ...gitRepositoriesI18n['pl'],
   ...contextWindowI18n['pl'],
   ...markdownOutlineI18n['pl'],
   ...markdownGithubI18n['pl'],
@@ -479,6 +481,7 @@ export const dict: Record<I18nKey, string> = {
   'mobile.sessions.showMore': 'Pokaż jeszcze {count}',
   'mobile.sessions.search.section.archived': 'Zarchiwizowane',
   'mobile.sessions.clearSearchAria': 'Wyczyść wyszukiwanie',
+  'mobile.sessions.showAllAria': 'Pokaż wszystkie sesje',
   'mobile.header.noProject': 'Wybierz projekt',
   'mobile.header.activeSession': 'Aktywna sesja',
   'mobile.header.noSession': 'Brak aktywnej sesji',
@@ -1308,6 +1311,7 @@ export const dict: Record<I18nKey, string> = {
   'chat.messageBody.toast.planSaved': 'Plan zapisany',
   'chat.messageBody.toast.imageSaved': 'Obraz zapisany',
   'chat.messageBody.toast.generateImageFailed': 'Nie udało się wygenerować obrazu',
+  'miniChat.window.title': 'Mini-czat',
   'miniChat.header.newSession': 'Nowa sesja',
   'miniChat.header.session': 'Sesja',
   'miniChat.header.defaultAgent': 'Domyślny agent',
@@ -2674,7 +2678,7 @@ export const dict: Record<I18nKey, string> = {
   'worktree.bootstrap.toast.failed': 'Konfiguracja drzewa pracy nie powiodła się',
   'worktree.bootstrap.toast.failedDescription': 'Drzewo pracy zostało utworzone, ale konfiguracja w tle nie została ukończona.',
   'worktree.bootstrap.toast.authorizationRequired': 'OpenChamber nie sięga do repozytorium lub jego submodułów. Skonfiguruj dostęp w „Skonfiguruj repozytorium” i spróbuj ponownie.',
-  'worktree.bootstrap.toast.lfsClientMissing': 'Zainstaluj Git LFS na serwerze, a następnie ponów konfigurację drzewa pracy.',
+  'worktree.bootstrap.toast.lfsClientMissing': 'W razie potrzeby zainstaluj Git LFS na serwerze. Uruchom git lfs install na serwerze na koncie, na którym działa OpenChamber, a następnie ponów konfigurację drzewa pracy.',
   'worktree.bootstrap.toast.invalidConfiguration': 'Sprawdź konfigurację podmodułów i Git LFS w repozytorium, a następnie spróbuj ponownie.',
   'worktree.bootstrap.toast.repositoryTooManyFiles': 'Repozytorium zawiera zbyt wiele plików.',
   'worktree.bootstrap.toast.branchNameConflict': 'Nazwa gałęzi koliduje z istniejącą gałęzią: ta sama nazwa albo jedna zagnieżdżona w drugiej. Zmień nazwę gałęzi i utwórz drzewo pracy ponownie.',
@@ -3519,6 +3523,7 @@ export const dict: Record<I18nKey, string> = {
   'sidebarFilesTree.toast.nameTaken': '{folder} zawiera już plik lub folder o nazwie {name}',
   'sidebarFilesTree.toast.revealFailed': 'Nie udało się pokazać ścieżki',
   'sidebarFilesTree.toast.writeNotSupported': 'Zapis nie jest obsługiwany',
+  'sidebarFilesTree.toast.createNotSupported': 'Ten serwer nie potrafi bezpiecznie tworzyć plików. Zaktualizuj na nim OpenChamber, aby używać opcji Nowy plik',
   'sortableTabsStrip.aria.tabs': 'Tabs',
   'terminalView.actions.hardRestart': 'Hard Restart',
   'terminalView.actions.hardRestartTitle': 'Force kill and create fresh session',
@@ -3634,7 +3639,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.stashes.actions.pop': 'Przywróć i usuń',
   'gitView.stashes.actions.stashCurrent': 'Schowaj bieżące zmiany',
   'gitView.stashes.actions.stashCurrentWithCount': 'Schowaj bieżące zmiany ({count})',
-  'gitView.stashes.confirm.drop': 'Usunąć ten stash?',
+  'gitView.stashes.confirm.drop': 'Usunąć stash {name}?',
   'gitView.stashes.description': 'Zarządzaj schowanymi zmianami Git.',
   'gitView.stashes.empty.list': 'Brak stashy.',
   'gitView.stashes.empty.search': 'Brak wyników dla tego wyszukiwania.',
@@ -3665,7 +3670,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.sync.syncChanges': 'Synchronizuj zmiany',
   'gitView.sync.syncChangesTooltip': 'Pobierz i wypchnij najnowsze zmiany.',
   'gitView.sync.syncChangesWithCounts': 'Synchronizuj ({ahead}/{behind})',
-  'gitView.sync.syncCounts': '{ahead} do wypchnięcia, {behind} do pobrania',
+  'gitView.sync.syncCounts': '{behind}↓ {ahead}↑',
   'gitView.pr.checks.label': 'Sprawdzenia',
   'gitView.pullRequest.availableOnFeatureBranches': 'Dostępne na gałęziach feature',
   'gitView.toast.syncedChanges': 'Zmiany zsynchronizowane',

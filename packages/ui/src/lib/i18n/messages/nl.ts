@@ -65,6 +65,7 @@ import { pluginsGridI18n } from './plugins-grid.i18n';
 import { integrationsCatalogI18n } from './integrations-catalog.i18n';
 import { diffFindI18n } from './diff-find.i18n';
 import { diffReviewedI18n } from './diff-reviewed.i18n';
+import { gitRepositoriesI18n } from './git-repositories.i18n';
 import { contextWindowI18n } from './context-window.i18n';
 import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
@@ -172,7 +173,7 @@ export const dict = {
   'gitView.hydration.identity': 'Identiteit voor deze server',
   'gitView.hydration.authorizationNeeded': 'Sommige submodules of LFS-bestanden staan op servers die OpenChamber nog niet bereikt. Kies voor elk een identiteit en download opnieuw.',
   'gitView.hydration.chooseEndpoint': 'Kies een server',
-  'gitView.hydration.lfsMissing': 'Git LFS is niet geïnstalleerd. Installeer git-lfs en download opnieuw.',
+  'gitView.hydration.lfsMissing': 'Installeer zo nodig Git LFS op de server. Voer git lfs install uit onder het account waarmee OpenChamber draait en download opnieuw.',
   'gitView.hydration.kind.submodule': 'Submodule',
   'gitView.hydration.kind.lfs': 'Git LFS',
   'gitView.hydration.status.succeeded': 'Voltooid',
@@ -180,7 +181,7 @@ export const dict = {
   'gitView.hydration.status.cancelled': 'Geannuleerd',
   'gitView.hydration.status.authorization-required': 'Autorisatie vereist',
   'gitView.hydration.status.invalid': 'Ongeldige configuratie',
-  'gitView.hydration.status.client-missing': 'Git LFS niet geïnstalleerd',
+  'gitView.hydration.status.client-missing': 'Git LFS moet worden ingesteld',
   'gitView.hydration.status.not-needed': 'Niet nodig',
   'gitView.publish.title': 'Publiceren',
   'gitView.publish.pushTo': 'Pushen naar…',
@@ -271,6 +272,7 @@ export const dict = {
   ...integrationsCatalogI18n['nl'],
   ...diffFindI18n['nl'],
   ...diffReviewedI18n['nl'],
+  ...gitRepositoriesI18n['nl'],
   ...contextWindowI18n['nl'],
   ...markdownOutlineI18n['nl'],
   ...markdownGithubI18n['nl'],
@@ -477,6 +479,7 @@ export const dict = {
   'mobile.sessions.showMore': 'Nog {count} tonen',
   'mobile.sessions.search.section.archived': 'Gearchiveerd',
   'mobile.sessions.clearSearchAria': 'Zoekopdracht wissen',
+  'mobile.sessions.showAllAria': 'Alle sessies tonen',
   'mobile.header.noProject': 'Kies een project',
   'mobile.header.activeSession': 'Actieve sessie',
   'mobile.header.noSession': 'Geen actieve sessie',
@@ -1280,7 +1283,7 @@ export const dict = {
   'gitView.stashes.actions.pop': 'Terugzetten',
   'gitView.stashes.actions.stashCurrent': 'Huidige wijzigingen staschen',
   'gitView.stashes.actions.stashCurrentWithCount': '{count} bestanden staschen',
-  'gitView.stashes.confirm.drop': '{ref} weggooien?',
+  'gitView.stashes.confirm.drop': '{name} weggooien?',
   'gitView.stashes.description': 'Bewaar, herstel en ruim Git-stashes voor deze repository op.',
   'gitView.stashes.empty.list': 'Nog geen stashes.',
   'gitView.stashes.empty.search': 'Geen overeenkomende stashes.',
@@ -1344,7 +1347,7 @@ export const dict = {
   'worktree.bootstrap.toast.failed': 'Kan de worktree niet inrichten',
   'worktree.bootstrap.toast.failedDescription': 'De worktree is aangemaakt, maar de achtergrondinrichting is niet voltooid.',
   'worktree.bootstrap.toast.authorizationRequired': 'OpenChamber bereikt de repository of zijn submodules niet. Stel de toegang in bij Repository configureren en probeer het opnieuw.',
-  'worktree.bootstrap.toast.lfsClientMissing': 'Installeer Git LFS op de server en probeer de worktree-installatie opnieuw.',
+  'worktree.bootstrap.toast.lfsClientMissing': 'Installeer zo nodig Git LFS op de server. Voer git lfs install op de server uit onder het account waarmee OpenChamber draait en probeer de worktree-installatie opnieuw.',
   'worktree.bootstrap.toast.invalidConfiguration': 'Controleer de configuratie van de submodules en Git LFS van de repository en probeer het opnieuw.',
   'worktree.bootstrap.toast.repositoryTooManyFiles': 'De repository bevat te veel bestanden.',
   'worktree.bootstrap.toast.branchNameConflict': 'De branchnaam botst met een bestaande branch: dezelfde naam, of de ene genest in de andere. Hernoem de branch en maak de worktree opnieuw aan.',
@@ -1780,6 +1783,7 @@ export const dict = {
   'sidebarFilesTree.toast.revealFailed': 'Kan het pad niet tonen',
   'sidebarFilesTree.toast.filenameRequired': 'Bestandsnaam is verplicht',
   'sidebarFilesTree.toast.writeNotSupported': 'Schrijven niet ondersteund',
+  'sidebarFilesTree.toast.createNotSupported': 'Deze server kan bestanden niet veilig aanmaken. Werk OpenChamber daar bij om Nieuw bestand te gebruiken',
   'sidebarFilesTree.toast.fileCreated': 'Bestand aangemaakt',
   'sidebarFilesTree.toast.operationFailed': 'Kan de bewerking niet uitvoeren',
   'sidebarFilesTree.toast.uploaded': 'Bestanden geépload',
@@ -3344,6 +3348,7 @@ export const dict = {
   'relayConnection.limitReached.title': "De Relay heeft de verbinding geweigerd",
   'relayConnection.limitReached.description': "Te veel apparaten of herverbindingen voor deze instantie. Sluit OpenChamber op een ander apparaat of wacht een minuut en probeer het dan opnieuw.",
   'relayConnection.limitReached.retry': "Opnieuw proberen",
+  'miniChat.window.title': 'Minichat',
   'miniChat.header.newSession': 'Nieuwe sessie',
   'miniChat.header.session': 'Sessie',
   'miniChat.header.defaultAgent': 'Standaardagent',

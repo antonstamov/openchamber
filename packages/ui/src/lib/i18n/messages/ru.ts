@@ -66,6 +66,7 @@ import { pluginsGridI18n } from './plugins-grid.i18n';
 import { integrationsCatalogI18n } from './integrations-catalog.i18n';
 import { diffFindI18n } from './diff-find.i18n';
 import { diffReviewedI18n } from './diff-reviewed.i18n';
+import { gitRepositoriesI18n } from './git-repositories.i18n';
 import { contextWindowI18n } from './context-window.i18n';
 import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
@@ -282,6 +283,7 @@ export const dict = {
   ...integrationsCatalogI18n['ru'],
   ...diffFindI18n['ru'],
   ...diffReviewedI18n['ru'],
+  ...gitRepositoriesI18n['ru'],
   ...contextWindowI18n['ru'],
   ...markdownOutlineI18n['ru'],
   ...markdownGithubI18n['ru'],
@@ -479,6 +481,7 @@ export const dict = {
   'mobile.sessions.showMore': 'Показать ещё {count}',
   'mobile.sessions.search.section.archived': 'Архив',
   'mobile.sessions.clearSearchAria': 'Очистить поиск',
+  'mobile.sessions.showAllAria': 'Показать все сессии',
   'mobile.header.noProject': 'Выберите проект',
   'mobile.header.activeSession': 'Активная сессия',
   'mobile.header.noSession': 'Нет активной сессии',
@@ -1787,6 +1790,7 @@ export const dict = {
   'sidebarFilesTree.toast.revealFailed': 'Не удалось указать путь',
   'sidebarFilesTree.toast.filenameRequired': 'Требуется имя файла',
   'sidebarFilesTree.toast.writeNotSupported': 'Запись не поддерживается',
+  'sidebarFilesTree.toast.createNotSupported': 'Этот сервер не может безопасно создавать файлы. Обновите на нём OpenChamber, чтобы использовать «Новый файл»',
   'sidebarFilesTree.toast.fileCreated': 'Файл создан',
   'sidebarFilesTree.toast.operationFailed': 'Операция не удалась',
   'sidebarFilesTree.toast.uploaded': 'Файлы загружены',
@@ -3346,6 +3350,7 @@ export const dict = {
   'relayConnection.limitReached.title': 'Ретранслятор отклонил подключение',
   'relayConnection.limitReached.description': 'Слишком много устройств или переподключений для этого экземпляра. Закройте OpenChamber на другом устройстве или подождите минуту и попробуйте снова.',
   'relayConnection.limitReached.retry': 'Попробовать снова',
+  'miniChat.window.title': 'Мини-чат',
   'miniChat.header.newSession': 'Новая сессия',
   'miniChat.header.session': 'Сессия',
   'miniChat.header.defaultAgent': 'Агент по умолчанию',
