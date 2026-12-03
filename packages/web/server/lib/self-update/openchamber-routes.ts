@@ -73,9 +73,17 @@ const INSTALL_TARGET_ENV = ['HOME', 'NPM_CONFIG_PREFIX', 'npm_config_prefix', 'B
 const SYSTEMD_RESTARTABLE_ACTIVE_STATES = new Set(['active', 'activating', 'reloading']);
 
 function parseSystemdShowState(stdout: string | null | undefined) {
-  const [activeState = '', loadState = ''] = String(stdout || '')
-    .split('\n')
-    .map((line) => line.trim().toLowerCase());
+  let activeState = '';
+  let loadState = '';
+  for (const line of String(stdout || '').split('\n')) {
+    const separator = line.indexOf('=');
+    if (separator <= 0) continue;
+    const name = line.slice(0, separator).trim().toLowerCase();
+    if (name !== 'activestate' && name !== 'loadstate') continue;
+    const value = line.slice(separator + 1).trim().toLowerCase();
+    if (name === 'activestate') activeState = value;
+    else loadState = value;
+  }
   return { activeState, loadState };
 }
 
@@ -413,20 +421,24 @@ export const registerOpenChamberRoutes = (app: Application, dependencies: OpenCh
             });
           }
           const userManagerFlags = startedByUserManager ? ['--user'] : [];
-          // Fork: verify the unit is loaded and running before queueing.
-          // Otherwise the install lands, the restart never does, and the UI
-          // waits out its whole deadline on an unrestartable service.
+          const systemdBusEnv: NodeJS.ProcessEnv = { ...process.env };
+          const systemdUid = process.getuid?.();
+          if (!systemdBusEnv.XDG_RUNTIME_DIR && systemdUid !== undefined) systemdBusEnv.XDG_RUNTIME_DIR = `/run/user/${systemdUid}`;
+          const systemdBusSocket = isString(systemdBusEnv.DBUS_SESSION_BUS_ADDRESS)
+            ? /^unix:path=([^;,]+)/.exec(systemdBusEnv.DBUS_SESSION_BUS_ADDRESS.trim())?.[1]
+            : undefined;
+          if (systemdBusSocket !== undefined && !fs.existsSync(systemdBusSocket)) delete systemdBusEnv.DBUS_SESSION_BUS_ADDRESS;
           const unitState = spawnSync('systemctl', [
             ...userManagerFlags,
             'show',
             '--property=ActiveState',
             '--property=LoadState',
-            '--value',
             systemdServiceUnit,
           ], {
             encoding: 'utf8',
             stdio: ['ignore', 'pipe', 'pipe'],
             timeout: 5000,
+            env: systemdBusEnv,
           });
           const { activeState, loadState } = parseSystemdShowState(unitState.stdout);
           if (unitState.status !== 0 || loadState !== 'loaded' || !SYSTEMD_RESTARTABLE_ACTIVE_STATES.has(activeState)) {
@@ -464,6 +476,7 @@ export const registerOpenChamberRoutes = (app: Application, dependencies: OpenCh
             encoding: 'utf8',
             stdio: ['ignore', 'pipe', 'pipe'],
             timeout: 5000,
+            env: systemdBusEnv,
           });
 
           if (systemdRun.status !== 0) {

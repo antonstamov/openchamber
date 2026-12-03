@@ -104,6 +104,20 @@ within a ten-minute overall deadline.
     - Foreground servers running under a systemd unit queue installation in
       a separate transient unit and restart the configured service afterwards.
       `OPENCHAMBER_SYSTEMD_UNIT` overrides the default `openchamber.service`.
+      Before queueing, the route verifies the unit is loaded and its
+      ActiveState is restartable (`active`, `activating`, `reloading`); a
+      stopped unit answers 409 `SYSTEMD_UNIT_NOT_ACTIVE` with the unit and
+      the manual start command instead of stalling the UI on a restart that
+      never lands. The state comes from `systemctl show
+      --property=ActiveState --property=LoadState` parsed by property name:
+      `show` prints properties in the D-Bus interface order (LoadState
+      first), not the `--property` order, so a positional read mistakes an
+      active unit for state `loaded`. The query and `systemd-run` inherit
+      the server environment with `XDG_RUNTIME_DIR` defaulted to
+      `/run/user/<uid>` when absent, and a `DBUS_SESSION_BUS_ADDRESS`
+      naming a missing `unix:path` socket is dropped, so the daemon can
+      reach its own user manager bus even when that variable did not reach
+      the service or points at a dead socket.
     - Foreground servers running under a macOS launchd User LaunchAgent update the
       package and trigger a `launchctl kickstart` (with a `launchctl bootstrap`
       fallback, as `openchamber startup enable` uses) against
