@@ -366,7 +366,7 @@ describe('OpenChamber foreground update route', () => {
   it('queues the install in a transient systemd unit and returns its job identifier', async () => {
     vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
     childProcess.spawnSync.mockImplementation((command) => {
-      if (command === 'systemctl') return { status: 0, stdout: 'active\nloaded\n', stderr: '' };
+      if (command === 'systemctl') return { status: 0, stdout: 'LoadState=loaded\nActiveState=active\n', stderr: '' };
       return { status: 0, stdout: '', stderr: '' };
     });
     const { app } = createApp({
@@ -397,12 +397,12 @@ describe('OpenChamber foreground update route', () => {
       'show',
       '--property=ActiveState',
       '--property=LoadState',
-      '--value',
       'openchamber@wsl.service',
     ], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
       timeout: 5000,
+      env: expect.any(Object),
     });
     expect(childProcess.spawnSync).toHaveBeenCalledWith('systemd-run', [
       '--user',
@@ -417,12 +417,13 @@ describe('OpenChamber foreground update route', () => {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
       timeout: 5000,
+      env: expect.any(Object),
     });
   });
 
   it('queues the install while the systemd unit is still activating', async () => {
     childProcess.spawnSync.mockImplementation((command) => {
-      if (command === 'systemctl') return { status: 0, stdout: 'activating\nloaded\n', stderr: '' };
+      if (command === 'systemctl') return { status: 0, stdout: 'LoadState=loaded\nActiveState=activating\n', stderr: '' };
       return { status: 0, stdout: '', stderr: '' };
     });
     const { app } = createApp({ environment: { INVOCATION_ID: 'systemd-invocation', MANAGERPID: '1234' } });
@@ -434,9 +435,163 @@ describe('OpenChamber foreground update route', () => {
     expect(childProcess.spawnSync).toHaveBeenCalledWith('systemd-run', expect.anything(), expect.anything());
   });
 
+  it.each([
+    ['LoadState=loaded\nActiveState=active\n', 'interface order (LoadState first)'],
+    ['ActiveState=active\nLoadState=loaded\n', 'request order (ActiveState first)'],
+    ['  LoadState = loaded \n ActiveState = ACTIVE \n', 'extra spacing and case'],
+  ])('reads an active unit as running regardless of property order: %s', async (stdout) => {
+    childProcess.spawnSync.mockImplementation((command) => {
+      if (command === 'systemctl') return { status: 0, stdout, stderr: '' };
+      return { status: 0, stdout: '', stderr: '' };
+    });
+    const { app } = createApp({ environment: { INVOCATION_ID: 'systemd-invocation', MANAGERPID: '1234' } });
+
+    const response = await request(app).post('/api/openchamber/update-install').expect(200);
+
+    expect(response.body.restartManager).toBe('systemd');
+    expect(childProcess.spawnSync).toHaveBeenCalledWith('systemd-run', expect.anything(), expect.anything());
+  });
+
+  it('reads a loaded but inactive unit as not running and names the ActiveState', async () => {
+    childProcess.spawnSync.mockImplementation((command) => {
+      if (command === 'systemctl') return { status: 0, stdout: 'LoadState=loaded\nActiveState=inactive\n', stderr: '' };
+      return { status: 0, stdout: '', stderr: '' };
+    });
+    const { app } = createApp({ environment: { INVOCATION_ID: 'systemd-invocation', MANAGERPID: '1234' } });
+
+    await request(app)
+      .post('/api/openchamber/update-install')
+      .expect(409, {
+        code: 'SYSTEMD_UNIT_NOT_ACTIVE',
+        error: 'OpenChamber service openchamber.service is not running (state: inactive), so the update cannot restart it. Start it with "systemctl --user start openchamber.service" and retry, or run "openchamber update".',
+      });
+  });
+
+  it('refuses a nameless unit state instead of guessing its property order', async () => {
+    childProcess.spawnSync.mockImplementation((command) => {
+      if (command === 'systemctl') return { status: 0, stdout: 'loaded\nactive\n', stderr: '' };
+      return { status: 0, stdout: '', stderr: '' };
+    });
+    const { app } = createApp({ environment: { INVOCATION_ID: 'systemd-invocation', MANAGERPID: '1234' } });
+
+    await request(app)
+      .post('/api/openchamber/update-install')
+      .expect(409, {
+        code: 'SYSTEMD_UNIT_NOT_ACTIVE',
+        error: 'OpenChamber service openchamber.service is not running (state: unknown), so the update cannot restart it. Start it with "systemctl --user start openchamber.service" and retry, or run "openchamber update".',
+      });
+
+    expect(childProcess.spawnSync).toHaveBeenCalledOnce();
+    expect(childProcess.spawnSync).not.toHaveBeenCalledWith('systemd-run', expect.anything(), expect.anything());
+  });
+
+  it('drops a dead user bus address and defaults the runtime dir for its own unit query', async () => {
+    childProcess.spawnSync.mockImplementation((command) => {
+      if (command === 'systemctl') return { status: 0, stdout: 'LoadState=loaded\nActiveState=active\n', stderr: '' };
+      return { status: 0, stdout: '', stderr: '' };
+    });
+    const { app } = createApp({
+      environment: {
+        INVOCATION_ID: 'systemd-invocation',
+        MANAGERPID: '1234',
+        DBUS_SESSION_BUS_ADDRESS: 'unix:path=/run/user/1000/bus-deleted;guid=dead',
+      },
+    });
+
+    const response = await request(app).post('/api/openchamber/update-install').expect(200);
+
+    expect(response.body.restartManager).toBe('systemd');
+    expect(childProcess.spawnSync).toHaveBeenCalledWith('systemctl', [
+      '--user',
+      'show',
+      '--property=ActiveState',
+      '--property=LoadState',
+      'openchamber.service',
+    ], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: 5000,
+      env: {
+        INVOCATION_ID: 'systemd-invocation',
+        MANAGERPID: '1234',
+        XDG_RUNTIME_DIR: '/run/user/1000',
+      },
+    });
+  });
+
+  it('keeps a live user bus address for its own unit query', async () => {
+    childProcess.spawnSync.mockImplementation((command) => {
+      if (command === 'systemctl') return { status: 0, stdout: 'LoadState=loaded\nActiveState=active\n', stderr: '' };
+      return { status: 0, stdout: '', stderr: '' };
+    });
+    const { app, dependencies } = createApp({
+      environment: {
+        INVOCATION_ID: 'systemd-invocation',
+        MANAGERPID: '1234',
+        DBUS_SESSION_BUS_ADDRESS: 'unix:path=/run/user/1000/bus',
+      },
+    });
+    dependencies.fs.existsSync.mockImplementation((target) => target === '/run/user/1000/bus');
+
+    const response = await request(app).post('/api/openchamber/update-install').expect(200);
+
+    expect(response.body.restartManager).toBe('systemd');
+    expect(childProcess.spawnSync).toHaveBeenCalledWith('systemctl', [
+      '--user',
+      'show',
+      '--property=ActiveState',
+      '--property=LoadState',
+      'openchamber.service',
+    ], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: 5000,
+      env: {
+        INVOCATION_ID: 'systemd-invocation',
+        MANAGERPID: '1234',
+        DBUS_SESSION_BUS_ADDRESS: 'unix:path=/run/user/1000/bus',
+        XDG_RUNTIME_DIR: '/run/user/1000',
+      },
+    });
+  });
+
+  it('keeps a configured runtime dir for its own unit query', async () => {
+    childProcess.spawnSync.mockImplementation((command) => {
+      if (command === 'systemctl') return { status: 0, stdout: 'LoadState=loaded\nActiveState=active\n', stderr: '' };
+      return { status: 0, stdout: '', stderr: '' };
+    });
+    const { app } = createApp({
+      environment: {
+        INVOCATION_ID: 'systemd-invocation',
+        MANAGERPID: '1234',
+        XDG_RUNTIME_DIR: '/custom/runtime',
+      },
+    });
+
+    const response = await request(app).post('/api/openchamber/update-install').expect(200);
+
+    expect(response.body.restartManager).toBe('systemd');
+    expect(childProcess.spawnSync).toHaveBeenCalledWith('systemctl', [
+      '--user',
+      'show',
+      '--property=ActiveState',
+      '--property=LoadState',
+      'openchamber.service',
+    ], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: 5000,
+      env: {
+        INVOCATION_ID: 'systemd-invocation',
+        MANAGERPID: '1234',
+        XDG_RUNTIME_DIR: '/custom/runtime',
+      },
+    });
+  });
+
   it('refuses a foreground update when the systemd unit is not running instead of stalling the UI', async () => {
     childProcess.spawnSync.mockImplementation((command) => {
-      if (command === 'systemctl') return { status: 0, stdout: 'inactive\nloaded\n', stderr: '' };
+      if (command === 'systemctl') return { status: 0, stdout: 'ActiveState=inactive\nLoadState=loaded\n', stderr: '' };
       return { status: 0, stdout: '', stderr: '' };
     });
     const { app } = createApp({ environment: { INVOCATION_ID: 'systemd-invocation', MANAGERPID: '1234' } });
@@ -472,7 +627,7 @@ describe('OpenChamber foreground update route', () => {
   it('queues the install with the system manager for a root system unit, which has no MANAGERPID, into the unit\'s install target', async () => {
     vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
     childProcess.spawnSync.mockImplementation((command) => {
-      if (command === 'systemctl') return { status: 0, stdout: 'active\nloaded\n', stderr: '' };
+      if (command === 'systemctl') return { status: 0, stdout: 'LoadState=loaded\nActiveState=active\n', stderr: '' };
       return { status: 0, stdout: '', stderr: '' };
     });
     const { app } = createApp({
@@ -793,7 +948,10 @@ describe('OpenChamber update that fails to install', () => {
   });
 
   it('marks the failure from the systemd job, whose server keeps running', async () => {
-    childProcess.spawnSync.mockReturnValue({ status: 0, stdout: '', stderr: '' });
+    childProcess.spawnSync.mockImplementation((command) => {
+      if (command === 'systemctl') return { status: 0, stdout: 'LoadState=loaded\nActiveState=active\n', stderr: '' };
+      return { status: 0, stdout: '', stderr: '' };
+    });
     packageManager.getUpdateCommand.mockReturnValue('false');
     const { app } = createApp({
       openchamberDataDir: dataDir,
@@ -801,8 +959,8 @@ describe('OpenChamber update that fails to install', () => {
     });
 
     await request(app).post('/api/openchamber/update-install').expect(200);
-    const args = childProcess.spawnSync.mock.calls[0][1];
-    const result = runShell(args.at(-3), args.slice(-2), { encoding: 'utf8' });
+    const systemdRunCall = childProcess.spawnSync.mock.calls.find(([command]) => command === 'systemd-run');
+    const result = runShell(systemdRunCall.at(-3), systemdRunCall.slice(-2), { encoding: 'utf8' });
 
     expect(result.status).not.toBe(0);
     expect(realFs.existsSync(failureMark())).toBe(true);
