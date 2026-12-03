@@ -383,12 +383,16 @@ rename in step 2 is the assignment's only authorized git write.
 ### The conversion is closed
 
 Every implementation module under `server` and `bin` is TypeScript, and
-`type-check:server` fails on a new `.js` one. Six files stay JavaScript because
+`type-check:server` fails on a new `.js` one. Seven files stay JavaScript because
 Node, git or a child process runs each by file name, without a loader:
 `bin/cli.js`, `server/index.js`, `lib/git/credential-helper.js`,
-`lib/git/repository-credential-helper.js`, `lib/git/ssh-wrapper.js` and
-`lib/dictation/local/worker-process.js`. They hold no logic of their own; each
-imports its typed runtime. The list is `JAVASCRIPT_ENTRIES` in
+`lib/git/repository-credential-helper.js`, `lib/git/ssh-wrapper.js`,
+`lib/dictation/local/worker-process.js` and `lib/fork-sdk-overlay.js`.
+The first six hold no logic of their own; each imports its typed runtime.
+`lib/fork-sdk-overlay.js` is the exception: the update command runs it with
+plain `node` against a possibly half-updated install, so it stays dependency-free
+(Node builtins plus the system `tar`) instead of importing the runtime. The list
+is `JAVASCRIPT_ENTRIES` in
 `packages/web/scripts/check-server-types.mjs`. Tests, fixtures and the
 gatekeeper's `.cjs` program are outside the rule.
 
