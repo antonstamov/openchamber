@@ -2435,8 +2435,8 @@ chat column. The
 markdown DOM is never modified. While quotes wait as composer rows they stay
 marked in their messages; the one under the pointer in the composer is drawn
 stronger. Resting the mouse on a mark, or tapping it on touch, opens
-`message/ChatQuoteMarkPopover.tsx` with the comment, edit (the selection
-menu's input) and remove; the publisher's callbacks write the draft. Clicking
+`message/ChatQuoteMarkPopover.tsx` with the comment, edit (its own inline
+field with the same dictation mic as the other comment inputs) and remove; the publisher's callbacks write the draft. Clicking
 a quote in an open composer row, the arrow on a folded row, or the quote on a
 sent card (the quote itself is the link, since the original shows it whole) scrolls to it
 through the timeline controller and flashes it. Ranges are
