@@ -28,6 +28,7 @@ import { webSearchI18n } from './websearch.i18n';
 import { sessionWarmingI18n } from './session-warming.i18n';
 import { sessionCostI18n } from './session-cost.i18n';
 import { connectionHeartbeatI18n } from './connection-heartbeat.i18n';
+import { openCodeProxyI18n } from './opencode-proxy.i18n';
 import { compactionSettingsI18n } from './compaction-settings.i18n';
 import { heapSnapshotI18n } from './heap-snapshot.i18n';
 import { consoleBudgetsI18n } from './console-budgets.i18n';
@@ -73,6 +74,8 @@ import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
 import { chatExchangeI18n } from './chat-exchange.i18n';
 import { integrateConflictI18n } from './integrate-conflict.i18n';
 import { workflowsI18n } from './workflows.i18n';
+import { workflowsPanelI18n } from './workflows-panel.i18n';
+import { workflowWebhooksI18n } from './workflow-webhooks.i18n';
 import { subagentsI18n } from './subagents.i18n';
 import { sessionReferencesI18n } from './session-references.i18n';
 import { guestStatusViewI18n } from './guest-status-view.i18n';
@@ -175,6 +178,7 @@ export const dict = {
   ...sessionWarmingI18n.tr,
   ...sessionCostI18n.tr,
   ...connectionHeartbeatI18n.tr,
+  ...openCodeProxyI18n.tr,
   ...compactionSettingsI18n.tr,
   ...heapSnapshotI18n.tr,
   ...consoleBudgetsI18n.tr,
@@ -219,6 +223,8 @@ export const dict = {
   ...chatExchangeI18n['tr'],
   ...integrateConflictI18n['tr'],
   ...workflowsI18n['tr'],
+  ...workflowsPanelI18n['tr'],
+  ...workflowWebhooksI18n['tr'],
   ...subagentsI18n['tr'],
   ...sessionReferencesI18n['tr'],
   ...guestStatusViewI18n['tr'],
@@ -2456,6 +2462,7 @@ export const dict = {
   'chat.revert.toast.redo': 'Yinelendi',
   'chat.revert.toast.restored': 'Tüm mesajlar geri yüklendi',
   'chat.revert.toast.filesUnchanged': 'Sohbet geri alındı. Dosyalar değiştirilmedi.',
+  'chat.revert.toast.failed': 'Bu mesaja geri alınamadı',
   'chat.toast.opencodeRestartInterrupted.title': 'Sohbet kesildi',
   'chat.toast.opencodeRestartInterrupted.description': 'Yanıt hâlâ çalışırken OpenCode yeniden başlatıldı. Devam etmek için bir mesaj gönder.',
   'chat.toast.opencodeRestartInterrupted.autoResumeDescription': 'Yanıt hâlâ çalışırken OpenCode yeniden başlatıldı. Sohbet otomatik olarak devam edecek; devam etmezse bir mesaj gönder.',
@@ -3888,6 +3895,7 @@ export const dict = {
   'chat.formDock.linkInfo': 'Bağlantıyı açın, sonra devam edin.',
   'chat.permissionCard.title': 'İzin gerekli',
   'chat.permissionCard.summary.externalDirectory': "Proje dışındaki dosyalara erişim",
+  'chat.permissionCard.summary.anyFolderOutsideProject': "Proje dışındaki herhangi bir klasör",
   'chat.permissionCard.summary.read': "Dosya oku",
   'chat.permissionCard.summary.edit': "Dosyaları düzenle",
   'chat.permissionCard.summary.shell': "Komut çalıştır",
@@ -4075,6 +4083,8 @@ export const dict = {
   'sessions.scheduledTasks.editor.useDefaults.hint': 'Her çalıştırma başlarken varsayılan modeli, düşünme düzeyini ve ajanı Ayarlar → Oturumlar\'dan (ya da projenin kendi varsayılanlarından) alır.',
   'sessions.scheduledTasks.editor.worktree.label': 'Her çalıştırmayı yeni bir worktree\'de çalıştır',
   'sessions.scheduledTasks.editor.worktree.hint': 'Her çalıştırma kendi worktree\'sini ve dalını alır.',
+  'sessions.scheduledTasks.editor.check.label': 'Yalnızca şu koşulda çalıştır',
+  'sessions.scheduledTasks.editor.check.hint': 'Her çalıştırmadan önce bu komutu proje klasöründe çalıştırır. Hiçbir şey yazdırmazsa veya 1 koduyla çıkarsa çalıştırma atlanır. Aksi halde çıktısı prompt\'a eklenir.',
   'sessions.scheduledTasks.editor.worktree.baseBranch.label': 'Kaynak dal',
   'sessions.scheduledTasks.editor.worktree.cleanup.label': 'Koşudan sonra worktree\'yi temizle',
   'sessions.scheduledTasks.editor.worktree.cleanup.hint': 'Worktree ve dalı, koşu bitince silinir.',

@@ -29,6 +29,7 @@ import { webSearchI18n } from './websearch.i18n';
 import { sessionWarmingI18n } from './session-warming.i18n';
 import { sessionCostI18n } from './session-cost.i18n';
 import { connectionHeartbeatI18n } from './connection-heartbeat.i18n';
+import { openCodeProxyI18n } from './opencode-proxy.i18n';
 import { compactionSettingsI18n } from './compaction-settings.i18n';
 import { heapSnapshotI18n } from './heap-snapshot.i18n';
 import { consoleBudgetsI18n } from './console-budgets.i18n';
@@ -74,6 +75,8 @@ import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
 import { chatExchangeI18n } from './chat-exchange.i18n';
 import { integrateConflictI18n } from './integrate-conflict.i18n';
 import { workflowsI18n } from './workflows.i18n';
+import { workflowsPanelI18n } from './workflows-panel.i18n';
+import { workflowWebhooksI18n } from './workflow-webhooks.i18n';
 import { subagentsI18n } from './subagents.i18n';
 import { sessionReferencesI18n } from './session-references.i18n';
 import { guestStatusViewI18n } from './guest-status-view.i18n';
@@ -247,6 +250,7 @@ export const dict: Record<I18nKey, string> = {
   ...sessionWarmingI18n.es,
   ...sessionCostI18n.es,
   ...connectionHeartbeatI18n.es,
+  ...openCodeProxyI18n.es,
   ...compactionSettingsI18n.es,
   ...heapSnapshotI18n.es,
   ...consoleBudgetsI18n.es,
@@ -291,6 +295,8 @@ export const dict: Record<I18nKey, string> = {
   ...chatExchangeI18n['es'],
   ...integrateConflictI18n['es'],
   ...workflowsI18n['es'],
+  ...workflowsPanelI18n['es'],
+  ...workflowWebhooksI18n['es'],
   ...subagentsI18n['es'],
   ...sessionReferencesI18n['es'],
   ...guestStatusViewI18n['es'],
@@ -2567,6 +2573,7 @@ export const dict: Record<I18nKey, string> = {
   "chat.revert.toast.redo": "Rehecho",
   "chat.revert.toast.restored": "Todos los mensajes restaurados",
   "chat.revert.toast.filesUnchanged": "Chat revertido. Los archivos no se modificaron.",
+  "chat.revert.toast.failed": "No se pudo revertir a ese mensaje",
   "chat.toast.opencodeRestartInterrupted.title": "Conversación interrumpida",
   "chat.toast.opencodeRestartInterrupted.description": "OpenCode se reinició mientras aún se estaba generando una respuesta. Envía un mensaje para continuar.",
   "chat.toast.opencodeRestartInterrupted.autoResumeDescription": "OpenCode se reinició mientras aún se estaba generando una respuesta. La conversación se reanudará automáticamente; envía un mensaje si no lo hace.",
@@ -3891,6 +3898,7 @@ export const dict: Record<I18nKey, string> = {
   'chat.formDock.linkInfo': 'Abre el enlace y luego continúa.',
   'chat.permissionCard.title': 'Permiso necesario',
   'chat.permissionCard.summary.externalDirectory': "Acceder a archivos fuera del proyecto",
+  'chat.permissionCard.summary.anyFolderOutsideProject': "Cualquier carpeta fuera del proyecto",
   'chat.permissionCard.summary.read': "Leer un archivo",
   'chat.permissionCard.summary.edit': "Editar archivos",
   'chat.permissionCard.summary.shell': "Ejecutar un comando",
@@ -4078,6 +4086,8 @@ export const dict: Record<I18nKey, string> = {
   'sessions.scheduledTasks.editor.useDefaults.hint': 'Cada ejecución toma, al empezar, el modelo, el nivel de razonamiento y el agente predeterminados de Ajustes → Sesiones (o los del proyecto).',
   'sessions.scheduledTasks.editor.worktree.label': 'Ejecutar cada corrida en un worktree nuevo',
   'sessions.scheduledTasks.editor.worktree.hint': 'Cada corrida obtiene su propio worktree y rama.',
+  'sessions.scheduledTasks.editor.check.label': 'Ejecutar solo si',
+  'sessions.scheduledTasks.editor.check.hint': 'Ejecuta este comando en la carpeta del proyecto antes de cada corrida. Si no imprime nada o termina con el código 1, la corrida se omite. Si no, su salida se añade al prompt.',
   'sessions.scheduledTasks.editor.worktree.baseBranch.label': 'Rama de origen',
   'sessions.scheduledTasks.editor.worktree.cleanup.label': 'Limpiar el worktree después de la corrida',
   'sessions.scheduledTasks.editor.worktree.cleanup.hint': 'El worktree y su rama se eliminan al terminar la corrida.',

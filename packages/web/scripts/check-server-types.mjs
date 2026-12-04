@@ -20,6 +20,7 @@ export const JAVASCRIPT_ENTRIES = [
   'server/lib/dictation/local/worker-process.js',
   'server/lib/fork-sdk-overlay.js',
   'server/lib/git/credential-helper.js',
+  'server/lib/routing/iuliia/worker-process.js',
   'server/lib/git/repository-credential-helper.js',
   'server/lib/git/ssh-wrapper.js',
 ];

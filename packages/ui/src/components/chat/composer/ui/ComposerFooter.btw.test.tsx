@@ -54,6 +54,7 @@ const renderFooter = async (isMobile: boolean, isBtw: boolean) => {
             canAbort={false}
             hasContent
             permissionMode={'ask' as PermissionMode}
+            permissionModesLock={null}
             isPermissionAutoAcceptInteractive
             dictationActive={false}
             onPickLocalFiles={() => undefined}

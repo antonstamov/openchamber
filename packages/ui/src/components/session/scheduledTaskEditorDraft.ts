@@ -20,6 +20,7 @@ export type ScheduledTaskDraft = {
   };
   execution: {
     prompt: string;
+    check: string;
     providerID: string;
     modelID: string;
     variant: string;
@@ -80,6 +81,7 @@ export const toDraft = (
       },
       execution: {
         prompt: '',
+        check: '',
         providerID: defaults.providerID,
         modelID: defaults.modelID,
         variant: defaults.variant,
@@ -123,6 +125,7 @@ export const toDraft = (
     },
     execution: {
       prompt: task.execution.prompt,
+      check: task.execution.check || '',
       providerID: task.execution.providerID || defaults.providerID,
       modelID: task.execution.modelID || defaults.modelID,
       variant: task.execution.variant || '',
@@ -193,6 +196,21 @@ const dedupeSortTimes = (times: string[]) => {
 };
 
 export const buildScheduledTaskPayload = (draft: ScheduledTaskDraft): Partial<ScheduledTask> => {
+  const execution: ScheduledTask['execution'] = {
+    prompt: draft.execution.prompt,
+    ...(draft.execution.useDefaults ? { useDefaults: true } : {}),
+    providerID: draft.execution.providerID,
+    modelID: draft.execution.modelID,
+    ...(draft.execution.variant.trim() ? { variant: draft.execution.variant.trim() } : {}),
+    ...(draft.execution.agent.trim() ? { agent: draft.execution.agent.trim() } : {}),
+    ...(draft.execution.permissionAutoAccept ? { permissionAutoAccept: true } : {}),
+    ...(draft.execution.goalEnabled ? { goalEnabled: true } : {}),
+    ...(draft.execution.goalEnabled && draft.execution.goalTokenBudget
+      ? { goalTokenBudget: draft.execution.goalTokenBudget }
+      : {}),
+  };
+  const check = draft.execution.check.trim();
+  if (check) execution.check = check;
   const payload: Partial<ScheduledTask> = {
     ...(draft.id ? { id: draft.id } : {}),
     name: draft.name.trim(),
@@ -213,19 +231,7 @@ export const buildScheduledTaskPayload = (draft: ScheduledTaskDraft): Partial<Sc
               ...(draft.schedule.kind === 'weekly' ? { weekdays: draft.schedule.weekdays } : {}),
             }),
     },
-    execution: {
-      prompt: draft.execution.prompt,
-      ...(draft.execution.useDefaults ? { useDefaults: true } : {}),
-      providerID: draft.execution.providerID,
-      modelID: draft.execution.modelID,
-      ...(draft.execution.variant.trim() ? { variant: draft.execution.variant.trim() } : {}),
-      ...(draft.execution.agent.trim() ? { agent: draft.execution.agent.trim() } : {}),
-      ...(draft.execution.permissionAutoAccept ? { permissionAutoAccept: true } : {}),
-      ...(draft.execution.goalEnabled ? { goalEnabled: true } : {}),
-      ...(draft.execution.goalEnabled && draft.execution.goalTokenBudget
-        ? { goalTokenBudget: draft.execution.goalTokenBudget }
-        : {}),
-    },
+    execution,
   };
   if (draft.sessionMode === 'new') {
     payload.runInWorktree = draft.runInWorktree;

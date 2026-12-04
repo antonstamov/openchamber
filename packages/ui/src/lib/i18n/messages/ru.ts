@@ -29,6 +29,7 @@ import { webSearchI18n } from './websearch.i18n';
 import { sessionWarmingI18n } from './session-warming.i18n';
 import { sessionCostI18n } from './session-cost.i18n';
 import { connectionHeartbeatI18n } from './connection-heartbeat.i18n';
+import { openCodeProxyI18n } from './opencode-proxy.i18n';
 import { compactionSettingsI18n } from './compaction-settings.i18n';
 import { heapSnapshotI18n } from './heap-snapshot.i18n';
 import { consoleBudgetsI18n } from './console-budgets.i18n';
@@ -74,6 +75,8 @@ import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
 import { chatExchangeI18n } from './chat-exchange.i18n';
 import { integrateConflictI18n } from './integrate-conflict.i18n';
 import { workflowsI18n } from './workflows.i18n';
+import { workflowsPanelI18n } from './workflows-panel.i18n';
+import { workflowWebhooksI18n } from './workflow-webhooks.i18n';
 import { subagentsI18n } from './subagents.i18n';
 import { sessionReferencesI18n } from './session-references.i18n';
 import { guestStatusViewI18n } from './guest-status-view.i18n';
@@ -238,6 +241,7 @@ export const dict = {
   ...sessionWarmingI18n.ru,
   ...sessionCostI18n.ru,
   ...connectionHeartbeatI18n.ru,
+  ...openCodeProxyI18n.ru,
   ...compactionSettingsI18n.ru,
   ...heapSnapshotI18n.ru,
   ...consoleBudgetsI18n.ru,
@@ -291,6 +295,8 @@ export const dict = {
   ...chatExchangeI18n['ru'],
   ...integrateConflictI18n['ru'],
   ...workflowsI18n['ru'],
+  ...workflowsPanelI18n['ru'],
+  ...workflowWebhooksI18n['ru'],
   ...subagentsI18n['ru'],
   ...sessionReferencesI18n['ru'],
   ...guestStatusViewI18n['ru'],
@@ -661,6 +667,8 @@ export const dict = {
   'sessions.scheduledTasks.editor.goal.aria': 'Выполнить эту задачу как цель, которую агент доводит до завершения',
   'sessions.scheduledTasks.editor.goal.budgetLabel': 'Бюджет токенов',
   'sessions.scheduledTasks.editor.goal.budgetAria': 'Ограничить цель бюджетом токенов',
+  'sessions.scheduledTasks.editor.check.label': 'Запускать только если',
+  'sessions.scheduledTasks.editor.check.hint': 'Выполняет эту команду в папке проекта перед каждым запуском. Если она ничего не печатает или завершается с кодом 1, запуск пропускается. Иначе её вывод добавляется к промпту.',
   'sessions.scheduledTasks.editor.permissionAutoAccept.label': 'Автоматически принимать разрешения',
   'sessions.scheduledTasks.editor.permissionAutoAccept.aria': 'Запускать сессию задачи с включённым автоматическим принятием разрешений',
   'sessions.scheduledTasks.editor.actions.closeAria': 'Закрыть',
@@ -2601,6 +2609,7 @@ export const dict = {
   'chat.revert.toast.redo': 'Переделано',
   'chat.revert.toast.restored': 'Все сообщения восстановлены',
   'chat.revert.toast.filesUnchanged': 'Чат откачен. Файлы не изменились.',
+  'chat.revert.toast.failed': 'Не удалось откатиться к этому сообщению',
   'chat.toast.opencodeRestartInterrupted.title': 'Чат прерван',
   'chat.toast.opencodeRestartInterrupted.description': 'OpenCode перезапустился, пока ответ ещё формировался. Отправьте сообщение, чтобы продолжить.',
   'chat.toast.opencodeRestartInterrupted.autoResumeDescription': 'OpenCode перезапустился, пока ответ ещё выполнялся. Чат продолжит автоматически; если нет — отправьте сообщение.',
@@ -3873,6 +3882,7 @@ export const dict = {
   'chat.formDock.linkInfo': 'Откройте ссылку и продолжите.',
   'chat.permissionCard.title': 'Требуется разрешение',
   'chat.permissionCard.summary.externalDirectory': 'Доступ к файлам вне проекта',
+  'chat.permissionCard.summary.anyFolderOutsideProject': 'Любая папка вне проекта',
   'chat.permissionCard.summary.read': 'Чтение файла',
   'chat.permissionCard.summary.edit': 'Изменение файлов',
   'chat.permissionCard.summary.shell': 'Выполнение команды',
