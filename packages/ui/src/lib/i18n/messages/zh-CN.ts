@@ -29,6 +29,7 @@ import { webSearchI18n } from './websearch.i18n';
 import { sessionWarmingI18n } from './session-warming.i18n';
 import { sessionCostI18n } from './session-cost.i18n';
 import { connectionHeartbeatI18n } from './connection-heartbeat.i18n';
+import { openCodeProxyI18n } from './opencode-proxy.i18n';
 import { compactionSettingsI18n } from './compaction-settings.i18n';
 import { heapSnapshotI18n } from './heap-snapshot.i18n';
 import { consoleBudgetsI18n } from './console-budgets.i18n';
@@ -74,6 +75,8 @@ import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
 import { chatExchangeI18n } from './chat-exchange.i18n';
 import { integrateConflictI18n } from './integrate-conflict.i18n';
 import { workflowsI18n } from './workflows.i18n';
+import { workflowsPanelI18n } from './workflows-panel.i18n';
+import { workflowWebhooksI18n } from './workflow-webhooks.i18n';
 import { subagentsI18n } from './subagents.i18n';
 import { sessionReferencesI18n } from './session-references.i18n';
 import { guestStatusViewI18n } from './guest-status-view.i18n';
@@ -237,6 +240,7 @@ export const dict: Record<I18nKey, string> = {
   ...sessionWarmingI18n['zh-CN'],
   ...sessionCostI18n['zh-CN'],
   ...connectionHeartbeatI18n['zh-CN'],
+  ...openCodeProxyI18n['zh-CN'],
   ...compactionSettingsI18n['zh-CN'],
   ...heapSnapshotI18n['zh-CN'],
   ...consoleBudgetsI18n['zh-CN'],
@@ -281,6 +285,8 @@ export const dict: Record<I18nKey, string> = {
   ...chatExchangeI18n['zh-CN'],
   ...integrateConflictI18n['zh-CN'],
   ...workflowsI18n['zh-CN'],
+  ...workflowsPanelI18n['zh-CN'],
+  ...workflowWebhooksI18n['zh-CN'],
   ...subagentsI18n['zh-CN'],
   ...sessionReferencesI18n['zh-CN'],
   ...guestStatusViewI18n['zh-CN'],
@@ -2565,6 +2571,7 @@ export const dict: Record<I18nKey, string> = {
   'chat.revert.toast.redo': '已重做',
   'chat.revert.toast.restored': '已恢复全部消息',
   'chat.revert.toast.filesUnchanged': '已撤回对话。文件未更改。',
+  'chat.revert.toast.failed': '无法回退到该消息',
   'chat.toast.opencodeRestartInterrupted.title': '聊天已中断',
   'chat.toast.opencodeRestartInterrupted.description': 'OpenCode 在回复仍在生成时重启了。发送一条消息以继续。',
   'chat.toast.opencodeRestartInterrupted.autoResumeDescription': 'OpenCode 在回复仍在生成时重启了。聊天将自动恢复；如果未恢复，请发送一条消息。',
@@ -3891,6 +3898,7 @@ export const dict: Record<I18nKey, string> = {
   'chat.formDock.linkInfo': '打开链接后再继续。',
   'chat.permissionCard.title': '需要权限',
   'chat.permissionCard.summary.externalDirectory': "访问项目外的文件",
+  'chat.permissionCard.summary.anyFolderOutsideProject': "项目外的任意文件夹",
   'chat.permissionCard.summary.read': "读取文件",
   'chat.permissionCard.summary.edit': "编辑文件",
   'chat.permissionCard.summary.shell': "运行命令",
@@ -4078,6 +4086,8 @@ export const dict: Record<I18nKey, string> = {
   'sessions.scheduledTasks.editor.useDefaults.hint': '每次运行在开始时都会使用“设置 → 会话”（或项目自身默认设置）中的默认模型、思考级别和代理。',
   'sessions.scheduledTasks.editor.worktree.label': '在全新 worktree 中运行每次执行',
   'sessions.scheduledTasks.editor.worktree.hint': '每次执行都会创建自己的 worktree 和分支。',
+  'sessions.scheduledTasks.editor.check.label': '仅在以下条件下运行',
+  'sessions.scheduledTasks.editor.check.hint': '每次执行前先在项目文件夹中运行此命令。如果它没有任何输出或以退出码 1 结束，则跳过本次执行；否则将其输出附加到提示词中。',
   'sessions.scheduledTasks.editor.worktree.baseBranch.label': '源分支',
   'sessions.scheduledTasks.editor.worktree.cleanup.label': '运行结束后清理 worktree',
   'sessions.scheduledTasks.editor.worktree.cleanup.hint': '运行结束后会移除 worktree 及其分支。',

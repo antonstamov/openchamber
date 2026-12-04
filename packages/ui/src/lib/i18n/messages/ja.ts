@@ -29,6 +29,7 @@ import { webSearchI18n } from './websearch.i18n';
 import { sessionWarmingI18n } from './session-warming.i18n';
 import { sessionCostI18n } from './session-cost.i18n';
 import { connectionHeartbeatI18n } from './connection-heartbeat.i18n';
+import { openCodeProxyI18n } from './opencode-proxy.i18n';
 import { compactionSettingsI18n } from './compaction-settings.i18n';
 import { heapSnapshotI18n } from './heap-snapshot.i18n';
 import { consoleBudgetsI18n } from './console-budgets.i18n';
@@ -74,6 +75,8 @@ import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
 import { chatExchangeI18n } from './chat-exchange.i18n';
 import { integrateConflictI18n } from './integrate-conflict.i18n';
 import { workflowsI18n } from './workflows.i18n';
+import { workflowsPanelI18n } from './workflows-panel.i18n';
+import { workflowWebhooksI18n } from './workflow-webhooks.i18n';
 import { subagentsI18n } from './subagents.i18n';
 import { sessionReferencesI18n } from './session-references.i18n';
 import { guestStatusViewI18n } from './guest-status-view.i18n';
@@ -237,6 +240,7 @@ export const dict: Record<I18nKey, string> = {
   ...sessionWarmingI18n.ja,
   ...sessionCostI18n.ja,
   ...connectionHeartbeatI18n.ja,
+  ...openCodeProxyI18n.ja,
   ...compactionSettingsI18n.ja,
   ...heapSnapshotI18n.ja,
   ...consoleBudgetsI18n.ja,
@@ -281,6 +285,8 @@ export const dict: Record<I18nKey, string> = {
   ...chatExchangeI18n['ja'],
   ...integrateConflictI18n['ja'],
   ...workflowsI18n['ja'],
+  ...workflowsPanelI18n['ja'],
+  ...workflowWebhooksI18n['ja'],
   ...subagentsI18n['ja'],
   ...sessionReferencesI18n['ja'],
   ...guestStatusViewI18n['ja'],
@@ -2595,6 +2601,7 @@ export const dict: Record<I18nKey, string> = {
   'chat.revert.toast.redo': 'やり直しました',
   'chat.revert.toast.restored': 'すべてのメッセージを復元しました',
   'chat.revert.toast.filesUnchanged': 'チャットを元に戻しました。ファイルは変更されていません。',
+  'chat.revert.toast.failed': 'このメッセージまで元に戻せませんでした',
   'chat.toast.opencodeRestartInterrupted.title': 'チャットが中断されました',
   'chat.toast.opencodeRestartInterrupted.description': '応答の生成中に OpenCode が再起動しました。続行するにはメッセージを送信してください。',
   'chat.toast.opencodeRestartInterrupted.autoResumeDescription': '応答の生成中に OpenCode が再起動しました。チャットは自動的に再開されます。再開しない場合はメッセージを送信してください。',
@@ -3890,6 +3897,7 @@ export const dict: Record<I18nKey, string> = {
   'chat.formDock.linkInfo': 'リンクを開いてから続けてください。',
   'chat.permissionCard.title': '許可が必要です',
   'chat.permissionCard.summary.externalDirectory': "プロジェクト外のファイルにアクセス",
+  'chat.permissionCard.summary.anyFolderOutsideProject': "プロジェクト外の任意のフォルダー",
   'chat.permissionCard.summary.read': "ファイルを読み取る",
   'chat.permissionCard.summary.edit': "ファイルを編集",
   'chat.permissionCard.summary.shell': "コマンドを実行",
@@ -4077,6 +4085,8 @@ export const dict: Record<I18nKey, string> = {
   'sessions.scheduledTasks.editor.useDefaults.hint': '各実行は開始時点で、設定 → セッション（またはプロジェクト独自の既定値）の既定モデル、思考レベル、エージェントを使います。',
   'sessions.scheduledTasks.editor.worktree.label': '各実行を新しいワークツリーで実行',
   'sessions.scheduledTasks.editor.worktree.hint': '各実行は専用のワークツリーとブランチを取得します。',
+  'sessions.scheduledTasks.editor.check.label': '実行条件',
+  'sessions.scheduledTasks.editor.check.hint': '各実行の前に、このコマンドをプロジェクトフォルダーで実行します。何も出力しないか終了コード 1 で終わった場合、その実行はスキップされます。それ以外の場合は、出力がプロンプトに追加されます。',
   'sessions.scheduledTasks.editor.worktree.baseBranch.label': 'ソースブランチ',
   'sessions.scheduledTasks.editor.worktree.cleanup.label': '実行後にワークツリーを削除',
   'sessions.scheduledTasks.editor.worktree.cleanup.hint': '実行が終わるとワークツリーとブランチは削除されます。',

@@ -1,3 +1,4 @@
+import { connectCodeActionBlur } from '@/components/chat/engine/native/markdown/codeActionBlur';
 import React from 'react';
 
 import type { TimelineListHandle } from '@/hooks/useChatTimelineScroll';
@@ -88,6 +89,18 @@ export const useTranscriptList = ({
 
     const rowsRef = React.useRef({ rows, stickyRowIndices });
     rowsRef.current = { rows, stickyRowIndices };
+    const mounted = React.useRef(false);
+    React.useInsertionEffect(() => {
+        mounted.current = true;
+        return () => {
+            mounted.current = false;
+            queueMicrotask(() => {
+                if (mounted.current) return;
+                engineRef.current?.dispose();
+                rendererRef.current?.dispose();
+            });
+        };
+    }, []);
     React.useLayoutEffect(() => {
         if (!scroller || !header || !list || !footer) return;
         let engine = engineRef.current;
@@ -121,6 +134,7 @@ export const useTranscriptList = ({
             reportData();
         }
         engine.connect();
+        const disconnectBlur = connectCodeActionBlur(scroller);
         const connected = engine;
         hub.setRowHolder((anchor) => {
             const key = connected.rowKeyOfNode(anchor);
@@ -128,6 +142,7 @@ export const useTranscriptList = ({
         });
         registerList?.(listRef.current);
         return () => {
+            disconnectBlur();
             hub.setRowHolder(null);
             engine.disconnect();
             registerList?.(null);

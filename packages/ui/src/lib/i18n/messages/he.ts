@@ -28,6 +28,7 @@ import { webSearchI18n } from './websearch.i18n';
 import { sessionWarmingI18n } from './session-warming.i18n';
 import { sessionCostI18n } from './session-cost.i18n';
 import { connectionHeartbeatI18n } from './connection-heartbeat.i18n';
+import { openCodeProxyI18n } from './opencode-proxy.i18n';
 import { compactionSettingsI18n } from './compaction-settings.i18n';
 import { heapSnapshotI18n } from './heap-snapshot.i18n';
 import { consoleBudgetsI18n } from './console-budgets.i18n';
@@ -73,6 +74,8 @@ import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
 import { chatExchangeI18n } from './chat-exchange.i18n';
 import { integrateConflictI18n } from './integrate-conflict.i18n';
 import { workflowsI18n } from './workflows.i18n';
+import { workflowsPanelI18n } from './workflows-panel.i18n';
+import { workflowWebhooksI18n } from './workflow-webhooks.i18n';
 import { subagentsI18n } from './subagents.i18n';
 import { sessionReferencesI18n } from './session-references.i18n';
 import { guestStatusViewI18n } from './guest-status-view.i18n';
@@ -2485,6 +2488,7 @@ export const dict = {
   'chat.revert.toast.redo': 'בוצע שוב',
   'chat.revert.toast.restored': 'כל ההודעות שוחזרו',
   'chat.revert.toast.filesUnchanged': 'השיחה הוחזרה. הקבצים לא שונו.',
+  'chat.revert.toast.failed': 'לא ניתן לחזור להודעה הזו',
   'chat.toast.opencodeRestartInterrupted.title': 'הצ\'אט נקטע',
   'chat.toast.opencodeRestartInterrupted.description': 'OpenCode הופעל מחדש בזמן שתגובה עדיין רצה. אפשר לשלוח הודעה כדי להמשיך.',
   'chat.toast.opencodeRestartInterrupted.autoResumeDescription': 'OpenCode הופעל מחדש בזמן שתגובה עדיין רצה. השיחה תמשיך אוטומטית; שלחו הודעה אם לא.',
@@ -3756,6 +3760,7 @@ export const dict = {
   'chat.formDock.linkInfo': 'יש לפתוח את הקישור ואז להמשיך.',
   'chat.permissionCard.title': 'נדרשת הרשאה',
   'chat.permissionCard.summary.externalDirectory': 'גישה לקבצים מחוץ לפרויקט',
+  'chat.permissionCard.summary.anyFolderOutsideProject': "כל תיקייה מחוץ לפרויקט",
   'chat.permissionCard.summary.read': 'קריאת קובץ',
   'chat.permissionCard.summary.edit': 'עריכת קבצים',
   'chat.permissionCard.summary.shell': 'הרצת פקודה',
@@ -3961,6 +3966,8 @@ export const dict = {
   'sessions.scheduledTasks.editor.useDefaults.hint': 'כל הרצה לוקחת את מודל ברירת המחדל, רמת החשיבה והסוכן מ„הגדרות ← הפעלות” (או מברירות המחדל של הפרויקט) ברגע שהיא מתחילה.',
   'sessions.scheduledTasks.editor.worktree.label': 'הפעלת כל הרצה ב-worktree חדש',
   'sessions.scheduledTasks.editor.worktree.hint': 'כל הרצה מקבלת worktree וענף משלה.',
+  'sessions.scheduledTasks.editor.check.label': 'להריץ רק אם',
+  'sessions.scheduledTasks.editor.check.hint': 'מריץ את הפקודה הזו בתיקיית הפרויקט לפני כל הרצה. אם היא לא מדפיסה דבר או מסתיימת עם קוד יציאה 1, ההרצה מדולגת. אחרת הפלט שלה מתווסף להנחיה.',
   'sessions.scheduledTasks.editor.worktree.baseBranch.label': 'ענף מקור',
   'sessions.scheduledTasks.editor.worktree.cleanup.label': 'ניקוי ה-worktree לאחר ההרצה',
   'sessions.scheduledTasks.editor.worktree.cleanup.hint': 'ה-worktree והענף שלו מוסרים עם סיום ההרצה.',
@@ -4024,6 +4031,7 @@ export const dict = {
   ...sessionWarmingI18n.he,
   ...sessionCostI18n.he,
   ...connectionHeartbeatI18n.he,
+  ...openCodeProxyI18n.he,
   ...compactionSettingsI18n.he,
   ...heapSnapshotI18n.he,
   ...consoleBudgetsI18n.he,
@@ -4068,6 +4076,8 @@ export const dict = {
   ...chatExchangeI18n['he'],
   ...integrateConflictI18n['he'],
   ...workflowsI18n['he'],
+  ...workflowsPanelI18n['he'],
+  ...workflowWebhooksI18n['he'],
   ...subagentsI18n['he'],
   ...sessionReferencesI18n['he'],
   ...guestStatusViewI18n['he'],
