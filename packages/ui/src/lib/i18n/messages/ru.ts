@@ -18,6 +18,7 @@ import { uiBlocksI18n } from './ui-blocks.i18n';
 import { updateDialogCanaryI18n } from './update-dialog-canary.i18n';
 import { updateIdleI18n } from './update-idle.i18n';
 import { aboutReleaseNotesI18n } from './about-release-notes.i18n';
+import { themePackageI18n } from './theme-package.i18n';
 import { connectionUnavailableI18n } from './connection-unavailable.i18n';
 import { updateCheckErrorsI18n } from './update-check-errors.i18n';
 import { secretRequestI18n } from './secret-request.i18n';
@@ -39,6 +40,7 @@ import { receivedPagesI18n } from './received-pages.i18n';
 import { memoryDreamingI18n } from './memory-dreaming.i18n';
 import { usageToolI18n } from './usage-tool.i18n';
 import { externalOpenCodePluginI18n } from './external-opencode-plugin.i18n';
+import { enterpriseAgentPolicyI18n } from './enterprise-agent-policy.i18n';
 import { openchamberToolsLayoutI18n } from './openchamber-tools-layout.i18n';
 import { openchamberToolOutputI18n } from './openchamber-tool-output.i18n';
 import { opencodeToolOutputI18n } from './opencode-tool-output.i18n';
@@ -230,6 +232,7 @@ export const dict = {
   ...updateDialogCanaryI18n.ru,
   ...updateIdleI18n.ru,
   ...aboutReleaseNotesI18n.ru,
+  ...themePackageI18n.ru,
   ...connectionUnavailableI18n.ru,
   ...updateCheckErrorsI18n.ru,
   ...secretRequestI18n.ru,
@@ -251,6 +254,7 @@ export const dict = {
   ...memoryDreamingI18n.ru,
   ...usageToolI18n.ru,
   ...externalOpenCodePluginI18n.ru,
+  ...enterpriseAgentPolicyI18n.ru,
   ...openchamberToolsLayoutI18n.ru,
   ...openchamberToolOutputI18n.ru,
   ...opencodeToolOutputI18n.ru,
