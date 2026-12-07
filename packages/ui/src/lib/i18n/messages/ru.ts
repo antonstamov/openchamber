@@ -20,6 +20,7 @@ import { updateIdleI18n } from './update-idle.i18n';
 import { aboutReleaseNotesI18n } from './about-release-notes.i18n';
 import { themePackageI18n } from './theme-package.i18n';
 import { connectionUnavailableI18n } from './connection-unavailable.i18n';
+import { partLoadFailedI18n } from './part-load-failed.i18n';
 import { updateCheckErrorsI18n } from './update-check-errors.i18n';
 import { secretRequestI18n } from './secret-request.i18n';
 import { questionsInChatI18n } from './questions-in-chat.i18n';
@@ -234,6 +235,7 @@ export const dict = {
   ...aboutReleaseNotesI18n.ru,
   ...themePackageI18n.ru,
   ...connectionUnavailableI18n.ru,
+  ...partLoadFailedI18n.ru,
   ...updateCheckErrorsI18n.ru,
   ...secretRequestI18n.ru,
   ...questionsInChatI18n.ru,
@@ -3567,6 +3569,8 @@ export const dict = {
   'updateDialog.status.waitingForServer': 'Жду сервер...',
   'updateDialog.status.autoReloadHint': 'Страница автоматически перезагрузится после завершения обновления.',
   'updateDialog.fallback.updateViaTerminal': 'Или обновите через терминал:',
+  'updateDialog.fallback.runAsRoot': 'Выполните на сервере от root:',
+  'updateDialog.error.npmPermissionDenied': 'Нет прав на запись в {directory}.',
   'updateDialog.desktopHostInstall': 'Доступна версия OpenChamber {version}. Обновите её на компьютере, где она запущена.',
   'updateDialog.openCodeTooOld': 'OpenChamber {version} нужен OpenCode {required}. На этом сервере — {current}. Сначала обновите OpenCode.',
   'updateDialog.actions.copyCommand': 'Копировать команду',

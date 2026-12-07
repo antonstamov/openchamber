@@ -52,6 +52,7 @@ const renderFooter = async (isMobile: boolean, isBtw: boolean) => {
             stopIconSizeClass=""
             canSend
             canAbort={false}
+            canQueueFollowUp={false}
             hasContent
             permissionMode={'ask' as PermissionMode}
             permissionModesLock={null}

@@ -326,6 +326,7 @@ export const registerOpenChamberRoutes = (app: Application, dependencies: OpenCh
         checkForUpdates,
         getUpdateCommand,
         detectPackageManagerDetails,
+        getNpmUpdatePermissionError,
         isUnmanagedInstall,
         cleanStaleGlobalBins,
       } = await import('../package-manager.js');
@@ -350,8 +351,6 @@ export const registerOpenChamberRoutes = (app: Application, dependencies: OpenCh
         });
       }
 
-      fs.rmSync(failedMarkPath, { force: true });
-
       const pmDetails = detectPackageManagerDetails();
       const pm = pmDetails.packageManager;
       // The detached install runs once with no retry: stale bin entries are
@@ -364,11 +363,22 @@ export const registerOpenChamberRoutes = (app: Application, dependencies: OpenCh
         } catch {
         }
       };
+      const permissionError = getNpmUpdatePermissionError(pm);
+      if (permissionError) {
+        return res.status(409).json({
+          code: 'UPDATE_NPM_PERMISSION_DENIED',
+          directory: permissionError.directory,
+          error: permissionError.message,
+        });
+      }
+
+      fs.rmSync(failedMarkPath, { force: true });
+
       const updateCmd = getUpdateCommand(pm, {
-      targetVersion: updateInfo.version,
-      downloadUrl: updateInfo.downloadUrl,
-      sdkDownloadUrl: updateInfo.sdkDownloadUrl,
-    });
+        targetVersion: updateInfo.version,
+        downloadUrl: updateInfo.downloadUrl,
+        sdkDownloadUrl: updateInfo.sdkDownloadUrl,
+      });
       const isContainer =
         fs.existsSync('/.dockerenv') ||
         Boolean(process.env.CONTAINER) ||
