@@ -21,7 +21,6 @@ on:
 
 permissions:
   contents: write
-  issues: write
 
 concurrency:
   group: fork-sync
@@ -216,15 +215,9 @@ jobs:
           set -euo pipefail
           node .github/fork-release-version.mjs
 
-      - name: Open an issue on failure
-        if: failure()
-        run: |
-          set -euo pipefail
-          gh issue create --repo antonstamov/openchamber \
-            --title "Fork sync failed: ${{ github.run_id }}" \
-            --body "The scheduled merge of upstream/main into main-ru failed. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} — agent logs: fork-merge-agent-logs artifact on that page."
-
       - name: Upload merge agent logs
+        # No issue is opened on failure: failures surface through the
+        # standard GitHub notifications about failed workflow runs.
         # The agent's full JSONL: without it an early or silent agent exit
         # is undebuggable (the stdout tail shows only text and tool calls).
         if: always()
