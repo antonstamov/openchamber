@@ -63,6 +63,7 @@ import { changeReviewI18n } from './change-review.i18n';
 import { projectActionsI18n } from './project-actions.i18n';
 import { gitIdentityEditorI18n } from './git-identity-editor.i18n';
 import { environmentI18n } from './environment.i18n';
+import { projectRepositoryI18n } from './project-repository.i18n';
 import { providersI18n } from './providers.i18n';
 import { mcpGridI18n } from './mcp-grid.i18n';
 import { pluginsGridI18n } from './plugins-grid.i18n';
@@ -71,6 +72,7 @@ import { diffFindI18n } from './diff-find.i18n';
 import { diffReviewedI18n } from './diff-reviewed.i18n';
 import { gitRepositoriesI18n } from './git-repositories.i18n';
 import { contextWindowI18n } from './context-window.i18n';
+import { usageHistoryI18n } from './usage-history.i18n';
 import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
 import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
@@ -1874,6 +1876,7 @@ export const dict = {
   'planView.actions.implement': 'יישם',
   'planView.actions.sendToNewSession': 'שלח להפעלה חדשה',
   'planView.actions.sendToNewWorktreeSession': 'שלח להפעלה חדשה בעץ עבודה (worktree)',
+  'planView.actions.runOnSeveralModels': 'הרץ על כמה מודלים',
   'planView.actions.copyPlanContents': 'העתק את תוכן התוכנית',
   'planView.state.loading': 'טוען…',
   'diffView.binary.unavailable': 'אי אפשר להציג את התוכן של הקובץ הזה.',
@@ -4074,6 +4077,7 @@ export const dict = {
   ...projectActionsI18n.he,
   ...gitIdentityEditorI18n.he,
   ...environmentI18n.he,
+  ...projectRepositoryI18n.he,
   ...providersI18n.he,
   ...mcpGridI18n.he,
   ...pluginsGridI18n.he,
@@ -4082,6 +4086,7 @@ export const dict = {
   ...diffReviewedI18n['he'],
   ...gitRepositoriesI18n['he'],
   ...contextWindowI18n['he'],
+  ...usageHistoryI18n['he'],
   ...markdownOutlineI18n['he'],
   ...markdownGithubI18n['he'],
   ...autocompleteScopeI18n['he'],
@@ -4118,6 +4123,9 @@ export const dict = {
   'settings.openchamber.visual.field.fileTreeSide': 'צד עץ הקבצים',
   'settings.openchamber.visual.option.fileTreeSide.left': 'ימין',
   'settings.openchamber.visual.option.fileTreeSide.right': 'שמאל',
+  'settings.openchamber.visual.field.panelRailPosition': 'מיקום סרגל החלוניות',
+  'settings.openchamber.visual.option.panelRailPosition.right': 'שמאל',
+  'settings.openchamber.visual.option.panelRailPosition.bottom': 'למטה',
   'gitView.publish.pushTo': 'דחיפה אל…',
   'spaces.create.access.login': 'שימוש בהתחברות שלי ל-{name}',
   'spaces.create.access.loginNoEnd': 'ההתחברות הזו לא פגה. כדי לבטל אותה יש למחוק את המרחב.',

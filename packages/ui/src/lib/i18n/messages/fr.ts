@@ -63,6 +63,7 @@ import { changeReviewI18n } from './change-review.i18n';
 import { projectActionsI18n } from './project-actions.i18n';
 import { gitIdentityEditorI18n } from './git-identity-editor.i18n';
 import { environmentI18n } from './environment.i18n';
+import { projectRepositoryI18n } from './project-repository.i18n';
 import { providersI18n } from './providers.i18n';
 import { mcpGridI18n } from './mcp-grid.i18n';
 import { pluginsGridI18n } from './plugins-grid.i18n';
@@ -71,6 +72,7 @@ import { diffFindI18n } from './diff-find.i18n';
 import { diffReviewedI18n } from './diff-reviewed.i18n';
 import { gitRepositoriesI18n } from './git-repositories.i18n';
 import { contextWindowI18n } from './context-window.i18n';
+import { usageHistoryI18n } from './usage-history.i18n';
 import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
 import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
@@ -276,6 +278,7 @@ export const dict = {
   ...projectActionsI18n.fr,
   ...gitIdentityEditorI18n.fr,
   ...environmentI18n.fr,
+  ...projectRepositoryI18n.fr,
   ...providersI18n.fr,
   ...mcpGridI18n.fr,
   ...pluginsGridI18n.fr,
@@ -284,6 +287,7 @@ export const dict = {
   ...diffReviewedI18n['fr'],
   ...gitRepositoriesI18n['fr'],
   ...contextWindowI18n['fr'],
+  ...usageHistoryI18n['fr'],
   ...markdownOutlineI18n['fr'],
   ...markdownGithubI18n['fr'],
   ...autocompleteScopeI18n['fr'],
@@ -1738,6 +1742,7 @@ export const dict = {
   'planView.actions.implement': 'Mettre en œuvre',
   'planView.actions.sendToNewSession': 'Envoyer à une nouvelle session',
   'planView.actions.sendToNewWorktreeSession': 'Envoyer à une nouvelle session Worktree',
+  'planView.actions.runOnSeveralModels': 'Exécuter sur plusieurs modèles',
   'planView.actions.copyPlanContents': 'Copier le contenu du plan',
   'planView.state.loading': 'Chargement...',
   'diffView.binary.unavailable': 'Le contenu de ce fichier ne peut pas être visualisé.',

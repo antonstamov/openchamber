@@ -64,6 +64,7 @@ import { changeReviewI18n } from './change-review.i18n';
 import { projectActionsI18n } from './project-actions.i18n';
 import { gitIdentityEditorI18n } from './git-identity-editor.i18n';
 import { environmentI18n } from './environment.i18n';
+import { projectRepositoryI18n } from './project-repository.i18n';
 import { providersI18n } from './providers.i18n';
 import { mcpGridI18n } from './mcp-grid.i18n';
 import { pluginsGridI18n } from './plugins-grid.i18n';
@@ -72,6 +73,7 @@ import { diffFindI18n } from './diff-find.i18n';
 import { diffReviewedI18n } from './diff-reviewed.i18n';
 import { gitRepositoriesI18n } from './git-repositories.i18n';
 import { contextWindowI18n } from './context-window.i18n';
+import { usageHistoryI18n } from './usage-history.i18n';
 import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
 import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
@@ -277,6 +279,7 @@ export const dict: Record<I18nKey, string> = {
   ...projectActionsI18n['zh-CN'],
   ...gitIdentityEditorI18n['zh-CN'],
   ...environmentI18n['zh-CN'],
+  ...projectRepositoryI18n['zh-CN'],
   ...providersI18n['zh-CN'],
   ...mcpGridI18n['zh-CN'],
   ...pluginsGridI18n['zh-CN'],
@@ -285,6 +288,7 @@ export const dict: Record<I18nKey, string> = {
   ...diffReviewedI18n['zh-CN'],
   ...gitRepositoriesI18n['zh-CN'],
   ...contextWindowI18n['zh-CN'],
+  ...usageHistoryI18n['zh-CN'],
   ...markdownOutlineI18n['zh-CN'],
   ...markdownGithubI18n['zh-CN'],
   ...autocompleteScopeI18n['zh-CN'],
@@ -1953,6 +1957,7 @@ export const dict: Record<I18nKey, string> = {
   'planView.actions.implement': '执行',
   'planView.actions.sendToNewSession': '发送到新会话',
   'planView.actions.sendToNewWorktreeSession': '发送到新工作树会话',
+  'planView.actions.runOnSeveralModels': '在多个模型上运行',
   'planView.actions.copyPlanContents': '复制计划内容',
   'planView.state.loading': '加载中...',
   'diffView.binary.unavailable': '该文件内容无法查看。',

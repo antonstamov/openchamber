@@ -64,6 +64,7 @@ import { changeReviewI18n } from './change-review.i18n';
 import { projectActionsI18n } from './project-actions.i18n';
 import { gitIdentityEditorI18n } from './git-identity-editor.i18n';
 import { environmentI18n } from './environment.i18n';
+import { projectRepositoryI18n } from './project-repository.i18n';
 import { providersI18n } from './providers.i18n';
 import { mcpGridI18n } from './mcp-grid.i18n';
 import { pluginsGridI18n } from './plugins-grid.i18n';
@@ -72,6 +73,7 @@ import { diffFindI18n } from './diff-find.i18n';
 import { diffReviewedI18n } from './diff-reviewed.i18n';
 import { gitRepositoriesI18n } from './git-repositories.i18n';
 import { contextWindowI18n } from './context-window.i18n';
+import { usageHistoryI18n } from './usage-history.i18n';
 import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
 import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
@@ -278,6 +280,7 @@ export const dict = {
   ...projectActionsI18n.ru,
   ...gitIdentityEditorI18n.ru,
   ...environmentI18n.ru,
+  ...projectRepositoryI18n.ru,
   ...providersI18n.ru,
   ...mcpGridI18n.ru,
   ...pluginsGridI18n.ru,
@@ -295,6 +298,7 @@ export const dict = {
   ...diffReviewedI18n['ru'],
   ...gitRepositoriesI18n['ru'],
   ...contextWindowI18n['ru'],
+  ...usageHistoryI18n['ru'],
   ...markdownOutlineI18n['ru'],
   ...markdownGithubI18n['ru'],
   ...autocompleteScopeI18n['ru'],
@@ -1991,6 +1995,7 @@ export const dict = {
   'planView.actions.implement': 'Реализовать',
   'planView.actions.sendToNewSession': 'Отправить на новую сессию',
   'planView.actions.sendToNewWorktreeSession': 'Отправить в новую сессию worktree',
+  'planView.actions.runOnSeveralModels': 'Запустить на нескольких моделях',
   'planView.actions.copyPlanContents': 'Копировать содержимое плана',
   'planView.state.loading': 'Загрузка...',
   'diffView.binary.unavailable': 'Содержимое этого файла невозможно просмотреть.',
