@@ -143,7 +143,7 @@ jobs:
 
           FIX MODE, not a fresh merge: upstream/main is already merged into the worktree (check git status), the tests above it are red. Do not start a new merge. Run the i18n suite and bun check, fix what is red following the same rules, stage the fixes with explicit git add paths, and commit. If everything is already green without changes from you (flaky check), just commit the merge. Do not push, do not tag.
           Work the FULL failure list the suite prints (dozens of missing keys and stale keys are normal after a big upstream batch): translate every missing key, delete every stale key. Re-run the suite yourself until it passes; ending the run with red tests and no changes fails loudly instead of silently.
-          Keep every file you write inside the checkout; for scratch files use $RUNNER_TEMP, never /tmp or /var/tmp: the sandbox rejects paths outside the allowed roots and the fix round then dies with no changes."
+          Keep every file you write inside the checkout; the ONLY directory outside the checkout you may touch is $RUNNER_TEMP (for scratch files, e.g. `> "$RUNNER_TEMP/fix.log"`). Never write to /tmp, /var/tmp, or any other path outside the checkout: those stay denied and a denied write ends the round with no changes."
           green=0
           for round in $(seq 1 "${FIX_ROUNDS:-2}"); do
             if bun test packages/ui/src/lib/i18n/ >"$RUNNER_TEMP/fix-check-r$round.log" 2>&1; then

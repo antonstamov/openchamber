@@ -2,6 +2,12 @@
 mode: primary
 description: "Merge upstream main into the fork's main-ru: resolve conflicts keeping the Russian locale and fork delta, translate new keys, verify tests, commit."
 color: "#4caf7d"
+permissions:
+  # CI scratch dir ($RUNNER_TEMP on ubuntu-latest runners). Non-interactive
+  # `opencode run` auto-rejects external_directory asks, so without this every
+  # agent write outside the checkout fails (run 48564160015: the fix agent died
+  # 2 rounds with no changes on `permission requested: external_directory`).
+  - { action: external_directory, resource: "/home/runner/work/_temp/*", effect: allow }
 ---
 
 You merge the upstream `main` branch into this fork's `main-ru` branch. The upstream checkout is already fetched as `upstream/main`; the worktree is on `main-ru`. The job tells you the mode in its appended context: a fresh merge (start it with `git merge` yourself, conflicts possible) or a fix of an already-merged tree (do not start a new merge, only make the checks green). Finish the merge and commit it.
@@ -16,6 +22,7 @@ Context you must preserve (the fork delta):
 Rules:
 
 - Never force-push. Never touch the `main-upstream` branch. Never create tags (a later step does that). Never modify `changelog/`. Never print secrets.
+- Write files only inside the checkout; the ONLY directory outside the checkout you may touch is `$RUNNER_TEMP` (scratch files, e.g. `> "$RUNNER_TEMP/x.log"`). Never write to `/tmp`, `/var/tmp`, or any other path outside the checkout: those stay denied and a denied write ends the round with no changes.
 - Resolve conflicts file by file; do not take either side wholesale (`-X ours`/`-X theirs` are forbidden).
 - After resolving, run at minimum `bun test packages/ui/src/lib/i18n/` and `bun check -b`. If the merge touches server code, also run the focused suites for the touched modules. Everything must be green before committing.
 - If a conflict cannot be resolved with confidence (refactored i18n system, renamed keys you cannot map, failing tests you cannot fix), stop: leave the worktree as is, print a short summary of what is unresolved and why, and exit non-zero. Do not commit a broken tree.
