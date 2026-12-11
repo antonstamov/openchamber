@@ -251,7 +251,7 @@ export const UpdateDialog: React.FC<UpdateDialogProps> = ({
     } else if (applied.status === 'failed') {
       setWebUpdateState('error');
       setWebError(applied.error);
-    } else if (applied.status === 'install-failed') {
+    } else if (applied.status === 'install-failed' || applied.status === 'unchanged') {
       setWebUpdateState('failed');
       setStillRunningVersion(applied.currentVersion || info?.currentVersion || '');
     } else if (applied.stage === 'restart') {

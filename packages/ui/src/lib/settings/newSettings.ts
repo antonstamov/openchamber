@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import type { SettingsPageSlug } from './metadata';
 import { getSettingsPageMeta } from './metadata';
+import { useOpenChamberAccountStore } from '@/stores/useOpenChamberAccountStore';
 import { getAvailableSettingsAnchorPages, SETTINGS_ANCHOR_PAGES, type SettingsSearchAvailabilityContext } from './search';
 
 const STORAGE_KEY = 'openchamber.settings.newBadgeSeen.v1';
@@ -89,8 +90,14 @@ const resolveState = (): NewSettingsBadgeState => {
   return state;
 };
 
+const isUnannounced = (anchorId: string): boolean => {
+  if (SETTINGS_ANCHOR_PAGES.get(anchorId) !== 'account') return false;
+  const status = useOpenChamberAccountStore.getState().status;
+  return !(status?.available && status.production);
+};
+
 /** Whether the control at `anchorId` still shows a row badge. Unknown anchors never do. */
-export const isNewSetting = (anchorId: string): boolean => resolveState().newAnchors.has(anchorId);
+export const isNewSetting = (anchorId: string): boolean => resolveState().newAnchors.has(anchorId) && !isUnannounced(anchorId);
 
 /** Reactive row-badge answer for one anchor. Re-renders when the page is acknowledged. */
 export const useIsNewSetting = (anchorId?: string): boolean => {
@@ -103,7 +110,7 @@ export const useIsNewSetting = (anchorId?: string): boolean => {
 export const getNewSettingPages = (ctx: SettingsSearchAvailabilityContext): SettingsPageSlug[] => {
   const pending = resolveState().pendingAnchors;
   return [...new Set([...getAvailableSettingsAnchorPages(ctx)]
-    .filter(([anchorId]) => pending.has(anchorId))
+    .filter(([anchorId]) => pending.has(anchorId) && !isUnannounced(anchorId))
     .map(([, page]) => page))];
 };
 

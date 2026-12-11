@@ -9,7 +9,10 @@ import { withInlineInsertionBoundaries } from '@/components/chat/composer/text';
 import type { DictationStatus } from '@/hooks/useDictation';
 import { toast } from '@/components/ui';
 import { HoverTooltip } from '@/components/ui/row-tooltip';
+import { useQuoteCommentEditor } from '@/hooks/useQuoteCommentEditor';
+import { commentSendRow } from '@/hooks/useStackedCommentField';
 import { useI18n } from '@/lib/i18n';
+import { useFieldHeightMorph } from '@/lib/motion/useSizeMorph';
 import { isIMECompositionEvent } from '@/lib/ime';
 import { cn } from '@/lib/utils';
 
@@ -42,19 +45,14 @@ export function ChatQuoteMarkPopover({
     portalTarget,
 }: ChatQuoteMarkPopoverProps) {
     const { t } = useI18n();
-    const [draft, setDraft] = React.useState(comment);
     const inputRef = React.useRef<HTMLTextAreaElement>(null);
     const emojiPicker = useEmojiPicker(inputRef, editing);
     const commentKeys = useCommentEnterSubmit();
+    const { draft, setDraft, dictating, stacked } = useQuoteCommentEditor(comment, editing, inputRef);
+    const editBoxRef = React.useRef<HTMLDivElement>(null);
+    useFieldHeightMorph(editBoxRef);
 
-    const resizeInput = React.useCallback(() => {
-        const element = inputRef.current;
-        if (!element) return;
-        element.style.height = 'auto';
-        element.style.height = `${Math.min(element.scrollHeight, 120)}px`;
-    }, []);
-
-    // A dictated transcript lands as a state update: the caret is restored in
+    // A dictated transcript lands at the caret: the caret is restored in
     // a layout effect on the committed value, not in a microtask that can run
     // before React commits and leave the caret at the end of the field.
     const pendingCaretRef = React.useRef<number | null>(null);
@@ -66,12 +64,10 @@ export function ChatQuoteMarkPopover({
         if (!element) return;
         element.focus();
         element.setSelectionRange(caret, caret);
-        resizeInput();
-    }, [draft, resizeInput]);
+    }, [draft]);
 
-    // While dictation records or uploads, the field stays open: closing it
-    // would unmount the session and lose the audio. The button hides itself
-    // when dictation is disabled, so this only ever engages when supported.
+    // While dictation records or uploads, the field stays open and the save
+    // waits: closing it would unmount the session and lose the audio.
     const [dictationBusy, setDictationBusy] = React.useState(false);
     const dictationBusyRef = React.useRef(false);
     const handleDictationStatus = React.useCallback((status: DictationStatus) => {
@@ -80,23 +76,10 @@ export function ChatQuoteMarkPopover({
         setDictationBusy(busy);
     }, []);
 
-    React.useEffect(() => {
-        if (!editing) return;
-        setDraft(comment);
-        queueMicrotask(() => {
-            const element = inputRef.current;
-            if (!element) return;
-            element.focus();
-            element.setSelectionRange(element.value.length, element.value.length);
-            resizeInput();
-        });
-        // oxlint-disable-next-line react-hooks/exhaustive-deps
-    }, [editing]);
-
     const save = () => {
         // A live dictation session owns the field: saving now would unmount
         // the button mid-recording and drop the spoken audio with no toast.
-        if (dictationBusyRef.current) return;
+        if (dictating || dictationBusyRef.current) return;
         if (!onSave(draft.trim())) {
             toast.error(t('inlineComment.toast.noRoom'));
             return;
@@ -134,15 +117,12 @@ export function ChatQuoteMarkPopover({
             }}
         >
             {editing ? (
-                <div className="oc-glass-popover oc-glass-floating flex items-end gap-2 rounded-3xl py-1 ps-4 pe-1">
+                <div ref={editBoxRef} className="oc-glass-popover oc-glass-floating grid w-80 max-w-full grid-cols-[minmax(0,1fr)_auto_auto] items-end gap-x-2 rounded-3xl py-1 ps-4 pe-1">
                     <textarea
                         ref={inputRef}
                         rows={1}
                         value={draft}
-                        onChange={(event) => {
-                            setDraft(event.target.value);
-                            resizeInput();
-                        }}
+                        onChange={(event) => setDraft(event.target.value)}
                         onKeyDown={(event) => {
                             if (isIMECompositionEvent(event)) return;
                             if (event.key === 'Enter' && commentKeys.shouldSubmit(event)) {
@@ -155,22 +135,39 @@ export function ChatQuoteMarkPopover({
                         }}
                         enterKeyHint={commentKeys.returnKeySends ? 'send' : undefined}
                         placeholder={t('chat.textSelection.comment.placeholder')}
-                        className="min-w-0 w-64 max-w-[70vw] flex-1 resize-none bg-transparent py-1.5 text-sm leading-5 text-foreground outline-none placeholder:text-muted-foreground placeholder:opacity-60"
+                        className={cn(
+                            'col-start-1 w-full min-w-0 resize-none bg-transparent py-1.5 text-sm leading-5 text-foreground outline-none placeholder:text-muted-foreground placeholder:opacity-60',
+                            dictating ? 'row-start-2' : 'row-start-1',
+                            stacked ? 'col-span-full pe-3' : dictating && 'col-span-2',
+                        )}
                         style={{ minHeight: 0, height: 'auto' }}
                     />
                     {emojiPicker}
-                    <InlineDictationButton
-                        onTranscript={appendTranscript}
-                        onStatusChange={handleDictationStatus}
-                        buttonClassName="mb-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none"
-                        iconClassName="h-4 w-4"
-                    />
+                    <div
+                        className={cn(
+                            'mb-0.5 flex min-w-0 items-center gap-1 empty:hidden',
+                            dictating
+                                ? 'col-span-full row-start-1 min-h-8 [&>[role=status]]:me-auto'
+                                : cn('col-start-2', stacked ? 'row-start-2' : 'row-start-1'),
+                        )}
+                        onMouseDown={(event) => event.preventDefault()}
+                    >
+                        <InlineDictationButton
+                            onTranscript={appendTranscript}
+                            onStatusChange={handleDictationStatus}
+                            buttonClassName="mb-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none"
+                            iconClassName="h-4 w-4"
+                        />
+                    </div>
                     <HoverTooltip label={t('chat.textSelection.comment.save')}>
                         <button
                             type="button"
                             onClick={save}
-                            disabled={dictationBusy}
-                            className="mb-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--primary-base)] text-[var(--primary-foreground)] transition-opacity duration-150 hover:opacity-90 disabled:opacity-40"
+                            disabled={dictating || dictationBusy}
+                            className={cn(
+                                'col-start-3 mb-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--primary-base)] text-[var(--primary-foreground)] transition-opacity duration-150 hover:opacity-90 disabled:opacity-50',
+                                commentSendRow(dictating, stacked),
+                            )}
                             aria-label={t('chat.textSelection.comment.save')}
                         >
                             <Icon name="check" className="h-4 w-4" />

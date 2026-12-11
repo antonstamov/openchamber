@@ -12,10 +12,10 @@ export const SessionDoneHintField: React.FC = () => {
     <SettingsCheckboxRow
       checked={doneHintEnabled}
       onChange={setDoneHintEnabled}
-      label={t('settings.openchamber.sessionWork.field.doneHint')}
-      ariaLabel={t('settings.openchamber.sessionWork.field.doneHint')}
-      info={t('settings.openchamber.sessionWork.field.doneHintInfo')}
-      settingsItem="sessions.work-done-hint"
+      label={t('settings.openchamber.sessionWork.field.composerDoneHint')}
+      ariaLabel={t('settings.openchamber.sessionWork.field.composerDoneHint')}
+      info={t('settings.openchamber.sessionWork.field.composerDoneHintInfo')}
+      settingsItem="chat.composer-done-hint"
     />
   );
 };

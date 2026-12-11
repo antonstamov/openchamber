@@ -47,6 +47,7 @@ const searchCtxFor = (kind: PlatformKind): SettingsSearchAvailabilityContext => 
     routingAvailable: false,
     enterpriseMode: false,
     jevBlockedByEnterprise: false,
+    accountsAvailable: false,
     voiceSettings: {
       showMessageTTSButtons: false,
       autoReadAloudEnabled: false,

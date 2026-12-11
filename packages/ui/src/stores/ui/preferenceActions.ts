@@ -13,6 +13,7 @@ export const createPreferenceActions: UIStoreSlice<
   | 'setSessionSuggestionEnabled'
   | 'setSessionWorkEnabled'
   | 'setSessionWorkDoneHintEnabled'
+  | 'setSessionDoneHintEnabled'
   | 'setSessionWorkAutoDoneDays'
   | 'setSessionReviewOfferEnabled'
   | 'setSessionGoalEnabled'
@@ -30,6 +31,7 @@ export const createPreferenceActions: UIStoreSlice<
   | 'setFileEditorWrapLines'
   | 'setConfirmFileTreeMove'
   | 'setLayoutAnimations'
+  | 'setSidebarEdgePeekEnabled'
   | 'setOpenLinksInBrowserPanel'
   | 'setLiveBrowserTabLimit'
   | 'setAgentBrowserSharesLogins'
@@ -52,6 +54,7 @@ export const createPreferenceActions: UIStoreSlice<
   | 'setDiffHideWhitespace'
   | 'setWalkthroughTocWidth'
   | 'setGitChangesViewMode'
+  | 'setGitShowAllRepositories'
   | 'setLastGitPanelScope'
   | 'setToolJsonViewMode'
   | 'setInputBarOffset'
@@ -92,6 +95,7 @@ export const createPreferenceActions: UIStoreSlice<
   | 'setShowMessageTimestamps'
   | 'setAllowPromptingSubagentSessions'
   | 'setSavePastedImagesAsFiles'
+  | 'setSnippetPickerEnabled'
   | 'setKeepModelOnAgentSwitch'
   | 'setReportUsage'
   | 'setShortcutOverride'
@@ -134,6 +138,10 @@ export const createPreferenceActions: UIStoreSlice<
   setSessionWorkDoneHintEnabled: (value) => {
     set({ sessionWorkDoneHintEnabled: value });
   },
+  setSessionDoneHintEnabled: (value) => {
+    set({ sessionDoneHintEnabled: value });
+  },
+
   setSessionWorkAutoDoneDays: (days) => {
     const normalized = Number.isFinite(days) ? Math.max(0, Math.min(365, Math.round(days))) : 0;
     set({ sessionWorkAutoDoneDays: normalized });
@@ -202,6 +210,10 @@ export const createPreferenceActions: UIStoreSlice<
 
   setLayoutAnimations: (value) => {
     set({ layoutAnimations: value });
+  },
+
+  setSidebarEdgePeekEnabled: (value) => {
+    set({ sidebarEdgePeekEnabled: value });
   },
 
   setOpenLinksInBrowserPanel: (value) => {
@@ -300,6 +312,10 @@ export const createPreferenceActions: UIStoreSlice<
 
   setGitChangesViewMode: (mode) => {
     set({ gitChangesViewMode: mode });
+  },
+
+  setGitShowAllRepositories: (show) => {
+    set({ gitShowAllRepositories: show });
   },
 
   setLastGitPanelScope: (scope) => {
@@ -460,6 +476,10 @@ export const createPreferenceActions: UIStoreSlice<
 
   setSavePastedImagesAsFiles: (value) => {
     set({ savePastedImagesAsFiles: value });
+  },
+
+  setSnippetPickerEnabled: (value) => {
+    set({ snippetPickerEnabled: value });
   },
 
   setKeepModelOnAgentSwitch: (value) => {

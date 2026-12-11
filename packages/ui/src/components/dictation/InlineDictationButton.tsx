@@ -37,6 +37,7 @@ interface InlineDictationButtonProps {
   fieldKey?: string;
   panelKey?: string;
   onTranscript: (text: string) => void;
+  showFailureToast?: boolean;
   disabled?: boolean;
   buttonClassName: string;
   iconClassName?: string;
@@ -69,6 +70,7 @@ const FieldInlineDictationButton: React.FC<{
   fieldKey: string;
   panelKey: string;
   onTranscript: (text: string) => void;
+  showFailureToast?: boolean;
   disabled?: boolean;
   buttonClassName: string;
   iconClassName?: string;
@@ -76,6 +78,7 @@ const FieldInlineDictationButton: React.FC<{
   fieldKey,
   panelKey,
   onTranscript,
+  showFailureToast,
   disabled,
   buttonClassName,
   iconClassName = 'h-4 w-4',
@@ -114,7 +117,7 @@ const FieldInlineDictationButton: React.FC<{
     <ButtonTooltip label={t('chat.dictation.start')} className="shrink-0">
       <button
         type="button"
-        onClick={() => startFieldDictation({ fieldKey, panelKey, insert: onTranscript })}
+        onClick={() => startFieldDictation({ fieldKey, panelKey, insert: onTranscript, showFailureToast })}
         disabled={disabled}
         className={buttonClassName}
         aria-label={t('chat.dictation.start')}
@@ -285,13 +288,14 @@ const LegacyInlineDictationButton: React.FC<{
 };
 
 export const InlineDictationButton: React.FC<InlineDictationButtonProps> = (props) => {
-  const { fieldKey, panelKey, ...rest } = props;
+  const { fieldKey, panelKey, showFailureToast, ...rest } = props;
   if (fieldKey !== undefined && panelKey !== undefined) {
     return (
       <FieldInlineDictationButton
         fieldKey={fieldKey}
         panelKey={panelKey}
         onTranscript={rest.onTranscript}
+        showFailureToast={showFailureToast}
         disabled={rest.disabled}
         buttonClassName={rest.buttonClassName}
         iconClassName={rest.iconClassName}

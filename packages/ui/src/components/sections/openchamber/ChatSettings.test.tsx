@@ -23,7 +23,7 @@ const runtimeCtx = {
   isLinux: false,
   routingAvailable: false,
   enterpriseMode: false,
-  jevBlockedByEnterprise: false,
+  jevBlockedByEnterprise: false, accountsAvailable: false,
 };
 
 describe('ChatSettings', () => {
@@ -159,13 +159,13 @@ describe('ChatSettings', () => {
   test('search reaches the done hint on the chat page and opens the Assistance tab', async () => {
     const t = (key: I18nKey): string => key;
     const result = buildSettingsSearchResults({ query: 'looks done', runtimeCtx, t, getPageTitle: (page) => `${page}-page` })
-      .find((item) => item.id === 'sessions.work-done-hint');
+      .find((item) => item.id === 'chat.composer-done-hint');
     expect(result?.page).toBe('chat');
-    expect(chatSettingsTabForSearchTarget('sessions.work-done-hint')).toBe('assistance');
+    expect(chatSettingsTabForSearchTarget('chat.composer-done-hint')).toBe('assistance');
     useChatSettingsTabStore.setState({ tab: 'assistance' });
     await act(async () => root.render(<I18nProvider><ChatSettings /></I18nProvider>));
 
-    const field = host.querySelector('[data-settings-item="sessions.work-done-hint"]');
+    const field = host.querySelector('[data-settings-item="chat.composer-done-hint"]');
     if (!field) throw new Error('Missing done hint setting');
   });
 
@@ -175,7 +175,7 @@ describe('ChatSettings', () => {
     useUIStore.setState({ sessionWorkDoneHintEnabled: false });
     try {
       await act(async () => root.render(<I18nProvider><ChatSettings /></I18nProvider>));
-      const row = host.querySelector('[data-settings-item="sessions.work-done-hint"]');
+      const row = host.querySelector('[data-settings-item="chat.composer-done-hint"]');
       if (!row) throw new Error('Missing done hint setting');
       const checkbox = row.querySelector<HTMLElement>('[role="checkbox"]');
       if (!checkbox) throw new Error('Missing done hint checkbox');

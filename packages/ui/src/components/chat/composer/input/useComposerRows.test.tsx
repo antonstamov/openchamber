@@ -16,6 +16,8 @@ const noop = (): void => undefined;
 // fails at runtime instead of silently passing.
 const makeDeps = (overrides?: { isBtwActive?: boolean; newSessionDraftOpen?: boolean }): Deps => ({
   props: { active: true },
+  showAgentStatus: true,
+  isLocalPrompt: false,
   draftText: { setMessage: noop },
   editorState: { composerRef: React.createRef() },
   i18n: { t: (key: string) => key },
@@ -38,7 +40,7 @@ const makeDeps = (overrides?: { isBtwActive?: boolean; newSessionDraftOpen?: boo
   },
   inlineContext: { hasDrafts: false, inlineDraftTarget: null },
   referenceActions: { openAttachmentByName: noop },
-  sendAvailability: { hasContent: false, pendingFirstSend: null },
+  sendAvailability: { hasContent: false, pendingFirstSend: null, isPageWaiting: false },
   sessionScope: {
     newSessionDraftOpen: overrides?.newSessionDraftOpen ?? false,
     isBtwActive: overrides?.isBtwActive ?? false,
@@ -51,12 +53,13 @@ const makeDeps = (overrides?: { isBtwActive?: boolean; newSessionDraftOpen?: boo
     sessionFolder: { tracked: false, missing: false, confirmed: true, recheck: noop, markMissing: noop, clearSendMark: noop },
     trustPausedDirectory: null,
     btwComposerSessionId: null,
+    inputMode: 'normal',
   },
-  queueState: { queuedMessages: [], parentMessageQueueTarget: null },
-  draftTarget: { showDraftTargetSelectors: false, messageWaitsForSpace: false },
-  selection: { currentAgentName: undefined, effectiveBtwSelection: { agent: undefined, model: null, variant: undefined } },
+  queueState: { queuedMessages: [], parentMessageQueueTarget: null, followUpBehavior: 'queue' },
+  draftTarget: { showDraftTargetSelectors: false, messageWaitsForSpace: false, unavailableDraftMachine: null },
+  selection: { currentAgentName: undefined, effectiveBtwSelection: { agent: undefined, model: null, variant: undefined }, agentStatus: { promptAgent: undefined, recordedAgent: undefined, pickedAgent: null, reconcilingAgent: false, routedByAuto: false, catalog: [] }, currentProviderId: 'prov', currentModelId: 'mod' },
   queueActions: { handleQueuedMessageEdit: noop, handleQueuedMessageSend: noop },
-  sessionLifecycle: { sessionPhase: 'idle', handleOpenMobilePanel: noop },
+  sessionLifecycle: { sessionPhase: 'idle', currentSessionPhase: 'idle', autoReviewRunning: false, handleOpenMobilePanel: noop },
   editorActions: { handleCycleThinking: noop, handleOpenThinkingPanel: noop, handleCycleAgent: noop },
   referencePicker: { handleOpenAgentPanel: noop },
 } as Deps);

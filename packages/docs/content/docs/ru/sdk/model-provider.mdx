@@ -1,0 +1,228 @@
+---
+title: Добавить провайдера моделей
+description: Поставьте с расширением OpenCode-плагин, который регистрирует провайдера моделей, его модели и способ входа, чтобы в «Настройки → Провайдеры» были видны его статус, а его модели можно было выбирать.
+---
+
+# Добавить провайдера моделей
+
+Расширение может добавить провайдера моделей, которого нет в самом OpenChamber. Его OpenCode-плагин регистрирует провайдера и его модели, интеграцию со способом входа и подключение, когда в аккаунт вошли. После этого в «Настройки → Провайдеры» видны статус провайдера и модели, а модели есть в выбиралке моделей.
+
+Пример запускали на OpenChamber 2.8.2 с OpenCode 2.4.3.
+
+## Прежде чем начать
+
+- Вы знаете, где загружается плагин расширения. У [OpenCode-плагина в вашем пакете](/ru/sdk/#opencode-плагин-в-вашем-пакете) есть ограничения: VS Code и сессии в изолированном пространстве его не получают, а корпоративный режим ставит его только из репозитория, который перечислил администратор.
+- У вас есть код, который вызывает вашего провайдера как языковую модель AI SDK. В примере используется заглушка.
+
+## Создайте пакет
+
+`package.json`:
+
+```json
+{
+  "name": "@acme/acme-cloud",
+  "version": "1.0.0",
+  "type": "module",
+  "openchamber": {
+    "apiVersion": 1,
+    "engines": { "openchamber": ">=2.8.2" },
+    "contributes": {
+      "panel": { "id": "acme-cloud", "name": "Acme Cloud", "icon": "cloud" },
+      "opencodePlugin": "plugin",
+      "providerLogos": { "acme-cloud": "assets/acme-cloud.svg" }
+    }
+  }
+}
+```
+
+`opencodePlugin` называет папку плагина. Расширению нужны `id`, `name` и `icon` даже без страницы. Без `panel.entry` у него нет иконки на панели, а его карточка в «Настройки → Расширения» говорит **Без панели**.
+
+`assets/acme-cloud.svg`:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#2563eb" d="M7 18a4 4 0 0 1-.7-7.94A6 6 0 0 1 18 11a3.5 3.5 0 0 1-.5 7z"/></svg>
+```
+
+`providerLogos` привязывает ID провайдера, который регистрирует ваш плагин, к этому файлу — `.svg` или `.png` до 1 МБ. Если файла нет, установка падает с «package.json is not a valid extension manifest». Остальные правила — в [Логотип вашего провайдера](/ru/sdk/#логотип-вашего-провайдера).
+
+## Напишите плагин
+
+`plugin/index.js` — это весь плагин. Он ничего не импортирует, и собственный `package.json` ему не нужен.
+
+```js
+const ID = "acme-cloud";
+const NAME = "Acme Cloud";
+const SDK_PACKAGE = "acme-cloud-sdk";
+const METHOD = { id: "acme-cli", type: "external", label: "Acme CLI sign-in" };
+
+let modelNames = ["Large", "Small"];
+
+const toModel = (name) => ({
+  id: name.toLowerCase(),
+  modelID: name.toLowerCase(),
+  providerID: ID,
+  name: `Acme ${name}`,
+  capabilities: { tools: false, input: ["text"], output: ["text"] },
+  variants: [],
+  time: { released: 0 },
+  cost: [],
+  status: "active",
+  enabled: true,
+  limit: { context: 131072, output: 1024 },
+});
+
+// A stand-in that always answers "Hello from Acme". Replace it with the model that calls your provider.
+const USAGE = {
+  inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+  outputTokens: { total: 1, text: 1, reasoning: 0 },
+};
+const FINISH = { unified: "stop", raw: "stop" };
+const createLanguageModel = (modelId) => ({
+  specificationVersion: "v3",
+  provider: ID,
+  modelId,
+  supportedUrls: {},
+  async doGenerate() {
+    return { content: [{ type: "text", text: "Hello from Acme" }], finishReason: FINISH, usage: USAGE, warnings: [] };
+  },
+  async doStream() {
+    const parts = [
+      { type: "stream-start", warnings: [] },
+      { type: "text-start", id: "reply" },
+      { type: "text-delta", id: "reply", delta: "Hello from Acme" },
+      { type: "text-end", id: "reply" },
+      { type: "finish", finishReason: FINISH, usage: USAGE },
+    ];
+    return {
+      stream: new ReadableStream({
+        start(controller) {
+          for (const part of parts) controller.enqueue(part);
+          controller.close();
+        },
+      }),
+    };
+  },
+});
+
+const LOCK = Symbol.for("acme-cloud.external-connect");
+
+async function ensureConnection(ctx) {
+  const previous = globalThis[LOCK] ?? Promise.resolve();
+  let unlock;
+  const next = new Promise((resolve) => { unlock = resolve; });
+  globalThis[LOCK] = next;
+  try {
+    await previous;
+    const active = await ctx.integration.connection.active(ID);
+    if (!active) {
+      await ctx.integration.connect.external({ integrationID: ID, methodID: METHOD.id });
+    }
+  } finally {
+    unlock();
+    if (globalThis[LOCK] === next) delete globalThis[LOCK];
+  }
+}
+
+export default {
+  id: ID,
+  async setup(ctx) {
+    await ctx.provider.transform((editor) => {
+      editor.add({
+        info: { id: ID, name: NAME, activation: "auto", package: `aisdk:${SDK_PACKAGE}` },
+        models: modelNames.map(toModel),
+      });
+    });
+
+    await ctx.aisdk.hook("sdk", (input) => {
+      if (input.package !== SDK_PACKAGE) return;
+      input.sdk = { languageModel: (modelId) => createLanguageModel(modelId) };
+    }, { providerID: ID });
+
+    await ctx.integration.transform((editor) => {
+      editor.update(ID, (integration) => { integration.name = NAME; });
+      editor.method.update({ integrationID: ID, method: METHOD });
+    });
+    // The model is a local stub; there is no external sign-in to check.
+    await ensureConnection(ctx);
+  },
+};
+```
+
+Рядом с этим файлом ничего не ставится, поэтому соберите настоящий код модели прямо в него.
+
+## Установите и проверьте
+
+1. Откройте «Настройки → Расширения», добавьте свою папку и выберите **Разрешить и включить**. В диалоге одна строка — **Добавить плагин в OpenCode**. Код плагина выполняется внутри OpenCode с полным доступом пользователя и только после его разрешения.
+2. Откройте «Настройки → Провайдеры». Карточка Acme Cloud показывает **Подключено**, ваш логотип и 2 модели.
+3. Откройте карточку. В ней обе модели и 1 аккаунт — **Acme Cloud** с пометкой **Внешние учётные данные**, без формы API-ключа.
+4. Начните чат, выберите **Acme Large** в выбиралке моделей и отправьте сообщение. Ответ — «Hello from Acme».
+
+Если провайдера нет ни на сетке, ни в **Подключить провайдера**, плагин его не зарегистрировал. **Включено** в «Настройки → Расширения» подтверждает только ваше разрешение. Ответ OpenCode на `/api/plugin` для проекта перечисляет `acme-cloud`, когда плагин загружен, а «Настройки → Плагины» могут пропустить плагин, который поставляет расширение.
+
+## Провайдер и его модели
+
+`ctx.provider.transform` добавляет провайдера и его модели. Хук `sdk` получает имя после `aisdk:` как `input.package`, а его `languageModel` возвращает вашу модель. OpenCode заново запускает колбэк transform каждый раз, когда перестраивает список провайдеров, поэтому модели живут в переменной, которую читает колбэк.
+
+Когда ваш плагин узнаёт новый список моделей, поменяйте переменную и перезагрузитесь. Эти строки идут в колбэк, который получает список, внутри `setup`, где `ctx` в области видимости:
+
+```js
+modelNames = ["Large", "Medium"];
+await ctx.provider.reload();
+```
+
+Уже открытый экран провайдера сразу показывает новые модели.
+
+## Интеграция и её способ входа
+
+`ctx.integration.transform` создаёт интеграцию — это вход провайдера. OpenChamber связывает их по ID, поэтому интеграция забирает ID провайдера. Первый аккаунт подписан именем интеграции, а следующие получают другую подпись по умолчанию.
+
+Тип метода — `key`, `oauth`, `command`, `env` или `external`. Используйте `external`, когда учётные данные живут вне OpenCode, например собственный вход CLI. OpenCode хранит для него `{ type: "external", methodID }` плюс ответы как метаданные, если у метода есть `form`, поэтому не просите в нём секреты.
+
+Пока интеграция существует, OpenCode держит провайдера с `activation: "auto"` и его модели вне своих списков, пока у интеграции нет подключения. Тогда провайдера нет на сетке «Провайдеры», он перечислен в **Подключить провайдера** с вашим методом и кнопкой **Подключить**. `activation: "enabled"` оставляет модели выбираемыми без подключения.
+
+## Подключение
+
+`setup` вызывает `ensureConnection` после transform интеграции, потому что `connect.external` бросает `External method not found` для метода, который ещё не зарегистрирован. У заглушки нет внешнего входа, поэтому пример подключается сразу. Настоящий плагин сначала сам проверяет, что в аккаунт вошли, — например спрашивает CLI, — и вызывает `ensureConnection(ctx)` только когда проверка прошла. [Расширение Google Antigravity](https://github.com/mattv8/openchamber-plugins/tree/main/plugins/antigravity) делает так с версии 0.1.1 для провайдера, чей вход живёт в локальном CLI.
+
+Каждый вызов `connect.external` добавляет аккаунт, а при 2 карточка показывает **Аккаунты: 2**. OpenCode запускает `setup` для каждого загружаемого расположения проекта и снова после выгрузки и загрузки расположения, и все они делят учётные данные и хранилище плагина. Два расположения, которые проверяются и подключаются в один момент, добавляют по аккаунту, поэтому помощник держит один общий на процесс замок вокруг обоих шагов.
+
+Когда пользователь удаляет последний аккаунт, провайдер снова прячется, и состояние OpenCode выглядит так же, как до первого подключения, поэтому помощник подключается снова при следующем вызове. Чтобы подключаться самостоятельно только один раз, ведите запись в `ctx.storage`, которое переживает перезапуск, и читайте её внутри замка.
+
+## Сообщить о проблеме со входом
+
+Запустите это из кода, который обнаруживает выход из аккаунта, внутри `setup`, где `ctx` в области видимости:
+
+```js
+const connection = await ctx.integration.connection.active(ID);
+if (connection) {
+  await ctx.integration.connection.status({
+    integrationID: ID,
+    connection,
+    status: { status: "needs_auth", message: "Acme CLI is signed out. Run acme login in a terminal." },
+  });
+}
+```
+
+Карточка показывает **Войдите снова**, а строка аккаунта — ваше сообщение. С `url` рядом с `message` строка получает кнопку **Войти**, которая его открывает. Без `url` у строки нет такой кнопки, поэтому кладите команду для запуска в сообщение.
+
+Когда вход снова работает, снимите репорт из кода, который видит восстановление:
+
+```js
+const connection = await ctx.integration.connection.active(ID);
+if (connection) {
+  await ctx.integration.connection.status({ integrationID: ID, connection, status: undefined });
+}
+```
+
+OpenCode сбрасывает репорт при перезапуске и сохраняет подключение, поэтому сообщайте снова, когда ваш плагин обнаружит, что в аккаунт всё ещё не вошли. В OpenChamber 2.8.2 уже открытый экран «Провайдеры» держит старый статус, установленный или снятый, пока пользователь не откроет «Провайдеры» заново.
+
+## Что показывает карточка
+
+| На карточке | Когда |
+| --- | --- |
+| Нет карточки | Провайдер `auto`, у интеграции которого нет подключения. Он в **Подключить провайдера**. |
+| Нет статуса | Этот пример без интеграции. Детали предлагают форму API-ключа и прячут список моделей, а модели остаются выбираемыми в чате. |
+| **Нет входа** | Перечисленный провайдер, у интеграции которого нет подключения, как с `activation: "enabled"`. |
+| **Подключено** | 1 аккаунт. |
+| **Аккаунты: 2** | 2 аккаунта. |
+| **Войдите снова** | У любого аккаунта есть репорт `needs_auth`. |
