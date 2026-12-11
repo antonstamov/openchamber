@@ -8,6 +8,12 @@ permissions:
   # agent write outside the checkout fails (run 48564160015: the fix agent died
   # 2 rounds with no changes on `permission requested: external_directory`).
   - { action: external_directory, resource: "/home/runner/work/_temp/*", effect: allow }
+permission:
+  # OpenCode 1 (CI `opencode run` uses the v1 installer: 1.19.6 in run
+  # 48745440510): v1 ignores the v2 `permissions` array above and asks for
+  # outside-project paths by default, so grant the CI scratch dir here too.
+  external_directory:
+    "/home/runner/work/_temp/**": allow
 ---
 
 You merge the upstream `main` branch into this fork's `main-ru` branch. The upstream checkout is already fetched as `upstream/main`; the worktree is on `main-ru`. The job tells you the mode in its appended context: a fresh merge (start it with `git merge` yourself, conflicts possible) or a fix of an already-merged tree (do not start a new merge, only make the checks green). Finish the merge and commit it.
