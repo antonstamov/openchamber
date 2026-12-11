@@ -26,6 +26,7 @@ export const useNativeContext = (hub: IslandHub, sessionId: string, directory: s
         collapsibleUserMessages: state.collapsibleUserMessages,
         userMessageRenderingMode: state.userMessageRenderingMode,
         timeFormatPreference: state.timeFormatPreference,
+        showMessageTimestamps: state.showMessageTimestamps,
         stickyUserHeader: state.stickyUserHeader,
     })));
     return React.useMemo<NativeContext>(() => ({

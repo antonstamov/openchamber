@@ -39,6 +39,8 @@ send preview requests through the message's list overlay.
 - A cached assistant answer keeps the same action availability as a loaded
   assistant answer. The pending-steer and cached history action restrictions
   belong to prompt rows.
+- The footer pins the message time inline when `showMessageTimestamps` is on,
+  mirroring the React footer; otherwise the time stays a tooltip on the duration.
 - Error disclosures use row-local state, as in the React message. Long text
   expands for the exact error string. Response details stay open when their
   body changes and reset when the response disappears.

@@ -294,6 +294,22 @@ test('completed answer includes duration, action buttons and native file pills',
     expect(nativeOverflow.isConnected).toBe(false);
 });
 
+test('message timestamps setting pins the assistant time inline', async () => {
+    const { formatTimestampForDisplay } = await import('../../../message/timeFormat');
+    useUIStore.setState({ showMessageTimestamps: true });
+    try {
+        const { react, native } = await draw(assistant());
+        expect(markup(native)).toBe(markup(react));
+        const expected = formatTimestampForDisplay(completed, useUIStore.getState().timeFormatPreference);
+        const facts = native.querySelector('[data-message-footer] .message-footer__facts');
+        expect(facts?.textContent ?? '').toContain(expected);
+        // Pinned inline, the time needs no tooltip: it would only repeat it.
+        expect(native.querySelector('[data-message-footer] .message-footer__fact[data-row-tooltip]')).toBeNull();
+    } finally {
+        useUIStore.setState({ showMessageTimestamps: false });
+    }
+});
+
 test('expanded changed files keep their order and the toggle keeps focus across locale changes', async () => {
     const changedFiles = Array.from({ length: 100 }, (_, index) => ({ file: `src/file-${index}.ts`, additions: 1, deletions: 0 }));
     const value = { ...assistant(), turnGroupingContext: { ...turn, changedFiles } };

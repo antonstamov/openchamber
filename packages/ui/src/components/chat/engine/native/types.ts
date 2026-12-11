@@ -26,6 +26,7 @@ export type NativeContext = {
         readonly collapsibleUserMessages?: boolean;
         readonly userMessageRenderingMode?: 'plain' | 'markdown';
         readonly timeFormatPreference?: UIStore['timeFormatPreference'];
+        readonly showMessageTimestamps?: boolean;
         readonly stickyUserHeader?: boolean;
     };
     readonly user?: NativeUserEnvironment;

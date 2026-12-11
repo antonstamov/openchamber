@@ -25,7 +25,9 @@ export function createAssistantFacts(root: HTMLElement) {
     };
     const agentText = document.createTextNode('');
     const durationText = document.createTextNode('');
+    const timeText = document.createTextNode('');
     const durationDot = separator();
+    const timeDot = separator();
     agent.append(separator(), agentText);
     let release: (() => void) | undefined;
     let logoIsland: IslandHandle | undefined;
@@ -101,12 +103,26 @@ export function createAssistantFacts(root: HTMLElement) {
                 syncChildren(model, []);
             }
             if (info.agentName) syncText(agentText, info.agentName);
-            if (info.duration) {
+            // Pinned inline, the time needs no tooltip: it would only repeat it.
+            const pinned = Boolean(context.settings?.showMessageTimestamps && info.timestamp);
+            if (pinned) {
+                syncText(timeText, info.timestamp ?? '');
+                const kids: Node[] = (info.modelName || info.agentName) ? [durationDot] : [];
+                kids.push(timeText);
+                if (info.duration) {
+                    syncText(durationText, info.duration);
+                    kids.push(timeDot, durationText);
+                }
+                syncChildren(duration, kids);
+                syncAttribute(duration, 'data-slot', undefined);
+                syncAttribute(duration, 'data-row-tooltip', undefined);
+            } else if (info.duration) {
                 syncText(durationText, info.duration);
                 syncChildren(duration, info.modelName || info.agentName ? [durationDot, durationText] : [durationText]);
+                syncAttribute(duration, 'data-slot', 'tooltip-trigger');
                 syncAttribute(duration, 'data-row-tooltip', info.timestamp ?? undefined);
             }
-            const nodes = [info.modelName ? model : null, info.agentName ? agent : null, info.duration ? duration : null];
+            const nodes = [info.modelName ? model : null, info.agentName ? agent : null, (info.duration || pinned) ? duration : null];
             syncChildren(root, nodes.filter((node) => node !== null));
             if (!release) {
                 release = observeFactsResizes(root);
