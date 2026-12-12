@@ -6,8 +6,9 @@ name: behavior net
 # it refreshes scripts/verify/requests.json, by which a changed server file
 # selects its scenarios. A changed file arrives as a pull request.
 on:
-  schedule:
-    - cron: '17 2 * * *'
+  # schedule disabled in this fork: the upstream nightly run only wastes the queue here.
+  # schedule:
+  #   - cron: '17 2 * * *'
   workflow_dispatch:
     inputs:
       base:
