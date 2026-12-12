@@ -9,9 +9,13 @@ permissions:
   # 2 rounds with no changes on `permission requested: external_directory`).
   - { action: external_directory, resource: "/home/runner/work/_temp/*", effect: allow }
 permission:
-  # OpenCode 1 (CI `opencode run` uses the v1 installer: 1.19.6 in run
-  # 48745440510): v1 ignores the v2 `permissions` array above and asks for
-  # outside-project paths by default, so grant the CI scratch dir here too.
+  # Kept for OpenCode 1 runtimes (e.g. a local v1 binary): v1 ignores the
+  # v2 `permissions` array above and asks for outside-project paths by
+  # default, so grant the CI scratch dir here too. Under OpenCode 2 a file
+  # that uses `permissions` reads as V2 and this map is ignored with a
+  # warning; CI always installs the latest v2 (see the install step in
+  # .github/workflows/fork-sync.yml), so the `permissions` array above is
+  # the effective rule there. Keep both: each runtime honors its own syntax.
   external_directory:
     "/home/runner/work/_temp/**": allow
 ---

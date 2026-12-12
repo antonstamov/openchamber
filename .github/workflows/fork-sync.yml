@@ -83,11 +83,17 @@ jobs:
         if: steps.merge.outputs.status != 'up-to-date'
         run: |
           set -euo pipefail
+          # Policy: the merge agent always runs the latest OpenCode 2.
+          # https://opencode.ai/install is v1-only (it refuses 2.x and
+          # resolves to the newest v1, e.g. 1.19.6), which silently ignores
+          # the v2 `permissions` syntax in .opencode/agent/fork-merge.md.
+          # Never add --version here: the bare v2 installer tracks latest.
           installer="$(mktemp)"
           trap 'rm -f "$installer"' EXIT
           curl --retry 2 --retry-all-errors -fsSL --connect-timeout 15 \
-            https://opencode.ai/install -o "$installer"
+            https://opencode.ai/v2/install -o "$installer"
           bash "$installer" --no-modify-path
+          "$HOME/.opencode/bin/opencode" --version
           echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
 
       - name: Merge with the agent
