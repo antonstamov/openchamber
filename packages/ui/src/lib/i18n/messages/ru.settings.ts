@@ -2934,6 +2934,8 @@ export const settingsDict = {
   'settings.machines.add.urlPlaceholder': 'http://192.168.1.20:3000',
   'settings.machines.auto': 'Отправлять сюда работу, когда есть место',
   'settings.machines.autoInfo': 'Наименее загруженная машина, а также агенты, передающие работу, смогут её выбирать.',
+  'settings.machines.agents': 'Агенты могут использовать эту машину',
+  'settings.machines.agentsInfo': 'Агенты в этом OpenChamber могут запускать там сессии и workflow-агентов.',
   'settings.machines.cancel': 'Отмена',
   'settings.machines.description': 'Другие компьютеры с OpenChamber. Их сессии показываются в этом окне, а на десктопе можно также переключить окно на один из них или открыть его в отдельном окне.',
   'settings.machines.empty': 'Машин пока нет. Добавьте одну по ссылке для соединения с неё, по её адресу с паролем или по SSH.',

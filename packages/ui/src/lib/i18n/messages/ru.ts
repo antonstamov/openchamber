@@ -48,6 +48,7 @@ import { opencodeToolOutputI18n } from './opencode-tool-output.i18n';
 import { agentStatusI18n } from './agent-status.i18n';
 import { androidWidgetsI18n } from './android-widgets.i18n';
 import { selectionApprovalI18n } from './selection-approval.i18n';
+import { pendingSteerI18n } from './pending-steer.i18n';
 import { snippetsI18n } from './snippets.i18n';
 import { sidebarWorkI18n } from './sidebar-work.i18n';
 import { sidebarSectionsI18n } from './sidebar-sections.i18n';
@@ -171,6 +172,7 @@ export const dict = {
   'sessions.sidebar.projectAction.active': 'Действие проекта активно',
   ...settingsDict,
   ...selectionApprovalI18n.ru,
+  ...pendingSteerI18n.ru,
   'gitView.operation.title': 'Операция Git',
   'gitView.operation.recovery.storage': 'OpenChamber не может сохранить здесь состояние передач Git. Разрешите хранение на сайте и перезагрузите; push и pull приостановлены до этого.',
   'gitView.operation.recovery.capacity': 'Сохранено слишком много незавершённых передач Git. Проверьте перечисленные ниже, прежде чем начинать новую.',
