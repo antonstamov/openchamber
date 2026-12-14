@@ -34,8 +34,10 @@ export const SelectionCommentInput = ({ value, onChange, fieldKey, onSubmit, onC
     useFieldHeightMorph(boxRef);
     useSelectionCommentEditor(fieldKey, value, onChange);
 
+    // Attaching never waits for dictation: the menu finalizes a busy session
+    // in the background and routes its late transcript into the new draft.
     const attach = () => {
-        if (!dictating) onSubmit();
+        onSubmit();
     };
 
     return (
@@ -107,7 +109,6 @@ export const SelectionCommentInput = ({ value, onChange, fieldKey, onSubmit, onC
                     <button
                         type="button"
                         onClick={attach}
-                        disabled={dictating}
                         className={cn(
                             'mb-0.5 flex shrink-0 items-center justify-center rounded-full bg-[var(--primary-base)] text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-50 transition-opacity duration-150',
                             'col-start-3 h-8 w-8',

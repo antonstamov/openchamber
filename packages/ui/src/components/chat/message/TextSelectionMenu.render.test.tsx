@@ -476,6 +476,76 @@ describe('TextSelectionMenu render subscriptions', () => {
         await commentOn(answer, 'X');
         expect(editor()?.textContent).toBe('X');
       });
+
+      test('attaches while recording and appends the late transcript to the draft', async () => {
+        await recordOn('fold');
+        const attach = () => document.querySelector<HTMLButtonElement>('button[aria-label="Attach"]');
+        expect(attach()?.disabled).toBe(false);
+        await act(async () => { attach()?.click(); });
+        expect(editor()).toBeNull();
+        expect(cancelled).toEqual([]);
+        const drafts = () => useInlineCommentDraftStore.getState().getDrafts({ directory, sessionKey: sessionId });
+        expect(drafts()[0]).toMatchObject({ text: 'W' });
+
+        const { id, insert } = current();
+        // Production delivers the transcript before the recording is removed.
+        await act(async () => { await deliverFieldText(insert, 'spoken'); });
+        await act(async () => { removeFieldRecording(id); });
+        expect(drafts()[0]).toMatchObject({ text: 'W spoken ' });
+      });
+
+      test('attaches while transcribing and appends the late transcript to the draft', async () => {
+        await recordOn('fold');
+        await press('Insert transcript');
+        expect(statusText()).toBe('Transcribing...');
+        const attach = () => document.querySelector<HTMLButtonElement>('button[aria-label="Attach"]');
+        expect(attach()?.disabled).toBe(false);
+        await act(async () => { attach()?.click(); });
+        expect(editor()).toBeNull();
+        expect(cancelled).toEqual([]);
+        const drafts = () => useInlineCommentDraftStore.getState().getDrafts({ directory, sessionKey: sessionId });
+        expect(drafts()[0]).toMatchObject({ text: 'W' });
+
+        const { id, insert } = current();
+        await act(async () => { await deliverFieldText(insert, 'spoken'); });
+        await act(async () => { removeFieldRecording(id); });
+        expect(drafts()[0]).toMatchObject({ text: 'W spoken ' });
+      });
+
+      test('an outside press while recording or transcribing keeps the comment and the session', async () => {
+        const body = await renderBody('fold', controller);
+        const node = body.querySelector('p')?.firstChild;
+        if (!node) throw new Error('Expected quote text');
+        const range = document.createRange();
+        range.setStart(node, 9);
+        range.setEnd(node, 19);
+        await act(async () => {
+          const selection = document.getSelection();
+          selection?.removeAllRanges();
+          selection?.addRange(range);
+          document.dispatchEvent(new window.Event('selectionchange'));
+        });
+        const comment = Array.from(document.querySelectorAll('button')).find((button) => button.textContent === 'Comment');
+        await act(async () => { comment?.dispatchEvent(new window.MouseEvent('click', { bubbles: true })); });
+        expect(editor()).not.toBeNull();
+        await press('Start dictation');
+        expect(current().view.status).toBe('recording');
+
+        await act(async () => {
+          document.body.dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true }));
+        });
+        expect(editor()).not.toBeNull();
+        expect(cancelled).toEqual([]);
+        expect(current().view.status).toBe('recording');
+
+        await press('Insert transcript');
+        await act(async () => {
+          document.body.dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true }));
+        });
+        expect(editor()).not.toBeNull();
+        expect(cancelled).toEqual([]);
+        expect(statusText()).toBe('Transcribing...');
+      });
     });
 
     test('moves with its message to the row that replaces it and attaches to the original quote', async () => {

@@ -35,6 +35,9 @@ export const useSelectionCommentDictation = (containerRef: React.RefObject<HTMLE
   const closeDictation = React.useCallback(() => {
     const leaving = leavingRef.current;
     const key = dictationKeyRef.current;
+    // An attach-while-busy hold keeps the session alive past the menu
+    // close so its late transcript can be routed into the attached draft.
+    if (isSelectionCommentDictationHeld(key)) return;
     const movedToAnotherRow = leaving !== null && !leaving.container?.isConnected;
     if (movedToAnotherRow && isSelectionCommentDictationHeld(key)) return;
     endSelectionCommentDictation(key);

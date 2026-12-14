@@ -18,6 +18,18 @@ export const deliverSelectionCommentText = (key: string, text: string): void => 
     if (holds.has(key)) waiting.set(key, [...(waiting.get(key) ?? []), text]);
 };
 
+/**
+ * How long a late transcript may take to land in its attached draft after an
+ * attach-while-busy closed the field. Matches the draft send settle timeout.
+ */
+export const SELECTION_COMMENT_ATTACH_HANDOFF_TTL_MS = 60_000;
+
+export const takeSelectionCommentPendingText = (key: string): string[] => {
+    const pending = waiting.get(key) ?? [];
+    waiting.delete(key);
+    return pending;
+};
+
 const release = (key: string): void => {
     holds.get(key)?.();
     holds.delete(key);

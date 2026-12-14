@@ -19,11 +19,18 @@ import { useSpaceProjectDirectory } from '@/lib/spaces/spaces-store';
 import { useEffectiveDirectory } from '@/hooks/useEffectiveDirectory';
 import { useElementSize } from '@/hooks/useElementSize';
 import { isVSCodeRuntime } from '@/lib/desktop';
+import {
+  fieldDictationsEnded,
+  finishFieldDictation,
+  useFieldDictationStore,
+  useFieldRecording,
+} from '@/lib/dictation/fieldDictation';
 import { HoverTooltip } from '@/components/ui/row-tooltip';
 import { useI18n } from '@/lib/i18n';
 import { getTypeToCommentText } from '@/lib/typeToComment';
 import { useCommentImagePaste } from '@/components/comments/useCommentImagePaste';
 import { useCommentDictationHandoff } from '@/components/dictation/useCommentDictationHandoff';
+import { routeTranscriptToDraft } from '@/components/dictation/commentDictationHandoff';
 import { useMessageTTS } from '@/hooks/useMessageTTS';
 import { useCommentQuoteRects } from '@/hooks/useCommentQuoteRects';
 import { useSelectionCommentHandoff } from '@/hooks/useSelectionCommentHandoff';
@@ -42,6 +49,11 @@ import { useGuestActions } from '@/hooks/useGuestSurfaces';
 import { guestActionsWhere, type GuestActionEntry } from '@/lib/guests/actions';
 import { runGuestAction } from '@/lib/guests/run-action';
 import { rangeToMarkdown, trimSelectionValue, wrapMarkdownSelectionForChat } from './selectionMarkdown';
+import {
+  SELECTION_COMMENT_ATTACH_HANDOFF_TTL_MS,
+  holdSelectionCommentDictation,
+  takeSelectionCommentPendingText,
+} from './selectionCommentDictation';
 import { resolveShadowSelectionRange } from './shadowSelection';
 import { registerActiveSelectionToolbar } from '@/lib/addSelectionToChat';
 import { frameRectInApp, onFrameSelection } from './frameSelection';
@@ -99,6 +111,15 @@ const TextSelectionMenuImpl: React.FC<TextSelectionMenuProps> = ({ containerRef,
   const { commentMode, commentModeRef, commentText, setCommentMode, setCommentText, resetComment, isCommentProtected } = useSelectionCommentState();
   const pendingSelectionRef = React.useRef<SelectionPayload | null>(null);
   const { dictationKey: commentDictationKey, adoptDictation, startDictationScope, closeDictation } = useSelectionCommentDictation(containerRef);
+  const commentFieldRecording = useFieldRecording(commentDictationKey);
+  const commentDictationBusy = commentFieldRecording?.view.status === 'recording'
+    || commentFieldRecording?.view.status === 'uploading';
+  // A busy voice session owns the menu: an outside press must not dismiss it
+  // the way it may dismiss an idle or text-only comment, or the audio is lost.
+  const isCommentKept = React.useCallback(
+    () => isCommentProtected() || commentDictationBusy,
+    [commentDictationBusy, isCommentProtected],
+  );
   const { commentRects, setCommentRects, updateCommentRects } = useCommentQuoteRects(pendingSelectionRef, commentMode);
 
   const commentImagePaste = useCommentImagePaste();
@@ -396,7 +417,7 @@ const TextSelectionMenuImpl: React.FC<TextSelectionMenuProps> = ({ containerRef,
       // SAFETY: a MouseEvent target inside the document is always a Node;
       // `contains` only needs that.
       if (commentModeRef.current && menuRef.current?.contains(event.target as Node)) return;
-      if (mobileCommentActiveRef.current || isCommentProtected()) return;
+      if (mobileCommentActiveRef.current || isCommentKept()) return;
       isDraggingRef.current = true;
       hideMenu();
     };
@@ -428,7 +449,7 @@ const TextSelectionMenuImpl: React.FC<TextSelectionMenuProps> = ({ containerRef,
     document.addEventListener('mouseup', handleMouseUp);
 
     const handleClickOutside = (e: MouseEvent) => {
-      if (mobileCommentActiveRef.current || isCommentProtected()) return;
+      if (mobileCommentActiveRef.current || isCommentKept()) return;
       if (
         menuRef.current &&
         !menuRef.current.contains(e.target as Node) &&
@@ -450,7 +471,7 @@ const TextSelectionMenuImpl: React.FC<TextSelectionMenuProps> = ({ containerRef,
       document.removeEventListener('mouseup', handleMouseUp);
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [commentModeRef, containerRef, handleSelectionChange, hideMenu, isCommentProtected, showMenu]);
+  }, [commentModeRef, containerRef, handleSelectionChange, hideMenu, isCommentKept, showMenu]);
 
   React.useEffect(() => {
     const container = containerRef.current;
@@ -459,7 +480,7 @@ const TextSelectionMenuImpl: React.FC<TextSelectionMenuProps> = ({ containerRef,
       const text = trimSelectionValue(selection.text);
       const isFrameSelection = Boolean(pendingSelectionRef.current && !pendingSelectionRef.current.range);
       if (!text && selection.dismiss) {
-        if (isFrameSelection && !isCommentProtected()) hideMenu();
+        if (isFrameSelection && !isCommentKept()) hideMenu();
         return;
       }
       if (commentModeRef.current || mobileCommentActiveRef.current) return;
@@ -479,7 +500,7 @@ const TextSelectionMenuImpl: React.FC<TextSelectionMenuProps> = ({ containerRef,
       };
       showMenu();
     });
-  }, [commentModeRef, containerRef, frameSelections, hideMenu, isCommentProtected, readingKey, showMenu]);
+  }, [commentModeRef, containerRef, frameSelections, hideMenu, isCommentKept, readingKey, showMenu]);
 
   const handleAskOpenChamber = React.useCallback(() => {
     if (!currentSessionId || !selectedTextMarkdown) return;
@@ -611,6 +632,16 @@ const TextSelectionMenuImpl: React.FC<TextSelectionMenuProps> = ({ containerRef,
     // Attaching never waits for dictation: a busy session is finalized in the
     // background and its late transcript is appended to the draft below.
     const dictationBusy = confirmCommentDictationIfBusy();
+    const fieldBusy = useFieldDictationStore.getState().recordings.some(
+      (recording) => recording.fieldKey === commentDictationKey
+        && (recording.view.status === 'recording' || recording.view.status === 'uploading'),
+    );
+    if (fieldBusy) {
+      // Keep the session past the menu close; its late transcript queues and
+      // is routed into the new draft once transcription lands.
+      holdSelectionCommentDictation(commentDictationKey, SELECTION_COMMENT_ATTACH_HANDOFF_TTL_MS);
+      finishFieldDictation(commentDictationKey);
+    }
     const draftId = addContextDraft(
       { directory: composerTarget.directory, sessionKey: composerTarget.sessionKey },
       {
@@ -628,8 +659,15 @@ const TextSelectionMenuImpl: React.FC<TextSelectionMenuProps> = ({ containerRef,
       toast.error(t('inlineComment.toast.noRoom'));
       return;
     }
-    if (dictationBusy) {
-      armCommentHandoff({ target: { directory: composerTarget.directory, sessionKey: composerTarget.sessionKey }, draftId });
+    const attachTarget = { directory: composerTarget.directory, sessionKey: composerTarget.sessionKey };
+    if (dictationBusy || fieldBusy) {
+      armCommentHandoff({ target: attachTarget, draftId });
+    }
+    if (fieldBusy) {
+      const route = { target: attachTarget, draftId };
+      void fieldDictationsEnded(commentDictationKey).then(() => {
+        routeTranscriptToDraft(route, takeSelectionCommentPendingText(commentDictationKey).join(' '));
+      });
     }
     hideMenu();
     queueMicrotask(() => {
@@ -638,7 +676,7 @@ const TextSelectionMenuImpl: React.FC<TextSelectionMenuProps> = ({ containerRef,
         composerTarget.runtimeKey, composerTarget.directory, composerTarget.sessionKey,
       ));
     });
-  }, [addContextDraft, armCommentHandoff, attachCitedImages, commentText, confirmCommentDictationIfBusy, focusColumnInput, hideMenu, mobileCommentController, selectedAnchor, selectedMessageId, selectedTextMarkdown, t]);
+  }, [addContextDraft, armCommentHandoff, attachCitedImages, commentDictationKey, commentText, confirmCommentDictationIfBusy, focusColumnInput, hideMenu, mobileCommentController, selectedAnchor, selectedMessageId, selectedTextMarkdown, t]);
 
   const getApprovalSelection = React.useCallback(() => {
     if (!pendingSelectionRef.current || !selectedTextMarkdown) return null;
