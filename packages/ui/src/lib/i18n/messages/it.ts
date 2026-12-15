@@ -10,6 +10,7 @@ import { routingI18n } from './routing.i18n';
 import { pluginPanelI18n } from './plugin-panel.i18n';
 import { surfacePanelI18n } from './surface-panel.i18n';
 import { fileArtifactsI18n } from './file-artifacts.i18n';
+import { imageViewerI18n } from './image-viewer.i18n';
 import { fileContentSearchI18n } from './file-content-search.i18n';
 import { fileDownloadsI18n } from './file-downloads.i18n';
 import { fileEditorAidsI18n } from './file-editor-aids.i18n';
@@ -247,6 +248,7 @@ export const dict = {
   ...pluginPanelI18n.it,
   ...surfacePanelI18n.it,
   ...fileArtifactsI18n.it,
+  ...imageViewerI18n.it,
   ...fileContentSearchI18n.it,
   ...fileDownloadsI18n.it,
   ...fileEditorAidsI18n.it,
@@ -1899,6 +1901,7 @@ export const dict = {
   'chat.extensionWait.title': "In attesa di {title}",
   'chat.extensionWait.status.waking': "risveglio dell'agente",
   'chat.extensionWait.actions.stop': "Smetti di attendere",
+  'chat.extensionWait.actions.stopAll': 'Smetti di attendere tutto',
   'chat.extensionWait.toast.stopFailed': "Impossibile raggiungere il server per interrompere l'attesa. Riprova.",
   'chat.draftDirtyNotice.tooltip': "Hai modifiche non incluse in un commit su questo branch.\nUna nuova sessione potrebbe entrare in conflitto. Potresti volerle prima includere in un commit o usare un altro worktree.",
   'chat.draftDirtyNotice.label': "Modifiche non committate",

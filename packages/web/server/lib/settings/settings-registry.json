@@ -395,6 +395,10 @@
       "scope": "profile",
       "perSurface": true
     },
+    "sidebarSplitByComputer": {
+      "scope": "profile",
+      "perSurface": true
+    },
     "sessionWorkIncludesPinned": {
       "scope": "profile"
     },
@@ -1200,6 +1204,10 @@
       "local": true
     },
     "agentMemoryViewedAt": {
+      "scope": "device",
+      "local": true
+    },
+    "lastSelectedModelOrigin": {
       "scope": "device",
       "local": true
     },

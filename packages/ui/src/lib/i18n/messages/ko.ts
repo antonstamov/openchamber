@@ -11,6 +11,7 @@ import { routingI18n } from './routing.i18n';
 import { pluginPanelI18n } from './plugin-panel.i18n';
 import { surfacePanelI18n } from './surface-panel.i18n';
 import { fileArtifactsI18n } from './file-artifacts.i18n';
+import { imageViewerI18n } from './image-viewer.i18n';
 import { fileContentSearchI18n } from './file-content-search.i18n';
 import { fileDownloadsI18n } from './file-downloads.i18n';
 import { fileEditorAidsI18n } from './file-editor-aids.i18n';
@@ -249,6 +250,7 @@ export const dict: Record<I18nKey, string> = {
   ...pluginPanelI18n.ko,
   ...surfacePanelI18n.ko,
   ...fileArtifactsI18n.ko,
+  ...imageViewerI18n.ko,
   ...fileContentSearchI18n.ko,
   ...fileDownloadsI18n.ko,
   ...fileEditorAidsI18n.ko,
@@ -2162,6 +2164,7 @@ export const dict: Record<I18nKey, string> = {
   'chat.extensionWait.title': '{title} 대기 중',
   'chat.extensionWait.status.waking': '에이전트를 깨우는 중',
   'chat.extensionWait.actions.stop': '대기 중지',
+  'chat.extensionWait.actions.stopAll': '모두 중지',
   'chat.extensionWait.toast.stopFailed': '대기를 중지하려고 서버에 연결하지 못했습니다. 다시 시도하세요.',
   'chat.draftDirtyNotice.tooltip': '이 브랜치에 커밋되지 않은 변경 사항이 있습니다.\n새 세션의 변경 사항과 충돌할 수 있습니다. 먼저 커밋하거나 다른 워크트리를 사용하는 것이 좋습니다.',
   'chat.draftDirtyNotice.label': '커밋되지 않은 변경 사항',

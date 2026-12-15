@@ -11,6 +11,7 @@ import { routingI18n } from './routing.i18n';
 import { pluginPanelI18n } from './plugin-panel.i18n';
 import { surfacePanelI18n } from './surface-panel.i18n';
 import { fileArtifactsI18n } from './file-artifacts.i18n';
+import { imageViewerI18n } from './image-viewer.i18n';
 import { fileContentSearchI18n } from './file-content-search.i18n';
 import { fileDownloadsI18n } from './file-downloads.i18n';
 import { fileEditorAidsI18n } from './file-editor-aids.i18n';
@@ -249,6 +250,7 @@ export const dict: Record<I18nKey, string> = {
   ...pluginPanelI18n.pl,
   ...surfacePanelI18n.pl,
   ...fileArtifactsI18n.pl,
+  ...imageViewerI18n.pl,
   ...fileContentSearchI18n.pl,
   ...fileDownloadsI18n.pl,
   ...fileEditorAidsI18n.pl,
@@ -2374,6 +2376,7 @@ export const dict: Record<I18nKey, string> = {
   'chat.extensionWait.title': 'Czeka na {title}',
   'chat.extensionWait.status.waking': 'budzi agenta',
   'chat.extensionWait.actions.stop': 'Przestań czekać',
+  'chat.extensionWait.actions.stopAll': 'Zatrzymaj wszystkie',
   'chat.extensionWait.toast.stopFailed': 'Nie udało się połączyć z serwerem, aby przerwać czekanie. Spróbuj ponownie.',
   'chat.draftDirtyNotice.tooltip': 'Masz niezacommitowane zmiany w tej gałęzi.\nNowa sesja może z nimi kolidować. Być może warto najpierw je zacommitować albo użyć innego worktree.',
   'chat.draftDirtyNotice.label': 'Niezatwierdzone zmiany',

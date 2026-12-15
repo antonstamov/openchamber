@@ -10,6 +10,7 @@ import { routingI18n } from './routing.i18n';
 import { pluginPanelI18n } from './plugin-panel.i18n';
 import { surfacePanelI18n } from './surface-panel.i18n';
 import { fileArtifactsI18n } from './file-artifacts.i18n';
+import { imageViewerI18n } from './image-viewer.i18n';
 import { fileContentSearchI18n } from './file-content-search.i18n';
 import { fileDownloadsI18n } from './file-downloads.i18n';
 import { fileEditorAidsI18n } from './file-editor-aids.i18n';
@@ -248,6 +249,7 @@ export const dict = {
   ...pluginPanelI18n.en,
   ...surfacePanelI18n.en,
   ...fileArtifactsI18n.en,
+  ...imageViewerI18n.en,
   ...fileContentSearchI18n.en,
   ...fileDownloadsI18n.en,
   ...fileEditorAidsI18n.en,
@@ -2162,6 +2164,7 @@ export const dict = {
   'chat.extensionWait.title': 'Waiting on {title}',
   'chat.extensionWait.status.waking': 'waking the agent',
   'chat.extensionWait.actions.stop': 'Stop waiting',
+  'chat.extensionWait.actions.stopAll': 'Stop all',
   'chat.extensionWait.toast.stopFailed': 'Could not reach the server to stop waiting. Try again.',
   'chat.draftDirtyNotice.tooltip': 'You have uncommitted changes on this branch.\nA new session could conflict with them. You may want to commit them first or use another worktree.',
   'chat.draftDirtyNotice.label': 'Uncommitted changes',

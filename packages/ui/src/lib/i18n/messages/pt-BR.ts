@@ -11,6 +11,7 @@ import { routingI18n } from './routing.i18n';
 import { pluginPanelI18n } from './plugin-panel.i18n';
 import { surfacePanelI18n } from './surface-panel.i18n';
 import { fileArtifactsI18n } from './file-artifacts.i18n';
+import { imageViewerI18n } from './image-viewer.i18n';
 import { fileContentSearchI18n } from './file-content-search.i18n';
 import { fileDownloadsI18n } from './file-downloads.i18n';
 import { fileEditorAidsI18n } from './file-editor-aids.i18n';
@@ -259,6 +260,7 @@ export const dict: Record<I18nKey, string> = {
   ...pluginPanelI18n['pt-BR'],
   ...surfacePanelI18n['pt-BR'],
   ...fileArtifactsI18n['pt-BR'],
+  ...imageViewerI18n['pt-BR'],
   ...fileContentSearchI18n['pt-BR'],
   ...fileDownloadsI18n['pt-BR'],
   ...fileEditorAidsI18n['pt-BR'],
@@ -2130,6 +2132,7 @@ export const dict: Record<I18nKey, string> = {
   'chat.extensionWait.title': 'Aguardando {title}',
   'chat.extensionWait.status.waking': 'acordando o agente',
   'chat.extensionWait.actions.stop': 'Parar de esperar',
+  'chat.extensionWait.actions.stopAll': 'Parar todas',
   'chat.extensionWait.toast.stopFailed': 'Não foi possível contatar o servidor para parar de esperar. Tente novamente.',
   'chat.draftDirtyNotice.tooltip': 'Você tem alterações sem commit nesta branch.\nUma nova sessão pode entrar em conflito com elas. Talvez seja melhor fazer commit delas primeiro ou usar outro worktree.',
   'chat.draftDirtyNotice.label': 'Alterações sem commit',

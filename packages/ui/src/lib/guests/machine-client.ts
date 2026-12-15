@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { inlineRelayHtmlDocument } from '@/lib/relay/inline-document';
 import { runtimeFetch } from '@/lib/runtime-fetch';
 
+import { readKeptGuestDocument } from './frame-url.ts';
 import { parseGuestCatalogJson } from './parse.ts';
 import type { InstalledGuest } from './types.ts';
 
@@ -26,14 +27,14 @@ export const machineFrameDocument = (page: string): string => `<!doctype html><h
   + `<body><iframe sandbox="allow-scripts" srcdoc="${attributeText(`<!doctype html>${PAGE_POLICY}${page}`)}"></iframe>`
   + '<script>addEventListener("message",(event)=>{const page=document.querySelector("iframe").contentWindow,clicked=navigator.userActivation?.isActive===true;'
   + `if(event.source===page)parent.postMessage({message:event.data,clicked},"*");else if(event.source===parent&&event.data==="${MACHINE_FRAME_CLICKED}")parent.postMessage({clicked},"*");`
-  + 'else if(event.source===parent)page.postMessage(event.data,"*");});</script></body></html>';
+  + 'else if(event.source===parent)page.postMessage(event.data,"*",event.ports);});</script></body></html>';
 
 export const machineFrameMessageSchema = z.object({ message: guestMessageSchema, clicked: z.boolean() });
 export const machineFrameClickedSchema = z.strictObject({ clicked: z.boolean() });
 
 const route = (nodeId: string): string => `/api/openchamber/nodes/${nodeId}/guests`;
 
-type MachineFile = { path: string; icon?: true };
+type MachineFile = { path: string; icon?: true; logo?: 'light' | 'dark' };
 
 const postJson = (path: string, body: MachineCall | MachineFile, signal?: AbortSignal): Promise<Response> => runtimeFetch(path, {
   method: 'POST',
@@ -53,7 +54,7 @@ const loadFile = async (nodeId: string, guestId: string, file: MachineFile, sign
   return new Response(response.body, { headers: { 'content-type': response.headers.get('x-openchamber-file-type') ?? 'application/octet-stream' } });
 };
 
-export const loadMachineGuestDocument = async (nodeId: string, guestId: string, entry: string, signal: AbortSignal): Promise<string> => {
+const loadDocument = async (nodeId: string, guestId: string, entry: string, signal: AbortSignal): Promise<string> => {
   const prefix = `/api/guests/${guestId}/`;
   const page = await inlineRelayHtmlDocument({
     origin: DOCUMENT_ORIGIN,
@@ -66,11 +67,21 @@ export const loadMachineGuestDocument = async (nodeId: string, guestId: string, 
   return machineFrameDocument(page);
 };
 
+export const loadMachineGuestDocument = (nodeId: string, guestId: string, entry: string, signal: AbortSignal, keepAs?: string): Promise<string> => (
+  keepAs
+    ? readKeptGuestDocument(keepAs, (readSignal) => loadDocument(nodeId, guestId, entry, readSignal), signal)
+    : loadDocument(nodeId, guestId, entry, signal)
+);
+
 export const loadMachineGuestIcon = async (nodeId: string, guestId: string, icon: string): Promise<string | undefined> => {
   const response = await loadFile(nodeId, guestId, { path: icon, icon: true }).catch(() => null);
   if (!response?.ok || response.headers.get('content-type') !== 'image/svg+xml') return undefined;
   return `data:image/svg+xml,${encodeURIComponent(await response.text())}`;
 };
+
+export const loadMachineGuestLogo = (nodeId: string, guestId: string, path: string, logo: 'light' | 'dark'): Promise<Response> => (
+  loadFile(nodeId, guestId, { path, logo })
+);
 
 type MachineCall =
   | { call: 'service'; payload: GuestServiceRequest }

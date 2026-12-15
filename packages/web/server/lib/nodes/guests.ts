@@ -1,7 +1,12 @@
-import { GUEST_REQUEST_RESPONSE_MAX } from '@openchamber/sdk';
+import {
+  GUEST_BLOCKS_MAX, GUEST_BLOCK_ARGS_MAX, GUEST_BLOCK_ARG_NAME, GUEST_BLOCK_DESCRIPTION_MAX, GUEST_BLOCK_HEIGHT_MAX, GUEST_BLOCK_NAME,
+  GUEST_PROVIDER_LOGO_BYTES_MAX, GUEST_REQUEST_RESPONSE_MAX,
+} from '@openchamber/sdk';
+import { guestProviderLogosSchema, guestToolsSchema } from '@openchamber/sdk/schemas';
 import { z } from 'zod';
 
 import type { JsonValue } from '../event-stream/contracts.js';
+import { rebuildPublicLinks } from '../guests/links.js';
 import type { Application, ExpressFactory, Request, Response } from '../shared/http-contracts.js';
 import { NodeError } from './errors.js';
 import type { NodesHost } from './host.js';
@@ -15,28 +20,61 @@ const MAX_ICON_BYTES = 64 * 1024;
 const ICON_TIMEOUT_MS = 5_000;
 const MAX_CALL_BYTES = 2 * GUEST_REQUEST_RESPONSE_MAX;
 
-const GUEST_ID = /^[a-z][a-z0-9-]{0,63}$/;
+export const GUEST_ID = /^[a-z][a-z0-9-]{0,63}$/;
 const CONTENT_TYPE = /^[a-z0-9.+-]{1,64}\/[a-z0-9.+-]{1,64}$/;
 const PACKAGE_FILE = /^(?:[\w@-][\w.@-]*\/){0,16}[\w@-][\w.@-]*\.[a-z0-9]{1,8}$/i;
 
 const text = z.string().min(1).max(200);
 
+const linksSchema = z.object({
+  action: z.literal('open'),
+  keys: z.array(z.string()),
+  urls: z.object({
+    origin: z.string(),
+    identifierPattern: z.string(),
+    patterns: z.array(z.object({ path: z.string(), query: z.object({ name: z.string() }).optional() })),
+  }).nullable(),
+}).transform((links, ctx) => {
+  const rebuilt = rebuildPublicLinks(links);
+  if (rebuilt) return rebuilt;
+  ctx.addIssue({ code: 'custom', message: 'No extension declares such links' });
+  return z.NEVER;
+});
+
+const blockSchema = z.object({
+  name: z.string().regex(GUEST_BLOCK_NAME),
+  description: z.string().min(1).max(GUEST_BLOCK_DESCRIPTION_MAX),
+  args: z.array(z.string().regex(GUEST_BLOCK_ARG_NAME)).max(GUEST_BLOCK_ARGS_MAX),
+  entry: z.string().max(500).regex(PACKAGE_FILE),
+  height: z.number().int().positive().max(GUEST_BLOCK_HEIGHT_MAX).optional(),
+  answers: z.boolean().optional(),
+});
+
 const guestSchema = z.object({
   id: z.string().regex(GUEST_ID),
   name: text,
   icon: text,
-  entry: z.string().regex(PACKAGE_FILE),
+  entry: z.string().regex(PACKAGE_FILE).optional(),
   entryMobile: z.literal(true).optional(),
   version: text.optional(),
   revision: z.number().optional(),
   enabled: z.boolean().optional(),
   folders: z.array(z.string().max(4_096)).max(100).optional(),
+  links: linksSchema.optional().catch(undefined),
+  tools: guestToolsSchema.optional().catch(undefined),
+  toolLinkSettings: z.record(z.string().regex(GUEST_ID), z.string().min(1).max(2_000)).optional().catch(undefined),
+  providerLogos: guestProviderLogosSchema.optional().catch(undefined),
+  blocks: z.array(blockSchema).max(GUEST_BLOCKS_MAX).optional().catch(undefined),
   capabilities: z.object({ requested: z.array(text).max(64), granted: z.array(text).max(64) }),
-});
+}).transform((guest) => (guest.entry ? guest : { ...guest, links: undefined }));
 
 const catalogSchema = z.object({ guests: z.array(z.unknown()).max(100) });
 
-const fileSchema = z.object({ path: z.string().max(500).regex(PACKAGE_FILE), icon: z.literal(true).optional() });
+const fileSchema = z.object({
+  path: z.string().max(500).regex(PACKAGE_FILE),
+  icon: z.literal(true).optional(),
+  logo: z.enum(['light', 'dark']).optional(),
+});
 
 const callSchema = z.discriminatedUnion('call', [
   z.object({ call: z.literal('service'), payload: z.record(z.string(), z.json()) }),
@@ -108,8 +146,9 @@ export function registerNodeGuestRoutes(app: Application, { express, getHost, bl
       res.status(400).json({ error: 'Name a file of the extension', code: 'invalid_request' });
       return;
     }
-    const answer = await host.request(nodeId, { path: `/api/guests/${guestId}/${parsed.data.path}`, timeoutMs: parsed.data.icon ? ICON_TIMEOUT_MS : TIMEOUT_MS });
-    const bytes = await readAnswerBytes(answer.body, parsed.data.icon ? MAX_ICON_BYTES : MAX_FILE_BYTES);
+    const { path, icon, logo } = parsed.data;
+    const answer = await host.request(nodeId, { path: `/api/guests/${guestId}/${path}${logo ? `?theme=${logo}` : ''}`, timeoutMs: icon ? ICON_TIMEOUT_MS : TIMEOUT_MS });
+    const bytes = await readAnswerBytes(answer.body, icon ? MAX_ICON_BYTES : logo ? GUEST_PROVIDER_LOGO_BYTES_MAX : MAX_FILE_BYTES);
     if (answer.status !== 200) {
       res.status(404).json({ error: 'The machine has no such file', code: 'not_found' });
       return;

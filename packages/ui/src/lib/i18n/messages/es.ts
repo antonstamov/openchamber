@@ -11,6 +11,7 @@ import { routingI18n } from './routing.i18n';
 import { pluginPanelI18n } from './plugin-panel.i18n';
 import { surfacePanelI18n } from './surface-panel.i18n';
 import { fileArtifactsI18n } from './file-artifacts.i18n';
+import { imageViewerI18n } from './image-viewer.i18n';
 import { fileContentSearchI18n } from './file-content-search.i18n';
 import { fileDownloadsI18n } from './file-downloads.i18n';
 import { fileEditorAidsI18n } from './file-editor-aids.i18n';
@@ -259,6 +260,7 @@ export const dict: Record<I18nKey, string> = {
   ...pluginPanelI18n.es,
   ...surfacePanelI18n.es,
   ...fileArtifactsI18n.es,
+  ...imageViewerI18n.es,
   ...fileContentSearchI18n.es,
   ...fileDownloadsI18n.es,
   ...fileEditorAidsI18n.es,
@@ -2130,6 +2132,7 @@ export const dict: Record<I18nKey, string> = {
   'chat.extensionWait.title': 'Esperando {title}',
   'chat.extensionWait.status.waking': 'despertando al agente',
   'chat.extensionWait.actions.stop': 'Dejar de esperar',
+  'chat.extensionWait.actions.stopAll': 'Detener todas',
   'chat.extensionWait.toast.stopFailed': 'No se pudo contactar al servidor para dejar de esperar. Inténtalo de nuevo.',
   'chat.draftDirtyNotice.tooltip': 'Tienes cambios sin confirmar en esta rama.\nUna nueva sesión podría entrar en conflicto con ellos. Quizás quieras confirmarlos primero o usar otro worktree.',
   'chat.draftDirtyNotice.label': 'Cambios sin confirmar',

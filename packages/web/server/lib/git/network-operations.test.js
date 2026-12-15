@@ -295,6 +295,26 @@ const createLfsPublicationFixture = async ({ transport = 'https', timeoutMs, ord
 };
 
 describe('Git network operations', () => {
+  it.each([
+    ['https', 'fetch', 'url.ext::unused.insteadof'],
+    ['https', 'push', 'url.https://other.invalid/.pushinsteadof'],
+    ['ssh', 'fetch', 'url.file:///unused.insteadof'],
+  ])('refuses a repository rewrite before resolving credentials for %s %s', async (transport, operation, key) => {
+    const run = setup({
+      transport, enumerateManagedConfigKeys: null,
+      spawnResponder: ({ args }) => {
+        if (args.includes('--get-regexp') && new RegExp(args.at(-1)).test(key)) return { code: 0, stdout: `${key}\n` };
+      },
+    });
+    const plan = await run.service.plan(request(operation, {
+      remote: { name: 'publish', endpoint: { displayUrl: run.authority.endpoint, fingerprint: run.authority.endpointFingerprint } },
+    }));
+    expect(await run.service.execute(plan.operationId)).toMatchObject({ state: 'failed', error: { code: 'RUNTIME_UNSUPPORTED' } });
+    expect(run.credentialResolver.resolve).not.toHaveBeenCalled();
+    expect(run.credentialBroker.issue).not.toHaveBeenCalled();
+    expect(run.calls.some(call => call.args.includes(operation))).toBe(false);
+  });
+
   it('executes anonymous fetch without resolver or broker and audits an anonymous marker', async () => {
     const auditStore = { plan: vi.fn(async () => {}), start: vi.fn(async () => {}), finish: vi.fn(async () => {}) };
     const operation = setup({ mode: 'anonymous', auditStore,
@@ -573,7 +593,6 @@ describe('Git network operations', () => {
       await fs.writeFile(path.join(storage, oid), data);
       await fixture.git('reset', '--hard', 'HEAD^');
       await fs.writeFile(path.join(fixture.parent, '.netrc'), 'machine 127.0.0.1 login ambient password ambient-secret\n');
-      await fixture.git('config', 'url.https://ungranted.invalid/.insteadOf', endpoint);
       let refPublished = false;
       let uploadDirectory;
       const credentialResolver = { resolve: vi.fn(async ({ endpoint: allowedEndpoint, credentialId }) => ({
@@ -717,6 +736,18 @@ describe('Git network operations', () => {
     for (const call of fixture.calls.filter((call) => call.args.includes('init'))) {
       await expect(fs.stat(call.options.cwd)).rejects.toMatchObject({ code: 'ENOENT' });
     }
+  });
+
+  it('refuses a repository URL rewrite before resolving the LFS upload credential', async () => {
+    const fixture = await createLfsPublicationFixture();
+    await fixture.git('config', 'url.https://ungranted.invalid/.pushInsteadOf', fixture.parentEndpoint);
+    const plan = await fixture.service.plan(fixture.pushRequest);
+    const result = await fixture.service.execute(plan.operationId);
+    expect(result).toMatchObject({ state: 'failed', error: { code: 'RUNTIME_UNSUPPORTED' } });
+    expect(fixture.credentialResolver.resolve).not.toHaveBeenCalled();
+    expect(fixture.broker.issue).not.toHaveBeenCalled();
+    expect(fixture.auditStore.plan).toHaveBeenCalledOnce();
+    expect(fixture.calls.some((call) => call.args.includes('init') || call.args.includes('push'))).toBe(false);
   });
 
   it.each(['grant', 'source', 'config'])('revalidates the %s after LFS credentials resolve', async (changed) => {
@@ -1551,6 +1582,7 @@ process.exit(safe ? 0 : 1);
     expect(setupValue.calls.at(-1).args.slice(-3)).toEqual(['update-ref', 'refs/remotes/publish/published', SHA]);
     const call = setupValue.calls.find((entry) => entry.args.includes('push'));
     expect(call.args).toEqual([
+      '-c', 'protocol.ext.allow=never',
       '-c', 'core.askPass=', '-c', 'credential.helper=', '-c', 'http.followRedirects=false', '-c', 'core.hooksPath=/dev/null',
       '-c', 'http.proxy=', '-c', 'http.sslVerify=true',
       '-c', 'http.extraHeader=', '-c', 'http.cookieFile=',
@@ -1568,6 +1600,7 @@ process.exit(safe ? 0 : 1);
     expect(call.args).not.toContain('publish');
     expect(call.options).toMatchObject({ shell: false, windowsHide: true, detached: true });
     expect(call.options.env).toEqual({
+      GIT_ALLOW_PROTOCOL: 'https',
       PATH: '/bin', GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null',
       HOME: '/dev/null', USERPROFILE: '/dev/null', XDG_CONFIG_HOME: '/dev/null',
     });
@@ -1766,6 +1799,7 @@ process.exit(safe ? 0 : 1);
     const plan = await setupValue.service.plan(input);
     await setupValue.service.execute(plan.operationId);
     expect(setupValue.calls[0].options.env).toMatchObject({
+      GIT_ALLOW_PROTOCOL: 'ssh',
       GIT_TERMINAL_PROMPT: '0',
       OPENCHAMBER_GIT_SSH_KEY: '/keys/selected key',
       GIT_SSH_VARIANT: 'ssh',

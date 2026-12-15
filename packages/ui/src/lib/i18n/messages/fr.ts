@@ -11,6 +11,7 @@ import { routingI18n } from './routing.i18n';
 import { pluginPanelI18n } from './plugin-panel.i18n';
 import { surfacePanelI18n } from './surface-panel.i18n';
 import { fileArtifactsI18n } from './file-artifacts.i18n';
+import { imageViewerI18n } from './image-viewer.i18n';
 import { fileContentSearchI18n } from './file-content-search.i18n';
 import { fileDownloadsI18n } from './file-downloads.i18n';
 import { fileEditorAidsI18n } from './file-editor-aids.i18n';
@@ -249,6 +250,7 @@ export const dict: LocaleDictionary = {
   ...pluginPanelI18n.fr,
   ...surfacePanelI18n.fr,
   ...fileArtifactsI18n.fr,
+  ...imageViewerI18n.fr,
   ...fileContentSearchI18n.fr,
   ...fileDownloadsI18n.fr,
   ...fileEditorAidsI18n.fr,
@@ -1915,6 +1917,7 @@ export const dict: LocaleDictionary = {
   'chat.extensionWait.title': 'En attente de {title}',
   'chat.extensionWait.status.waking': 'réveille l\'agent',
   'chat.extensionWait.actions.stop': "Arrêter d'attendre",
+  'chat.extensionWait.actions.stopAll': 'Tout arrêter',
   'chat.extensionWait.toast.stopFailed': "Impossible de joindre le serveur pour arrêter l'attente. Réessaie.",
   'chat.draftDirtyNotice.tooltip': 'Vous avez des modifications non commitées sur cette branche.\nUne nouvelle session pourrait entrer en conflit avec elles. Vous voudrez peut-être les commiter d’abord ou utiliser un autre worktree.',
   'chat.draftDirtyNotice.label': 'Modifications non commitées',

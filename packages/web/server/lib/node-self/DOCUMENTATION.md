@@ -1,5 +1,10 @@
 # What a server answers about itself to a hub
 
+While following an admitted Pool turn, the machine also carries manual
+knowledge requests in the hub's outbox. `workflow-agent.pool-reply` on the
+existing agent route answers a pending request from that hub only. Turning
+agents off suppresses both directions. See `../pools/DOCUMENTATION.md`.
+
 ## Ownership
 
 `GET /api/openchamber/node/status` and `GET /api/openchamber/node/projects`, and the projects it keeps ready for a hub (*Satellites*): what any OpenChamber server tells a hub that added it as a machine (see `../nodes/`). Both sit behind the normal `/api` auth, so a hub calls them with its `oc_client_` bearer.
@@ -27,7 +32,9 @@ It also owns this server's side of delegation: the agent slots a hub reserves (`
   is still running and interrupts the session its receipt names. It is a
   single best-effort call from a hub whose run stopped; nothing is kept for
   a start that arrives later.
-- `projects` lists the projects registered in this server's settings with their repository identity (`../projects/repository-identity.ts`), the default branch from `origin/HEAD`, and their other worktrees. Paths use forward slashes. A project whose git cannot be read still appears, with no identity and `identityUnread: true`, which tells it from one with no remote.
+- `projects` lists the projects registered in this server's settings with their repository identity (`../projects/repository-identity.ts`), the default branch from `origin/HEAD`, and their other worktrees. Paths use forward slashes. A project whose git cannot be read still appears, with no identity and `identityUnread: true`, which tells it from one with no remote. Each carries the `icon` and `color` set here. The answer's `sidebar` (`sidebar.ts`) holds this server's sidebar sections and the hidden ones' ids, which the hub's Separate by machine lists its projects in.
+
+- A failed worktree or pin read sets `worktreesUnread: true` on that project. `worktrees` stays an array for older hubs. A successful read, including one with no linked worktrees, omits the flag.
 
 ## No transit and the push mark
 

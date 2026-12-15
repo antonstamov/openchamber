@@ -9,6 +9,7 @@ import { routingI18n } from './routing.i18n';
 import { pluginPanelI18n } from './plugin-panel.i18n';
 import { surfacePanelI18n } from './surface-panel.i18n';
 import { fileArtifactsI18n } from './file-artifacts.i18n';
+import { imageViewerI18n } from './image-viewer.i18n';
 import { fileContentSearchI18n } from './file-content-search.i18n';
 import { fileEditorAidsI18n } from './file-editor-aids.i18n';
 import { htmlRenderI18n } from './html-render.i18n';
@@ -245,6 +246,7 @@ export const dict = {
   ...pluginPanelI18n.ru,
   ...surfacePanelI18n.ru,
   ...fileArtifactsI18n.ru,
+  ...imageViewerI18n.ru,
   ...fileContentSearchI18n.ru,
   ...fileDownloadsI18n.ru,
   ...fileEditorAidsI18n.ru,
@@ -2163,6 +2165,7 @@ export const dict = {
   'chat.extensionWait.title': 'Ожидание: {title}',
   'chat.extensionWait.status.waking': 'будит агента',
   'chat.extensionWait.actions.stop': 'Прекратить ожидание',
+  'chat.extensionWait.actions.stopAll': 'Остановить все',
   'chat.extensionWait.toast.stopFailed': 'Не удалось связаться с сервером, чтобы прекратить ожидание. Повторите.',
   'chat.draftDirtyNotice.tooltip': 'В этой ветке есть незакоммиченные изменения.\nНовая сессия может конфликтовать с ними. Возможно, стоит сначала закоммитить их или использовать другой worktree.',
   'diffView.hunk.label': 'Фрагменты',
