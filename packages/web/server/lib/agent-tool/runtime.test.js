@@ -514,6 +514,10 @@ describe('managed agent tool runtime', () => {
     // A pull request is waited on through wait.start; pr.watch stays off the agent's list.
     expect(controlActions).toContain('wait.start');
     expect(controlActions).not.toContain('pr.watch');
+    const waitDescription = tool.openchamber.input.properties.action.description.split('; ').find((entry) => entry.startsWith('wait.start:'));
+    expect(waitDescription).toContain('Start another wait only for something still pending that will not wake you itself.');
+    expect(waitDescription).toContain('A background subagent or an ownWork session that reports back wakes you with its result.');
+    expect(waitDescription).not.toContain('call wait.start again to keep waiting');
     expect(Object.keys(tool.openchamber.input.properties.parameters.properties)).toContain('sessionId');
     expect(Object.keys(tool.openchamber.input.properties.parameters.properties)).toContain('path');
     expect(Object.keys(tool.openchamber_web.input.properties.parameters.properties)).not.toContain('path');
@@ -596,11 +600,11 @@ describe('managed agent tool runtime', () => {
     const tools = await loadTools(dataDir, 'workflow-tool');
 
     expect(tools.openchamber_workflow.input.properties.action.enum).toEqual([
-      'workflow.check', 'workflow.run', 'workflow.status', 'workflow.result', 'workflow.stop', 'workflow.resume', 'workflow.save', 'workflow.list',
+      'workflow.check', 'workflow.run', 'workflow.advance', 'workflow.status', 'workflow.result', 'workflow.stop', 'workflow.resume', 'workflow.save', 'workflow.list',
     ]);
     const parameters = tools.openchamber_workflow.input.properties.parameters.properties;
     expect(parameters.script.description).toContain('agent(prompt, { id, forkFrom, label, phase, agent, model, schema, target })');
-    expect(Object.keys(parameters)).toEqual(['script', 'name', 'args', 'runId', 'agent', 'overwrite']);
+    expect(Object.keys(parameters)).toEqual(['script', 'name', 'args', 'runId', 'roundPlan', 'agent', 'overwrite']);
     // The answer tool comes along, direct; the managed config denies it outside workflow agents.
     expect(tools.openchamber_workflow_answer.options).toEqual({ codemode: false });
     expect(Object.keys(tools.openchamber_workflow_answer.input.properties.parameters.properties)).toEqual(['answer']);
@@ -1002,6 +1006,11 @@ describe('managed agent tool runtime', () => {
     expect(later).toContain('there, ask in text.');
     expect(later).not.toContain('use awaitAnswer');
     expect(later).toContain('not with a script');
+    const awaitDescription = tool.openchamber_render.input.properties.parameters.properties.awaitAnswer.description;
+    expect(awaitDescription).toContain('In an ownWork session, awaitAnswer and answerLater are refused.');
+    expect(awaitDescription).toContain('Ask your parent agent in plain text in a needs-decision report');
+    expect(awaitDescription).toContain('With result delivery active, the report can wake the parent');
+    expect(awaitDescription).not.toMatch(/nobody answers/i);
     expect(Object.keys(tool.openchamber.input.properties.parameters.properties)).not.toContain('html');
     // How to write the page rides on its input, which no client cuts short.
     expect(tool.openchamber_render.input.properties.parameters.properties.html.description).toContain('--chart-1');
@@ -1566,7 +1575,8 @@ describe('managed agent tool runtime', () => {
     const result = await runtime.execute({
       input: { action: 'read', title: 'Uses bun' },
       contextDirectory: '/work/project',
-      contextSessionId: 'ses_1',
+      sessionID: 'ses_1',
+      contextSessionId: 'ses_other',
       tool: 'openchamber_memory',
     });
 
@@ -1632,6 +1642,14 @@ describe('managed agent tool runtime', () => {
     expect(result.ok).toBe(false);
     expect(result.error.message).toContain('memory.read');
     expect(result.error.message).not.toContain('browser.open');
+  });
+
+  it('uses the calling session for memory mutations even when another context was supplied', async () => {
+    const executeAction = vi.fn(async () => ({}));
+    const { runtime } = await createRuntime({ executeAction });
+    const input = { action: 'delete', scope: 'global', memoryId: 'mem-1' };
+    await runtime.execute({ tool: 'openchamber_memory', input, sessionID: 'ses_dream', contextSessionId: 'ses_other' });
+    expect(executeAction).toHaveBeenCalledWith('memory.delete', { ...input, action: 'memory.delete' }, undefined, { contextSessionId: 'ses_dream' });
   });
 
   it('does not let one tool reach another tool\'s actions', async () => {

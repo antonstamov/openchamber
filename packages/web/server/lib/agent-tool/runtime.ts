@@ -285,7 +285,7 @@ const RENDER_PAGE_HTML_DESCRIPTION = [
 
 const RENDER_PAGE_AWAIT_DESCRIPTION = [
   "Wait for the user to choose, fill in fields, or both, on the page. With ui, the form adds its own Send button; add a Button only when the choice is between actions, and any Button sends the whole form. With html, give it one button whose click calls openchamber.submit(data, summary): data is the JSON your next step needs, summary the choice in a few words of the user's language, shown under the page. submit works only from a click on a waiting page and returns a promise; disable the button once it resolves. The chat adds a note field under an html page, so the page needs no note field of its own: the user's note comes as the last line of summary and as data.note when data is an object or null, and the user can answer with the note alone, which returns data { note }.",
-  "The call returns summary and data, or answered: false when the user declined or wrote in the chat instead; the note says which and what to do. In a session another agent started with ownWork nobody answers, so the call is refused; ask in text there.",
+  "The call returns summary and data, or answered: false when the user declined or wrote in the chat instead; the note says which and what to do. In an ownWork session, awaitAnswer and answerLater are refused. Ask your parent agent in plain text in a needs-decision report and end your turn. With result delivery active, the report can wake the parent so it can reply with a follow-up message.",
   "Reloaded, the page gets openchamber.answer set to its data, to show the choice. Base classes: .oc-options (a grid), .oc-option on a <button> (aria-pressed=\"true\" when chosen), .oc-button (the send button; data-variant=\"outline\" for a secondary action, \"destructive\" for a dangerous one).",
 ].join(' ');
 
@@ -841,8 +841,8 @@ export const createAgentToolRuntime = (dependencies: AgentToolDependencies) => {
     if (!executeAction) {
       return createResult({ ok: false, action, error: { message: 'OpenChamber control service is unavailable', kind: 'runtime' } });
     }
-    const knowledgeAction = OPENCHAMBER_KNOWLEDGE_ACTIONS.includes(action);
-    let contextDirectory = knowledgeAction ? undefined : asNonEmptyString(payload.contextDirectory) ?? undefined;
+    const sessionBound = OPENCHAMBER_KNOWLEDGE_ACTIONS.includes(action) || action === 'workflow.advance' || 'roundPlan' in input;
+    let contextDirectory = sessionBound ? undefined : asNonEmptyString(payload.contextDirectory) ?? undefined;
     const sessionID = asNonEmptyString(payload.sessionID);
     if (!contextDirectory && sessionID && resolveSessionDirectory) {
       contextDirectory = await Promise.resolve(resolveSessionDirectory(sessionID))
@@ -851,7 +851,7 @@ export const createAgentToolRuntime = (dependencies: AgentToolDependencies) => {
     }
     try {
       const ownedAction = action === 'lead.publish' || action.startsWith('watch.') || action.startsWith('pool.') || OPENCHAMBER_SECRET_ACTIONS.includes(action) || OPENCHAMBER_PROJECT_ACTIONS_ACTIONS.includes(action) || action === 'report.send';
-      const contextSessionId = knowledgeAction || ownedAction ? sessionID : asNonEmptyString(payload.contextSessionId) ?? sessionID;
+      const contextSessionId = sessionBound || ownedAction || action.startsWith('memory.') ? sessionID : asNonEmptyString(payload.contextSessionId) ?? sessionID;
       const actionOptions = callContext(action, payload, contextSessionId, options);
       if (OPENCHAMBER_PROJECT_ACTIONS_ACTIONS.includes(action) && !projectActions) throw new Error('Project actions are not available on this server');
       const data = projectActions && OPENCHAMBER_PROJECT_ACTIONS_ACTIONS.includes(action)

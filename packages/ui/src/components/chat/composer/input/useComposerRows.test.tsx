@@ -32,6 +32,7 @@ const makeDeps = (overrides?: { isBtwActive?: boolean; newSessionDraftOpen?: boo
       expand: noop,
       onDictationActiveChange: noop,
       holdDictationSend: noop,
+      holdSend: noop,
       onEditorFocus: noop,
       onEditorBlur: noop,
       skipNextOverlayCloseRestore: noop,

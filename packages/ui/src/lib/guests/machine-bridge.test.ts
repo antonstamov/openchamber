@@ -3,6 +3,7 @@ import type { HostMessage } from '@openchamber/sdk';
 import { guestMessageSchema } from '@openchamber/sdk/schemas';
 import { toast } from 'sonner';
 
+import { useI18nStore } from '@/lib/i18n';
 import { applyNodeMarks, parseNodeMarks, useNodesStore } from '@/lib/locations/nodes-store';
 import { useGlobalSessionsStore } from '@/stores/useGlobalSessionsStore';
 import { useSessionUIStore } from '@/sync/session-ui-store';
@@ -87,6 +88,20 @@ describe('what a page of another machine may ask', () => {
     for (const type of refused) expect([type, await refusal({ type, payload: {} })]).toEqual([type, 'UNSUPPORTED']);
   });
 
+  test('a paired machine extension cannot read or open workflow runs', async () => {
+    const sessionId = 'machine';
+    const messages: Asked[] = [
+      { type: 'workflow-runs-list', payload: { sessionId, runsOffset: 0 } },
+      { type: 'workflow-runs-subscribe', payload: { sessionId, subscriptionId: 'watch' } },
+      { type: 'workflow-runs-unsubscribe', payload: { subscriptionId: 'watch' } },
+      { type: 'workflow-run-open', payload: { sessionId, runId: 'run' } },
+    ];
+    for (const message of messages) {
+      expect(await refusal(message)).toBe('UNSUPPORTED');
+    }
+    expect(posted).toEqual([]);
+  });
+
   test('device storage, which lives in this window, is refused', async () => {
     expect(await refusal({ type: 'storage', payload: { op: 'get', key: 'a', scope: 'device' } })).toBe('UNSUPPORTED');
   });
@@ -150,6 +165,23 @@ describe('what a page of another machine may ask', () => {
     expect(await answer('lost')).toMatchObject({ ok: false, error: 'offline' });
     expect(await ask({ type: 'resize', payload: { height: 80 } })).toMatchObject({ ok: true });
     expect([answers, heights]).toEqual([['yes'], [80]]);
+  });
+
+  test('a service request names the language this window shows', async () => {
+    const original = { fetch: globalThis.fetch, i18n: useI18nStore.getState() };
+    const asked: string[] = [];
+    globalThis.fetch = async (input) => {
+      asked.push(String(input));
+      return Response.json({ status: 200, body: '{}' });
+    };
+    try {
+      useI18nStore.setState({ locale: 'ru' });
+      await ask({ type: 'service-request', payload: { method: 'GET', path: '/jobs' } });
+    } finally {
+      globalThis.fetch = original.fetch;
+      useI18nStore.setState(original.i18n);
+    }
+    expect(asked.map((url) => new URL(url, 'http://localhost').search)).toEqual(['?locale=ru']);
   });
 
   test('a page that is gone hears nothing more', async () => {

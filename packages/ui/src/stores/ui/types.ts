@@ -13,6 +13,7 @@ import type { ContextZone, ContextZonePlacement, MovedZoneViews, RailDock } from
 import type { WorkStatusPanelSectionId } from '@/components/chat/work-status/sections';
 import type { CommentLocationRequest } from '@/lib/commentLocation';
 import type { UpstreamKey } from '@/lib/locations/location';
+import type { SelectionQuickReply } from '@/lib/selectionQuickReplies';
 import type { StateCreator } from 'zustand';
 
 export type PendingDiffScope = 'working' | 'staged' | 'turn' | 'branch' | 'commit' | 'pr';
@@ -40,16 +41,21 @@ export type FileEditorKeymap = 'default' | 'vim';
 export type LargeTextPasteBehavior = 'ask' | 'attach' | 'inline' | 'inline-double-paste';
 
 export type DocumentAttachBehavior = 'ask' | 'save' | 'convert';
+export type AttachmentSaveMode = 'none' | 'pasted-images' | 'all';
+
+export type ImageExportTarget = 'file' | 'clipboard' | 'both';
 
 export type ChatWidth = 'default' | 'wider' | 'full';
 
 export type SessionGoalChecker = 'classifier' | 'small-model';
+import type { SessionGoalAuditTimeout } from '@/lib/sessionGoalTurnLimit';
 
 export type ContextPanelTab = {
   id: string;
   mode: ContextPanelMode;
   targetPath: string | null;
   targetDirectory: string | null;
+  targetSessionId: string | null;
   dedupeKey: string;
   label: string | null;
   sessionTitleFallback: string | null;
@@ -66,6 +72,7 @@ export type ContextPanelTabDescriptor = {
   mode: ContextPanelMode;
   targetPath?: string | null;
   targetDirectory?: string | null;
+  targetSessionId?: string | null;
   dedupeKey?: string | null;
   label?: string | null;
   sessionTitleFallback?: string | null;
@@ -201,6 +208,8 @@ export interface UIStore {
   sessionGoalEnabled: boolean;
   sessionGoalChecker: SessionGoalChecker;
   sessionGoalMaxAutoTurns: number;
+  sessionGoalAuditTimeout: SessionGoalAuditTimeout;
+  sessionGoalAuditTimeoutSeconds: number;
   sessionGoalDefaultBudgetEnabled: boolean;
   sessionGoalDefaultBudget: number;
   collapsibleThinkingBlocks: boolean;
@@ -274,6 +283,7 @@ export interface UIStore {
   isImagePreviewOpen: boolean;
   nativeNotificationsEnabled: boolean;
   notificationMode: 'always' | 'hidden-only';
+  suppressMobilePushWhileDesktopActive: boolean;
   notifyOnSubtasks: boolean;
   dockBadgeEnabled: boolean;
   alwaysShowScrollbars: boolean;
@@ -346,7 +356,8 @@ export interface UIStore {
   codeBlockLineWrap: boolean;
   tableCellWrap: boolean;
   copyMessagesAsPlainText: boolean;
-  selectionApprovalText: string;
+  imageExportTarget: ImageExportTarget;
+  selectionQuickReplies: SelectionQuickReply[];
   showToolFileIcons: boolean;
   showTurnChangedFiles: boolean;
   keepEarlierReplies: boolean;
@@ -364,7 +375,7 @@ export interface UIStore {
   showSplitAssistantMessageActions: boolean;
   showMessageTimestamps: boolean;
   allowPromptingSubagentSessions: boolean;
-  savePastedImagesAsFiles: boolean;
+  attachmentSaveMode: AttachmentSaveMode;
   snippetPickerEnabled: boolean;
   keepModelOnAgentSwitch: boolean;
   isExpandedInput: boolean;
@@ -459,6 +470,7 @@ export interface UIStore {
   setSourceBoardOpen: (open: boolean) => void;
   setOverviewOpen: (open: boolean) => void;
   setOpenGuestPage: (id: string | null) => void;
+  forceCloseGuestPage: (expectedId?: string) => void;
   setWorktreesPageProjectId: (projectId: string | null) => void;
   setSpacesPageProjectId: (projectId: string | null) => void;
   closeMainSurfaces: () => void;
@@ -489,6 +501,8 @@ export interface UIStore {
   setSessionGoalEnabled: (value: boolean) => void;
   setSessionGoalChecker: (value: SessionGoalChecker) => void;
   setSessionGoalMaxAutoTurns: (value: number) => void;
+  setSessionGoalAuditTimeout: (value: SessionGoalAuditTimeout) => void;
+  setSessionGoalAuditTimeoutSeconds: (value: number) => void;
   setSessionGoalDefaultBudgetEnabled: (value: boolean) => void;
   setSessionGoalDefaultBudget: (value: number) => void;
   setCollapsibleThinkingBlocks: (value: boolean) => void;
@@ -579,6 +593,7 @@ export interface UIStore {
   setShowTerminalQuickKeysOnDesktop: (value: boolean) => void;
   setSessionTabsEnabled: (value: boolean) => void;
   setSessionTabsPerWorkspace: (value: boolean) => void;
+  setSuppressMobilePushWhileDesktopActive: (value: boolean) => void;
   setNotifyOnSubtasks: (value: boolean) => void;
   setDockBadgeEnabled: (value: boolean) => void;
   setAlwaysShowScrollbars: (value: boolean) => void;
@@ -626,6 +641,7 @@ export interface UIStore {
   markAgentMemoryViewed: (key: string, viewedAt: number) => void;
   setProjectContextTab: (value: string) => void;
   openProjectKnowledgePlan: (directory: string, projectContextId: string, planId: string) => void | 'forwarded';
+  openWorkflowRunInPanel: (directory: string, selectionKey: string, runId: string, scope: string, revalidate?: () => Promise<void>) => Promise<boolean | 'cancelled'>;
   clearProjectKnowledgePlanRequest: () => void;
   setInputSpellcheckEnabled: (value: boolean) => void;
   setLargeTextPasteBehavior: (value: LargeTextPasteBehavior) => void;
@@ -637,7 +653,8 @@ export interface UIStore {
   setCodeBlockLineWrap: (value: boolean) => void;
   setTableCellWrap: (value: boolean) => void;
   setCopyMessagesAsPlainText: (value: boolean) => void;
-  setSelectionApprovalText: (value: string) => void;
+  setImageExportTarget: (value: ImageExportTarget) => void;
+  setSelectionQuickReplies: (value: SelectionQuickReply[]) => void;
   setShowToolFileIcons: (value: boolean) => void;
   setShowTurnChangedFiles: (value: boolean) => void;
   setKeepEarlierReplies: (value: boolean) => void;
@@ -655,7 +672,7 @@ export interface UIStore {
   setShowSplitAssistantMessageActions: (value: boolean) => void;
   setShowMessageTimestamps: (value: boolean) => void;
   setAllowPromptingSubagentSessions: (value: boolean) => void;
-  setSavePastedImagesAsFiles: (value: boolean) => void;
+  setAttachmentSaveMode: (value: AttachmentSaveMode) => void;
   setSnippetPickerEnabled: (value: boolean) => void;
   setKeepModelOnAgentSwitch: (value: boolean) => void;
   viewPagerPage: 'left' | 'center' | 'right';

@@ -119,6 +119,9 @@ const createRuntimeDeps = (projectConfigRuntime) => ({
   buildOpenCodeUrl: () => 'http://127.0.0.1:9999/',
   getOpenCodeAuthHeaders: () => ({}),
   waitForOpenCodeReady: async () => {},
+  // The recovery core reads the OS process identity from /proc; under fake
+  // timers that real filesystem read never flushes, so pin a stable identity.
+  readProcessInstance: async (pid) => (pid === process.pid ? 'test-server' : null),
   emitTaskRunEvent: vi.fn(),
   logger: { info: () => {}, warn: () => {}, error: () => {} },
 });
@@ -189,7 +192,9 @@ describe('missed scheduled occurrence', () => {
   });
 
   it('dispatches a slot missed by seconds on restart, not just by hours', async () => {
-    vi.setSystemTime(new Date(MISSED_SLOT + 3_000));
+    // Past the shared due slack (5s): inside it the slot still belongs to
+    // the normal arming path, which cold-start slack preservation pins down.
+    vi.setSystemTime(new Date(MISSED_SLOT + 6_000));
     const projectConfigRuntime = createSharedProjectConfigRuntime(makeTask());
     const runtime = createScheduledTasksRuntime(createRuntimeDeps(projectConfigRuntime));
     try {

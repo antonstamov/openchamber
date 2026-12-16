@@ -8,7 +8,7 @@ import { MAX_OPEN_FILE_BYTES } from '@/lib/fileOpenLimits';
 const browser = new Window({ url: 'http://localhost/' });
 Object.assign(globalThis, {
   window: browser, document: browser.document, navigator: browser.navigator, localStorage: browser.localStorage,
-  Node: browser.Node, Element: browser.Element, HTMLElement: browser.HTMLElement,
+  Node: browser.Node, Element: browser.Element, HTMLElement: browser.HTMLElement, customElements: browser.customElements,
   ResizeObserver: browser.ResizeObserver, IntersectionObserver: browser.IntersectionObserver, IS_REACT_ACT_ENVIRONMENT: true,
   requestAnimationFrame: browser.requestAnimationFrame.bind(browser), cancelAnimationFrame: browser.cancelAnimationFrame.bind(browser),
 });
@@ -29,7 +29,6 @@ const file = (path: string): FileNode => ({
 const args = (overrides: Partial<Omit<Args, 't'>> & { selectedPath: string; sniffed: boolean; size: number | null; readFile: Args['fileSaving']['readFile'] }): Omit<Args, 't'> => ({
   draft: { draftContent: '' },
   fileAssets: {
-    assetAuthErrorFallback: '',
     binaryFileActions: <span />,
     downloadButton: null,
     imageSrc: '',
@@ -37,8 +36,11 @@ const args = (overrides: Partial<Omit<Args, 't'>> & { selectedPath: string; snif
     loadDataBytes: async () => new Uint8Array(),
     loadOfficeBytes: async () => new Uint8Array(),
     maxDataBytes: 0,
+    pdfPositionKey: null,
     pdfSrc: '',
+    pdfUpdateAvailable: false,
     rawAsset: { src: '', loading: false, renew: async () => '' },
+    reloadPdfAsset: async () => {},
     saveOfficeBytes: async () => true,
     tableDelimiter: ',',
   },

@@ -33,8 +33,9 @@ import { useChatColumnControls } from './column/useChatColumnControls';
 import { useChatSearch } from './column/useChatSearch';
 import { useColumnAutoReadAloud } from './column/useColumnAutoReadAloud';
 import { useColumnHistory } from './column/useColumnHistory';
-import { LeadWatchHistory } from './column/LeadActivity';
 import { useSeekLeadConversation } from '@/hooks/useLeadView';
+import { LivePartsVisible } from '@/sync/session-message-hooks';
+import { MobileWorkspaceContext } from '@/lib/mobileWorkspaceTabs';
 import { useColumnMessages } from './column/useColumnMessages';
 import { useColumnPromptReadOnly } from './column/useColumnPromptReadOnly';
 import { useColumnQuoteNavigation } from './column/useColumnQuoteNavigation';
@@ -55,6 +56,12 @@ type ChatContainerProps = {
 };
 
 const selectSessionLastIdleAt = (session: Session | undefined): number | null => session?.time.idle ?? null;
+
+const documentVisible = () => !document.hidden;
+const subscribeVisibility = (notify: () => void) => {
+    document.addEventListener('visibilitychange', notify);
+    return () => document.removeEventListener('visibilitychange', notify);
+};
 
 export const ChatContainer: React.FC<ChatContainerProps> = ({
     active = true,
@@ -104,20 +111,21 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
         setPinnedSelection,
     });
 
+    const workspace = React.useContext(MobileWorkspaceContext);
+    const visible = React.useSyncExternalStore(subscribeVisibility, documentVisible) && active && !workspace;
     const {
         streamingMessageId,
         activeStreamingPhase,
         hasRenderableSessionSnapshot,
-        activityKey,
         projection,
         allMessages,
         sessionMessages,
         sessionMessageLoadState,
         historyMeta,
-    } = useColumnMessages({ active, currentSessionId, currentSessionKey, effectiveSessionDirectory });
-    useSeekLeadConversation(currentSessionId, active && projection?.hasHuman === false
-        && sessionMessageLoadState.status === 'ready' && !sessionMessageLoadState.error && !sessionMessageLoadState.complete
-        ? sessionMessageLoadState.cursor : undefined, loadMoreMessages);
+    } = useColumnMessages({ active: visible, currentSessionId, currentSessionKey, effectiveSessionDirectory });
+    useSeekLeadConversation(visible && projection?.hasHuman === false ? currentSessionId : null, effectiveSessionDirectory,
+        sessionMessageLoadState.status === 'ready' && !sessionMessageLoadState.error && !sessionMessageLoadState.complete
+            ? sessionMessageLoadState.cursor : undefined, messageLoader);
     const { sessionStatusForCurrent, sessionPermissions, sessionIsWorking } = useColumnSessionActivity({
         active,
         currentSessionId,
@@ -417,11 +425,8 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
                         openSession={columnActions.openSession}
                         registerParentSessionBack={registerParentSessionBack}
                     />
-                    {!pinned && !draftOpen ? <LeadDigestRow key={currentSessionId ?? ''} sessionId={currentSessionId} directory={effectiveSessionDirectory} compact={useCompactDraftLayout} /> : null}
-                    {activityKey && currentSessionId && active && !draftOpen ? (
-                        <LeadWatchHistory key={activityKey} sessionId={currentSessionId} records={allMessages} />
-                    ) : null}
-                    {sessionSurface}
+                    {!pinned && !draftOpen ? <LeadDigestRow key={currentSessionId ?? ''} visible={visible} sessionId={currentSessionId} directory={effectiveSessionDirectory} compact={useCompactDraftLayout} /> : null}
+                    <LivePartsVisible.Provider value={visible}>{sessionSurface}</LivePartsVisible.Provider>
                     {chatSearch.open && currentSessionId && messageSearchEnabled ? (
                         <div className="pointer-events-none absolute inset-e-3 top-2 z-20">
                             <ChatSearchBar

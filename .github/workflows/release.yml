@@ -19,7 +19,7 @@ on:
         required: true
         type: string
       dry_run:
-        description: 'Dry run (skip publishing)'
+        description: 'Validate the checked-out version without publishing or changing releases or tags. macOS uses no release certificate or notarization; ad-hoc signing is allowed'
         required: false
         default: false
         type: boolean
@@ -59,6 +59,23 @@ jobs:
           else
             echo "version=0.0.0-dev" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Check dry-run version against the build inputs
+        if: ${{ github.event.inputs.dry_run == 'true' }}
+        env:
+          VERSION: ${{ steps.get_version.outputs.version }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import { RELEASE_PACKAGE_FILES } from './scripts/bump-version.mjs';
+
+          for (const path of RELEASE_PACKAGE_FILES) {
+            const { version } = JSON.parse(readFileSync(path, 'utf8'));
+            if (version !== process.env.VERSION) {
+              throw new Error(`${path} builds version ${version}; dry-run input is ${process.env.VERSION}`);
+            }
+          }
+          NODE
 
       - name: Build release notes from the upstream release and fork commits
         id: release_notes
@@ -118,6 +135,7 @@ jobs:
           echo "name=OpenChamber v$VERSION (fork RU build)" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
+        if: ${{ github.event.inputs.dry_run != 'true' }}
         id: create_release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
@@ -144,7 +162,7 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
 
@@ -199,7 +217,7 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
 
@@ -263,6 +281,7 @@ jobs:
           bun run verify:opencode-server:packaged
 
       - name: Upload installer to release
+        if: ${{ github.event.inputs.dry_run != 'true' }}
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: v${{ needs.create-release.outputs.version }}
@@ -274,7 +293,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload update manifest as artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4.3.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: latest-yml-${{ matrix.target }}
           path: packages/electron/dist/latest.yml
@@ -316,7 +335,7 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
 
@@ -389,7 +408,7 @@ jobs:
             "dist/OpenChamber-${VERSION}-linux-${RPM_ARCH}.rpm"
 
       - name: Upload validated Linux release files
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4.3.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux-release-${{ matrix.arch }}
           path: |
@@ -454,13 +473,13 @@ jobs:
 
   combine-electron-manifests:
     needs: [create-release, build-desktop-electron-windows]
-    if: ${{ !cancelled() && needs.create-release.result == 'success' }}
+    if: ${{ !cancelled() && github.event.inputs.dry_run != 'true' && needs.create-release.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
 
@@ -505,7 +524,7 @@ jobs:
   finalize-release:
     needs: [create-release, build-desktop-electron-windows, build-desktop-electron-linux, publish-electron-linux, upload-web-tgz, combine-electron-manifests]
     # Any failure still stops the release.
-    if: ${{ !cancelled() && !failure() }}
+    if: ${{ !cancelled() && !failure() && github.event.inputs.dry_run != 'true' }}
     runs-on: ubuntu-latest
     outputs:
       # The steps after publishing (Discord, website) can fail on their own;

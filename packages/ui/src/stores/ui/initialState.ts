@@ -1,10 +1,11 @@
-import { DEFAULT_SESSION_GOAL_MAX_AUTO_TURNS } from '@/lib/sessionGoalTurnLimit';
+import { DEFAULT_SESSION_GOAL_AUDIT_TIMEOUT_SECONDS, DEFAULT_SESSION_GOAL_MAX_AUTO_TURNS } from '@/lib/sessionGoalTurnLimit';
 import { EMPTY_NOTIFICATION_TEMPLATES } from '../utils/notificationTemplates';
 import { DEFAULT_MONO_FONT, DEFAULT_UI_FONT, DEFAULT_UI_FONT_WEIGHT } from '@/lib/fontOptions';
 import { getStoredMobileKeyboardMode } from '@/lib/mobileKeyboardMode';
 import { LIVE_BROWSER_TABS_DEFAULT } from '@/lib/browser/liveTabs';
 import { sanitizeWorkStatusSectionOrder } from '@/components/chat/work-status/sections';
 import { DEFAULT_DOCUMENT_ATTACH_BEHAVIOR, DEFAULT_LARGE_TEXT_PASTE_BEHAVIOR, DEFAULT_EDITOR_FONT_SIZE, DEFAULT_CONTEXT_EDITOR_TREE_WIDTH, DEFAULT_GIT_SIDEBAR_WIDTH, DEFAULT_WORKFLOWS_SIDEBAR_WIDTH } from './preferences';
+import { DEFAULT_SELECTION_QUICK_REPLIES } from '@/lib/selectionQuickReplies';
 import type { UIStore } from './types';
 
 const LEFT_SIDEBAR_DEFAULT_WIDTH = 280;
@@ -98,6 +99,8 @@ export const createInitialUIState = (): Pick<UIStore,
   | 'sessionGoalEnabled'
   | 'sessionGoalChecker'
   | 'sessionGoalMaxAutoTurns'
+  | 'sessionGoalAuditTimeout'
+  | 'sessionGoalAuditTimeoutSeconds'
   | 'sessionGoalDefaultBudgetEnabled'
   | 'sessionGoalDefaultBudget'
   | 'collapsibleThinkingBlocks'
@@ -168,6 +171,7 @@ export const createInitialUIState = (): Pick<UIStore,
   | 'isImagePreviewOpen'
   | 'nativeNotificationsEnabled'
   | 'notificationMode'
+  | 'suppressMobilePushWhileDesktopActive'
   | 'notifyOnSubtasks'
   | 'dockBadgeEnabled'
   | 'alwaysShowScrollbars'
@@ -229,7 +233,8 @@ export const createInitialUIState = (): Pick<UIStore,
   | 'codeBlockLineWrap'
   | 'tableCellWrap'
   | 'copyMessagesAsPlainText'
-  | 'selectionApprovalText'
+  | 'imageExportTarget'
+  | 'selectionQuickReplies'
   | 'showToolFileIcons'
   | 'showTurnChangedFiles'
   | 'keepEarlierReplies'
@@ -247,7 +252,7 @@ export const createInitialUIState = (): Pick<UIStore,
   | 'showSplitAssistantMessageActions'
   | 'showMessageTimestamps'
   | 'allowPromptingSubagentSessions'
-  | 'savePastedImagesAsFiles'
+  | 'attachmentSaveMode'
   | 'snippetPickerEnabled'
   | 'keepModelOnAgentSwitch'
   | 'draftStartersVisible'
@@ -345,6 +350,8 @@ export const createInitialUIState = (): Pick<UIStore,
   sessionGoalEnabled: true,
   sessionGoalChecker: 'small-model',
   sessionGoalMaxAutoTurns: DEFAULT_SESSION_GOAL_MAX_AUTO_TURNS,
+  sessionGoalAuditTimeout: 'default',
+  sessionGoalAuditTimeoutSeconds: DEFAULT_SESSION_GOAL_AUDIT_TIMEOUT_SECONDS,
   sessionGoalDefaultBudgetEnabled: false,
   sessionGoalDefaultBudget: 200_000,
   collapsibleThinkingBlocks: true,
@@ -415,6 +422,7 @@ export const createInitialUIState = (): Pick<UIStore,
   isImagePreviewOpen: false,
   nativeNotificationsEnabled: false,
   notificationMode: 'hidden-only',
+  suppressMobilePushWhileDesktopActive: false,
   notifyOnSubtasks: true,
   dockBadgeEnabled: true,
   alwaysShowScrollbars: false,
@@ -483,7 +491,8 @@ export const createInitialUIState = (): Pick<UIStore,
   codeBlockLineWrap: true,
   tableCellWrap: true,
   copyMessagesAsPlainText: true,
-  selectionApprovalText: '',
+  imageExportTarget: 'file',
+  selectionQuickReplies: [...DEFAULT_SELECTION_QUICK_REPLIES],
   showToolFileIcons: true,
   showTurnChangedFiles: false,
   keepEarlierReplies: true,
@@ -501,7 +510,7 @@ export const createInitialUIState = (): Pick<UIStore,
   showSplitAssistantMessageActions: false,
   showMessageTimestamps: false,
   allowPromptingSubagentSessions: false,
-  savePastedImagesAsFiles: false,
+  attachmentSaveMode: 'none',
   snippetPickerEnabled: true,
   keepModelOnAgentSwitch: false,
   draftStartersVisible: true,

@@ -1,6 +1,8 @@
 import React from 'react';
 import { toast } from '@/components/ui';
 import {
+  diffDraftFileKey,
+  isUnresolvedDiffDraft,
   EMPTY_INLINE_COMMENT_DRAFTS,
   getInlineCommentDraftKey,
   useInlineCommentDraftStore,
@@ -28,6 +30,8 @@ type StoreRange = {
   endLine: number;
   side?: 'original' | 'modified';
 };
+
+export const WalkthroughCommentFileContext = React.createContext<string | null | undefined>(undefined);
 
 interface UseInlineCommentControllerOptions<TRange extends LineRangeBase> {
   source: InlineCommentSource;
@@ -94,6 +98,13 @@ export function useInlineCommentController<TRange extends LineRangeBase>(
   const editBaseRef = React.useRef('');
 
   const target = useComposerDraftTarget(sessionDirectory ?? effectiveDirectory);
+  const walkthroughFileKey = React.useContext(WalkthroughCommentFileContext);
+  const diffDirectory = origin && 'directory' in origin ? origin.directory ?? target?.directory : target?.directory;
+  const diffFileKey = source === 'diff'
+    ? walkthroughFileKey === undefined && fileLabel && diffDirectory
+      ? diffDraftFileKey(diffDirectory, fileLabel)
+      : walkthroughFileKey ?? undefined
+    : undefined;
   const targetKey = target
     ? getInlineCommentDraftKey(getRuntimeKey(), target.directory, target.sessionKey)
     : null;
@@ -107,12 +118,16 @@ export function useInlineCommentController<TRange extends LineRangeBase>(
   const drafts = React.useMemo(() => {
     if (!target || !fileLabel) return [];
     return sessionDrafts.filter((draft) => (
-      draft.source === source && draft.fileLabel === fileLabel && (
+      draft.source === source && (
+        draft.diffFileKey !== undefined
+          ? draft.diffFileKey === diffFileKey
+          : draft.fileLabel === fileLabel && !isUnresolvedDiffDraft(draft)
+      ) && (
         diffCommentOriginKey(draft.origin) === originKey
         || (draft.origin === undefined && (origin?.kind === 'working-tree' || origin?.kind === 'turn'))
       )
     ));
-  }, [fileLabel, origin?.kind, originKey, sessionDrafts, source, target]);
+  }, [diffFileKey, fileLabel, origin?.kind, originKey, sessionDrafts, source, target]);
 
   React.useEffect(() => {
     if (!target) return;
@@ -202,7 +217,8 @@ export function useInlineCommentController<TRange extends LineRangeBase>(
     // A busy attach converts into a new comment instead, so the late
     // transcript still gets a draft.
     let editId = editingDraftId;
-    if (editId && !useInlineCommentDraftStore.getState().getDrafts(target).some((draft) => draft.id === editId)) {
+    if (editId && (!drafts.some((draft) => draft.id === editId)
+      || !useInlineCommentDraftStore.getState().getDrafts(target).some((draft) => draft.id === editId))) {
       if (!options?.allowEmptyPlaceholder) {
         reset();
         return true;
@@ -231,6 +247,7 @@ export function useInlineCommentController<TRange extends LineRangeBase>(
       const mergedText = mergeExternalDraftAppend(editBaseRef.current ?? '', stored?.text ?? '', trimmedText);
       const updated = updateDraft(target, editId, {
         fileLabel,
+        diffFileKey,
         startLine: normalizedStoreRange.startLine,
         endLine: normalizedStoreRange.endLine,
         side: normalizedStoreRange.side,
@@ -251,6 +268,7 @@ export function useInlineCommentController<TRange extends LineRangeBase>(
     const draftId = addDraft(target, {
       source,
       fileLabel,
+      diffFileKey,
       startLine: normalizedStoreRange.startLine,
       endLine: normalizedStoreRange.endLine,
       side: normalizedStoreRange.side,
@@ -271,7 +289,7 @@ export function useInlineCommentController<TRange extends LineRangeBase>(
       requestAnimationFrame(focusChatInput);
     }
     return binding;
-  }, [addDraft, editingDraftId, fileLabel, getCodeForRange, language, origin, reset, selection, source, t, target, toStoreRange, updateDraft]);
+  }, [addDraft, diffFileKey, drafts, editingDraftId, fileLabel, getCodeForRange, language, origin, reset, selection, source, t, target, toStoreRange, updateDraft]);
 
   return {
     drafts,

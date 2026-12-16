@@ -18,6 +18,7 @@ import type { useComposerExpansion } from './useComposerExpansion';
 import type { useComposerEditorState } from './useComposerEditorState';
 import type { useComposerDraftText } from './useComposerDraftText';
 import type { useComposerDraftHistory } from './useComposerDraftHistory';
+import type { MobileComposerShell } from '../state/useMobileComposerShell';
 import type { useComposerColumn } from './useComposerColumn';
 import type { useComposerAttachmentWork } from './useComposerAttachmentWork';
 import type { useComposerLargePasteState } from './useComposerLargePasteState';
@@ -51,6 +52,7 @@ type Dependencies = {
     runtime: Pick<ReturnType<typeof useComposerRuntime>, 'runtimeTrackers'>;
     draftHistory: Pick<ReturnType<typeof useComposerDraftHistory>, 'handoffDraft' | 'restoreDraft' | 'persistDraftImmediately' | 'clearDraft' | 'messageHistory' | 'migrateDraft'>;
     dictationState: Pick<ReturnType<typeof useComposerDictationState>, 'dictationControllerRef' | 'dictationSendPendingRef' | 'setDictationSendPending' | 'commentDictationWaitRef'>;
+    mobileShell: { mobileShell: Pick<MobileComposerShell, 'holdSend'> };
 };
 
 export function useComposerSending(dependencies: Dependencies) {
