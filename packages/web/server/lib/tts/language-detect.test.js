@@ -4,6 +4,7 @@ import { detectTextLanguage, languageOfLocale, pickVoiceForLanguage } from './la
 describe('detectTextLanguage', () => {
   it.each([
     ['en', 'The build is green and the tests pass, so you can merge this now.'],
+    ['en', 'The English translation of “Він читає” is “He reads”.'],
     ['ru', 'Привет! Это тестовое сообщение, и оно написано на русском языке.'],
     ['de', 'Die Änderung ist fertig und die Tests laufen ohne Fehler durch.'],
     ['fr', 'La modification est prête et les tests passent sans erreur.'],

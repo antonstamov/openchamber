@@ -325,7 +325,10 @@ test('a chat column sees its composer recording until it ends, and finishing it 
     focus('pinned');
     await toggle();
     expect(column.seen).toBeNull();
-    await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    // The non-blocking inline status cancels through its own control, not Escape.
+    const cancelPinned = document.querySelector<HTMLButtonElement>('#pinned button[aria-label="chat.dictation.cancel"]');
+    expect(cancelPinned).not.toBeNull();
+    await act(async () => cancelPinned!.click());
 
     focus('main');
     await toggle();
@@ -343,8 +346,9 @@ test('Enter in a composer hidden behind a read-only row inserts and never sends,
         <ComposerPromptReadOnlyContext.Provider value={true}><Composer session="main" /></ComposerPromptReadOnlyContext.Provider>,
     ));
     await toggle(document.querySelector<HTMLFormElement>('#main')!);
-    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
-    await act(async () => window.dispatchEvent(enter));
+    // Non-blocking dictation confirms through the toggle, not Enter, which
+    // stays with the composer/row behind the read-only state.
+    await toggle(document.querySelector<HTMLFormElement>('#main')!);
     await finish();
     expect(messages).toEqual([]);
     expect(insertions).toEqual([{ session: 'main', text: 'transcript' }]);

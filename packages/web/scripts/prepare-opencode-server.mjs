@@ -65,6 +65,43 @@ const claudeAgentSdkPlugin = (sdkEntry) => ({
   },
 });
 
+const chatCardsPlugin = (rewritten) => ({
+  name: 'chat-cards',
+  setup(build) {
+    build.onLoad({ filter: /[/\\]@opencode[/\\]core[/\\]dist[/\\]chunks[/\\][^/\\]+\.js$/ }, async ({ path }) => {
+      const code = await fs.promises.readFile(path, 'utf8');
+      if (!code.includes('function progressHooks(record, keys, shown, settled)')) return;
+      const start = 'const call = nestedCall(context.id, options.executeTool(name, tool, input, {';
+      const finish = 'const args = displayInput(input);';
+      for (const marker of [start, finish]) {
+        if (code.split(marker).length !== 2) throw new Error(`Review Code Mode card handling: ${marker}`);
+      }
+      rewritten.add(path);
+      return { contents: code.replace(start, `
+          let chatCard = false;
+          if (["openchamber_render", "openchamber_secret", "openchamber_image", "openchamber_workflow"].includes(name)) {
+            yield* record((items) => {
+              const row = keys.get(key);
+              if (row === undefined || !items[row]) return;
+              const full = name === "openchamber_render" || name === "openchamber_secret";
+              const size = full ? JSON.stringify(input).length : 0;
+              if (shown.chars + size > ROW_BUDGET_CHARS) return;
+              shown.chars += size;
+              items[row] = { ...items[row], ...(full ? { input } : {}), metadata: { openchamberCallID: id } };
+              chatCard = true;
+            });
+          }
+          ${start}
+            openchamberChatCard: chatCard,`).replace(finish, `
+              if (items[row].metadata?.openchamberCallID === id) {
+                items[row] = { ...items[row], metadata: { ...metadata, openchamberCallID: id } };
+                return;
+              }
+              ${finish}`) };
+    });
+  },
+});
+
 const worktreeReleasePlugin = (rewritten) => ({
   name: 'opencode-windows-worktrees',
   setup(build) {
@@ -227,7 +264,7 @@ const preserveRevertFilesPlugin = (rewritten) => ({
             ? Effect.fail({ code: ${JSON.stringify(STAGED_FILE_REVERT)} })
             : Effect.failCause(cause)), `);
       rewritten.add('handler');
-      return { loader: 'js', contents: `import { Cause as __ocCause } from "effect";\n${code.replace(handler, `${match[0]}${conversation}`)}` };
+      return { loader: 'js', contents: `import { Cause as __ocCause } from "effect";\n${scopeSessionAssets(code).replace(handler, `${match[0]}${conversation}`)}` };
     });
     build.onLoad({ filter: /[/\\]@opencode[/\\]core[/\\]dist[/\\]chunks[/\\][^/\\]+\.js$/ }, async ({ path }) => {
       const code = await Bun.file(path).text();
@@ -281,6 +318,20 @@ const preserveRevertFilesPlugin = (rewritten) => ({
     });
   },
 });
+
+// external: https://github.com/anomalyco/opencode/blob/v2.6.0/packages/server/src/handlers/session.ts The flag check starts a second fleet of MCP servers in global.config.
+const scopeSessionAssets = (code) => {
+  const check = 'const assetsEnabled = Flag.enabled("session_asset").pipe(Effect.provide(locations.get(Location.Ref.make({ directory: AbsolutePath.make(global.config) }))), Effect.orElseSucceed(() => false));';
+  const guard = 'if (!(yield* assetsEnabled))';
+  const list = 'assets.list(yield* requireSession(ctx.params.sessionID), ctx.query)';
+  if (![check, guard, list].every((anchor) => code.includes(anchor))) throw new Error('Cannot find session.asset flag check');
+  return code.replace(check, `const assetsEnabled = (info) => Flag.all.pipe(
+    Effect.map(({ session_asset }) => session_asset.source === "default" || session_asset.enabled),
+    instances.provide(info),
+    Effect.orElseSucceed(() => false)
+  );`).replace(guard, 'const info = yield* requireSession(ctx.params.sessionID); if (!(yield* assetsEnabled(info)))')
+    .replace(list, 'assets.list(info, ctx.query)');
+};
 
 const GENERATE_SERVICES_ANCHOR = 'const services = locations.get(Location.Ref.make({ directory: AbsolutePath.make(global.config) }));';
 const GENERATE_TEXT_ANCHOR = 'Effect.fn("server.generate.text")';
@@ -488,6 +539,7 @@ export const bundleOpenCodeServer = async ({
 
   const headWatches = new Set();
   const worktreeReleases = new Set();
+  const chatCards = new Set();
   const mcpPoolCwds = new Set();
   const generateLocations = new Set();
   const preserveRevertFiles = new Set();
@@ -511,6 +563,7 @@ export const bundleOpenCodeServer = async ({
     },
     plugins: [
       claudeAgentSdkPlugin(claudeAgentSdkEntry),
+      chatCardsPlugin(chatCards),
       headWatchPlugin(headWatches),
       worktreeReleasePlugin(worktreeReleases),
       mcpPoolCwdPlugin(mcpPoolCwds),
@@ -529,6 +582,7 @@ export const bundleOpenCodeServer = async ({
     throw new Error('Bundling the OpenCode server failed');
   }
   if (headWatches.size === 0) throw new Error('Failed to rewrite the HEAD watch');
+  if (!chatCards.size) throw new Error('Failed to bundle Code Mode chat cards');
   if (worktreeReleases.size !== 5) throw new Error('Failed to bundle Windows worktree release');
   if (preserveRevertFiles.size !== 6) throw new Error('Failed to bundle conversation-only revert staging');
   if (generateLocations.size === 0) throw new Error('Failed to rewrite GenerateHandler location resolution');

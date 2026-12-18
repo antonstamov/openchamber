@@ -45,6 +45,7 @@ import { usageAccountSourceI18n } from './usage-account-source.i18n';
 import { heapSnapshotI18n } from './heap-snapshot.i18n';
 import { consoleBudgetsI18n } from './console-budgets.i18n';
 import { imageToolI18n } from './image-tool.i18n';
+import { openCodeVoiceI18n } from './opencode-voice.i18n';
 import { sharePagesI18n } from './share-pages.i18n';
 import { receivedPagesI18n } from './received-pages.i18n';
 import { accountPagesI18n } from './account-pages.i18n';
@@ -284,6 +285,7 @@ export const dict: LocaleDictionary = {
   ...heapSnapshotI18n.nl,
   ...consoleBudgetsI18n.nl,
   ...imageToolI18n.nl,
+  ...openCodeVoiceI18n.nl,
   ...sharePagesI18n.nl,
   ...receivedPagesI18n.nl,
   ...accountPagesI18n.nl,
@@ -1086,6 +1088,7 @@ export const dict: LocaleDictionary = {
   'sessions.sidebar.sessionDialogs.worktree.pathUnavailable': 'Worktreepad niet beschikbaar.',
   'sessions.sidebar.sessionDialogs.worktree.uncommittedWarning': 'Niet-gecommitte wijzigingen worden verworpen.',
   'sessions.sidebar.sessionDialogs.worktree.uncommittedCheckFailedWarning': 'Kon niet controleren op niet-gecommitte wijzigingen. Ze gaan verloren.',
+  'sessions.sidebar.sessionDialogs.worktree.unpushedSubmodulesWarning': 'Niet-gepushte commits in {paths} gaan verloren.',
   'sessions.sidebar.sessionDialogs.actions.deleteRemoteBranch': 'Remote branch verwijderen',
   'sessions.sidebar.sessionDialogs.actions.remoteBranchInfoUnavailable': 'Informatie over remote branch niet beschikbaar',
   'sessions.sidebar.sessionDialogs.actions.deleteLocalBranch': 'Lokale branch verwijderen',
@@ -2701,7 +2704,7 @@ export const dict: LocaleDictionary = {
   'chat.commandAutocomplete.command.scheduleTaskDescription': 'Definieer een geplande taak via een begeleid gesprek.',
   'chat.chatInput.toast.craftGoalFailed': 'Kan het opstellen van de goal niet starten',
   'chat.chatInput.toast.scheduleTaskFailed': 'Kan het instellen van de geplande taak niet starten',
-  'chat.commandAutocomplete.command.catchUpDescription': 'Herstel de context: waar u mee bezig was en waar u verdergaat.',
+  'chat.commandAutocomplete.command.catchUpDescription': 'Bekijk lopend werk in een nieuwe chat. In een bestaande chat kan de agent wijzigingen pushen, PR’s en issues sluiten en de chat als klaar markeren.',
   'chat.commandAutocomplete.command.debugDescription': 'Begeleid onderzoek naar de hoofdoorzaak van een bug, vóór het voorstellen van een oplossing.',
   'chat.commandAutocomplete.command.weighDescription': 'Weeg 2-3 aanpakken met afwegingen en een aanbeveling af voordat u commit.',
   'chat.commandAutocomplete.command.exploreDescription': 'Krijg greep op deze codebase: een rondleiding op hoog niveau door de architectuur en de belangrijkste onderdelen.',
@@ -2878,6 +2881,18 @@ export const dict: LocaleDictionary = {
   'chat.chatInput.placeholder.chat': 'Plan, bouw of vraag. @ om te vermelden, $ voor skills, / voor opdrachten',
   'chat.chatInput.placeholder.chatCompact': 'Plan, bouw of vraag',
   'chat.chatInput.placeholder.selectSession': 'Selecteer of maak een sessie om te beginnen met chatten',
+  'voice.chat.mode': 'Gesprek',
+  'voice.chat.starting': 'Starten…',
+  'voice.chat.speaking': 'Je spreekt',
+  'voice.chat.reading': 'Agent spreekt',
+  'voice.chat.working': 'Agent werkt',
+  'voice.chat.failed': 'Audiofout. Probeer opnieuw.',
+  'voice.chat.paused': 'Microfoon uit',
+  'voice.chat.listening': 'Luistert · Automatisch sturen',
+  'voice.chat.stop': 'Agent stoppen',
+  'voice.chat.mute': 'Dempen',
+  'voice.chat.resume': 'Hervatten',
+  'voice.chat.end': 'Einde',
   'chat.dictation.start': 'Dictaat starten',
   'chat.dictation.overlayAria': 'Dictaat',
   'chat.dictation.downloadingModel': 'Spraakmodel downloaden...',

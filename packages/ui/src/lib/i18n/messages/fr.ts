@@ -45,6 +45,7 @@ import { usageAccountSourceI18n } from './usage-account-source.i18n';
 import { heapSnapshotI18n } from './heap-snapshot.i18n';
 import { consoleBudgetsI18n } from './console-budgets.i18n';
 import { imageToolI18n } from './image-tool.i18n';
+import { openCodeVoiceI18n } from './opencode-voice.i18n';
 import { sharePagesI18n } from './share-pages.i18n';
 import { receivedPagesI18n } from './received-pages.i18n';
 import { accountPagesI18n } from './account-pages.i18n';
@@ -284,6 +285,7 @@ export const dict: LocaleDictionary = {
   ...heapSnapshotI18n.fr,
   ...consoleBudgetsI18n.fr,
   ...imageToolI18n.fr,
+  ...openCodeVoiceI18n.fr,
   ...sharePagesI18n.fr,
   ...receivedPagesI18n.fr,
   ...accountPagesI18n.fr,
@@ -927,6 +929,7 @@ export const dict: LocaleDictionary = {
   'sessions.sidebar.sessionDialogs.worktree.pathUnavailable': 'Chemin du worktree indisponible.',
   'sessions.sidebar.sessionDialogs.worktree.uncommittedWarning': 'Les modifications non validées seront ignorées.',
   'sessions.sidebar.sessionDialogs.worktree.uncommittedCheckFailedWarning': 'Impossible de vérifier les modifications non validées. Elles seront perdues.',
+  'sessions.sidebar.sessionDialogs.worktree.unpushedSubmodulesWarning': 'Les commits non poussés de {paths} seront perdus.',
   'sessions.sidebar.sessionDialogs.actions.deleteRemoteBranch': 'Supprimer la branche du dépôt distant',
   'sessions.sidebar.sessionDialogs.actions.remoteBranchInfoUnavailable': 'Informations sur la branche du dépôt distant indisponibles',
   'sessions.sidebar.sessionDialogs.actions.deleteLocalBranch': 'Supprimer la branche locale',
@@ -2579,6 +2582,18 @@ export const dict: LocaleDictionary = {
   'chat.chatInput.placeholder.chat': 'Planifiez, construisez ou demandez. @ pour mentionner, $ pour les skills, / pour les commandes',
   'chat.chatInput.placeholder.chatCompact': 'Planifiez, construisez ou demandez',
   'chat.chatInput.placeholder.selectSession': 'Sélectionnez ou créez une session pour commencer à discuter',
+  'voice.chat.mode': 'Conversation vocale',
+  'voice.chat.starting': 'Démarrage…',
+  'voice.chat.speaking': 'Vous parlez',
+  'voice.chat.reading': 'L’agent parle',
+  'voice.chat.working': 'L’agent travaille',
+  'voice.chat.failed': 'Erreur audio. Réessayez.',
+  'voice.chat.paused': 'Micro coupé',
+  'voice.chat.listening': 'Écoute · Envoi auto',
+  'voice.chat.stop': 'Arrêter l’agent',
+  'voice.chat.mute': 'Couper',
+  'voice.chat.resume': 'Reprendre',
+  'voice.chat.end': 'Terminer',
   'chat.dictation.start': 'Démarrer la dictée',
   'chat.dictation.overlayAria': 'Dictée',
   'chat.dictation.downloadingModel': 'Téléchargement du modèle vocal...',
@@ -3751,7 +3766,7 @@ export const dict: LocaleDictionary = {
   'chat.commandAutocomplete.command.scheduleTaskDescription': 'Définir une tâche planifiée via un dialogue guidé.',
   'chat.chatInput.toast.craftGoalFailed': 'Impossible de démarrer la création du Goal',
   'chat.chatInput.toast.scheduleTaskFailed': 'Impossible de démarrer la configuration de la tâche planifiée',
-  'chat.commandAutocomplete.command.catchUpDescription': 'Rétablir le contexte : ce que vous faisiez et où reprendre.',
+  'chat.commandAutocomplete.command.catchUpDescription': 'Nouveau chat : voir le travail en cours. Chat existant : l’agent peut pousser des changements, fermer des PR et des tickets et marquer le chat comme terminé.',
   'chat.commandAutocomplete.command.debugDescription': 'Investigation guidée de la cause racine d’un bug avant de proposer une correction.',
   'chat.commandAutocomplete.command.weighDescription': 'Comparer 2 à 3 approches avec compromis et recommandation avant de vous engager.',
   'chat.commandAutocomplete.command.btwDescription': 'Posez une question annexe dans une session enfant temporaire sans interrompre cette conversation.',

@@ -1,10 +1,8 @@
 
 import path from 'path';
 
-export interface LocalModelCatalogEntry {
-  type: 'nemo_transducer' | 'whisper' | 'qwen3_asr' | 'kokoro' | 'vits';
-  archiveUrl: string;
-  archiveSha256?: string;
+export type LocalModelCatalogEntry = {
+  type: 'nemo_transducer' | 'whisper' | 'qwen3_asr' | 'kokoro' | 'vits' | 'holos';
   extractedDir: string;
   replacesDirs?: string[];
   files: Record<string, string>;
@@ -12,7 +10,12 @@ export interface LocalModelCatalogEntry {
   languages?: string[];
   defaultSpeakerByLanguage?: Record<string, number>;
   lexicon?: string[];
-}
+} & (
+  | { archiveUrl: string; archiveSha256?: string }
+  | { type: 'holos'; backend: 'mlx' | 'onnx' }
+  | { filesUrl: string; downloads: Record<string, { bytes: number; sha256: string }> }
+  | { type: 'vits'; piperUrl: string; modelSha256: string; configSha256: string; files: { model: string; tokens: string } }
+);
 
 export interface LocalModelCatalog {
   [modelId: string]: LocalModelCatalogEntry;
@@ -98,6 +101,10 @@ export const LOCAL_STT_MODEL_CATALOG: LocalModelCatalog = {
     description: 'OpenAI Whisper tiny (multilingual, fastest and lightest)',
   },
 };
+
+export function holosBackend(platform: string, arch: string, kernel: string) {
+  return platform === 'darwin' && arch === 'arm64' && Number.parseInt(kernel, 10) >= 23 ? 'mlx' : 'onnx';
+}
 
 export const LOCAL_TTS_MODEL_CATALOG: LocalModelCatalog = {
   'kokoro-en-v0_19': {

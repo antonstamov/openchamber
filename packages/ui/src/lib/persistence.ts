@@ -182,11 +182,8 @@ const persistToLocalStorage = (settings: DesktopSettings) => {
   }
   setOrRemoveLocalStorage('dictationAutoSend', settings.dictationAutoSend === undefined ? null : String(settings.dictationAutoSend));
   setOrRemoveLocalStorage('dictationMicrophoneSource', settings.dictationMicrophoneSource ?? null);
-  if (settings.sttProvider === 'local' || settings.sttProvider === 'openai-compatible') {
-    localStorage.setItem('sttProvider', settings.sttProvider);
-  } else {
-    localStorage.removeItem('sttProvider');
-  }
+  setOrRemoveLocalStorage('sttProvider', settings.sttProvider ?? null);
+  setOrRemoveLocalStorage('sttOpencodeModel', settings.sttOpencodeModel ?? null);
   setOrRemoveLocalStorage('sttServerUrl', typeof settings.sttServerUrl === 'string' ? settings.sttServerUrl : null);
   setOrRemoveLocalStorage('sttEndpointPath', settings.sttEndpointPath ?? null);
   setOrRemoveLocalStorage('sttKeyProvider', settings.sttKeyProvider ?? null);

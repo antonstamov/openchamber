@@ -17,6 +17,7 @@ import { useThemeSystem } from '@/contexts/useThemeSystem';
 import { cn } from '@/lib/utils';
 import { runtimeFetch } from '@/lib/runtime-fetch';
 import { useDictation, type DictationStatus } from '@/hooks/useDictation';
+import { ConversationContext } from './ConversationContext';
 import { useComposerRecordingPublication } from '@/hooks/useComposerRecordingPublication';
 import { ComposerPromptReadOnlyContext, ComposerUnderMessageSelectionContext } from '@/lib/dictation/composerRecording';
 import { useWaitingBlink } from '@/hooks/useDurationTicker';
@@ -169,22 +170,28 @@ export const ComposerDictation: React.FC<ComposerDictationProps> = ({
         },
     });
 
+    const voice = React.useContext(ConversationContext);
     const {
-        status,
+        status: dictationStatus,
         partialTranscript,
-        subscribeLevel,
-        duration,
+        subscribeLevel: dictationLevel,
+        duration: dictationDuration,
         error,
         errorReason,
         startDictation,
         confirmDictation,
-        cancelDictation,
+        cancelDictation: cancelRecording,
         retryFailedDictation,
         acceptPartialTranscript,
         discardFailedDictation,
         getStatus,
     } = dictation;
-    const recordingBlink = useWaitingBlink(status === 'recording');
+    const status = voice.phase ? 'recording' : dictationStatus;
+    const duration = voice.phase ? voice.duration : dictationDuration;
+    const subscribeLevel = voice.instance?.subscribeLevel ?? dictationLevel;
+    const conversation = voice.instance;
+    const cancelDictation = React.useCallback(() => conversation ? conversation.end() : cancelRecording(), [conversation, cancelRecording]);
+    const recordingBlink = useWaitingBlink(status === 'recording' && (!voice.phase || voice.running));
 
     // Stay mounted while a recording (or its aftermath) is live even if the
     // setting is turned off mid-way: the inline status must survive until the
@@ -203,11 +210,13 @@ export const ComposerDictation: React.FC<ComposerDictationProps> = ({
         }
     });
 
+    const { allowed: conversationAllowed, start: startConversation, preferred } = voice;
     const startRecording = React.useCallback(() => {
         if (!supported || !dictationEnabled || disabled || recordingOwner || statusRef.current !== 'idle') return;
         recordingOwner = composerMarkerRef.current;
-        void startDictation();
-    }, [supported, dictationEnabled, disabled, startDictation]);
+        if (conversationAllowed && preferred()) startConversation();
+        else void startDictation();
+    }, [supported, dictationEnabled, disabled, startDictation, conversationAllowed, startConversation, preferred]);
 
     const onStartRef = React.useRef(onStart);
     React.useEffect(() => {
@@ -219,13 +228,14 @@ export const ComposerDictation: React.FC<ComposerDictationProps> = ({
     }, [onSendStart]);
 
     const confirmWith = React.useCallback((action: 'insert' | 'send') => {
+        if (conversation) return conversation.end();
         void confirmDictation(() => {
             pendingActionRef.current = action;
             if (action === 'send') {
                 onSendStartRef.current?.();
             }
         });
-    }, [confirmDictation]);
+    }, [confirmDictation, conversation]);
 
     const wasIdleRef = React.useRef(true);
     React.useLayoutEffect(() => {
@@ -411,6 +421,56 @@ export const ComposerDictation: React.FC<ComposerDictationProps> = ({
     // through these controls and the toggle shortcut.
     const renderStatus = () => {
         if (status === 'recording') {
+            if (voice.phase) {
+                const phaseKey = voice.phase === 'transcribing' ? 'chat.dictation.processing'
+                    : voice.phase === 'starting' ? 'voice.chat.starting'
+                    : voice.phase === 'speaking' ? 'voice.chat.speaking'
+                    : voice.phase === 'reading' ? 'voice.chat.reading'
+                    : voice.phase === 'working' ? 'voice.chat.working'
+                    : voice.phase === 'failed' ? 'voice.chat.failed'
+                    : voice.phase === 'paused' ? 'voice.chat.paused' : 'voice.chat.listening';
+                return (
+                    <span
+                        role="status"
+                        aria-label={t(phaseKey)}
+                        className="flex min-w-0 items-center gap-x-1.5"
+                    >
+                        <span className="relative ms-0.5 flex size-1.5 shrink-0" aria-hidden="true">
+                            <span
+                                className={cn('relative inline-flex size-1.5 rounded-full', recordingBlink)}
+                                style={{ backgroundColor: voice.running ? currentTheme.colors.status.error : 'transparent' }}
+                            />
+                        </span>
+                        <span className="typography-meta min-w-0 truncate" style={{ color: currentTheme.colors.surface.mutedForeground }}>
+                            {t(phaseKey)}
+                        </span>
+                        {conversation?.target.sessionId && voice.phase === 'working' ? (
+                            <button
+                                type="button"
+                                {...keepKeyboardFocusProps}
+                                className="shrink-0 text-[var(--status-error-text)]"
+                                onClick={() => conversation.stopAgent()}
+                            >
+                                {t('voice.chat.stop')}
+                            </button>
+                        ) : voice.allowed ? (
+                            <button
+                                type="button"
+                                {...keepKeyboardFocusProps}
+                                className="shrink-0 text-foreground hover:text-primary"
+                                onClick={() => {
+                                    if (conversation) {
+                                        conversation.switchToDictation();
+                                        void startDictation();
+                                    } else voice.start(dictation.takeRecording);
+                                }}
+                            >
+                                {conversation ? t('chat.dictation.overlayAria') : t('voice.chat.mode')}
+                            </button>
+                        ) : null}
+                    </span>
+                );
+            }
             return (
                 <span
                     role="status"
@@ -441,6 +501,16 @@ export const ComposerDictation: React.FC<ComposerDictationProps> = ({
                         <span className="typography-meta min-w-0 truncate" style={{ color: currentTheme.colors.status.warning }}>
                             {error}
                         </span>
+                    ) : null}
+                    {voice.allowed ? (
+                        <button
+                            type="button"
+                            {...keepKeyboardFocusProps}
+                            className="shrink-0 text-foreground hover:text-primary"
+                            onClick={() => voice.start(dictation.takeRecording)}
+                        >
+                            {t('voice.chat.mode')}
+                        </button>
                     ) : null}
                 </span>
             );
@@ -481,6 +551,33 @@ export const ComposerDictation: React.FC<ComposerDictationProps> = ({
 
     const renderActions = () => {
         if (status === 'recording') {
+            if (conversation) {
+                return (
+                    <span className={cn('flex shrink-0 items-center', isMobile ? 'gap-x-1' : 'gap-x-1.5')}>
+                        <button
+                            type="button"
+                            {...keepKeyboardFocusProps}
+                            disabled={!voice.running && !voice.allowed}
+                            aria-label={voice.running ? t('voice.chat.mute') : t('voice.chat.resume')}
+                            title={voice.running ? t('voice.chat.mute') : t('voice.chat.resume')}
+                            className={cn(footerIconButtonClass, 'disabled:opacity-50', isMobile && 'size-9')}
+                            onClick={() => voice.running ? conversation.pause() : conversation.resume()}
+                        >
+                            <Icon name={voice.running ? 'pause' : 'play'} className={iconSizeClass} />
+                        </button>
+                        <button
+                            type="button"
+                            {...keepKeyboardFocusProps}
+                            aria-label={t('voice.chat.end')}
+                            title={t('voice.chat.end')}
+                            className={cn(footerIconButtonClass, 'text-[var(--status-error-text)]', isMobile && 'size-9')}
+                            onClick={conversation.end}
+                        >
+                            <Icon name="phone-hang-up" className={iconSizeClass} />
+                        </button>
+                    </span>
+                );
+            }
             // One send button only: the composer's own. Dictation confirms
             // with insert; record-and-send stays on the toggle shortcut when
             // auto-send is on. The editor and the composer send keep working

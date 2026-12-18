@@ -45,6 +45,7 @@ import { usageAccountSourceI18n } from './usage-account-source.i18n';
 import { heapSnapshotI18n } from './heap-snapshot.i18n';
 import { consoleBudgetsI18n } from './console-budgets.i18n';
 import { imageToolI18n } from './image-tool.i18n';
+import { openCodeVoiceI18n } from './opencode-voice.i18n';
 import { sharePagesI18n } from './share-pages.i18n';
 import { receivedPagesI18n } from './received-pages.i18n';
 import { accountPagesI18n } from './account-pages.i18n';
@@ -284,6 +285,7 @@ export const dict: Record<I18nKey, string> = {
   ...heapSnapshotI18n.pl,
   ...consoleBudgetsI18n.pl,
   ...imageToolI18n.pl,
+  ...openCodeVoiceI18n.pl,
   ...sharePagesI18n.pl,
   ...receivedPagesI18n.pl,
   ...accountPagesI18n.pl,
@@ -1091,6 +1093,7 @@ export const dict: Record<I18nKey, string> = {
   'sessions.sidebar.sessionDialogs.worktree.pathUnavailable': 'Ścieżka drzewa pracy niedostępna.',
   'sessions.sidebar.sessionDialogs.worktree.uncommittedWarning': 'Niezatwierdzone zmiany zostaną odrzucone.',
   'sessions.sidebar.sessionDialogs.worktree.uncommittedCheckFailedWarning': 'Nie udało się sprawdzić niezatwierdzonych zmian. Zostaną utracone.',
+  'sessions.sidebar.sessionDialogs.worktree.unpushedSubmodulesWarning': 'Niewypchnięte commity w {paths} zostaną utracone.',
   'sessions.sidebar.sessionDialogs.actions.deleteRemoteBranch': 'Usuń zdalną gałąź',
   'sessions.sidebar.sessionDialogs.actions.remoteBranchInfoUnavailable': 'Informacje o zdalnej gałęzi niedostępne',
   'sessions.sidebar.sessionDialogs.actions.deleteLocalBranch': 'Usuń lokalną gałąź',
@@ -1217,7 +1220,7 @@ export const dict: Record<I18nKey, string> = {
   'chat.commandAutocomplete.command.scheduleTaskDescription': 'Zdefiniuj zaplanowane zadanie w prowadzonym dialogu.',
   'chat.chatInput.toast.craftGoalFailed': 'Nie udało się rozpocząć tworzenia Goal',
   'chat.chatInput.toast.scheduleTaskFailed': 'Nie udało się rozpocząć konfiguracji zaplanowanego zadania',
-  'chat.commandAutocomplete.command.catchUpDescription': 'Przywróć kontekst: nad czym pracowałeś i od czego kontynuować.',
+  'chat.commandAutocomplete.command.catchUpDescription': 'W nowym czacie przejrzyj prace w toku. W istniejącym agent może wysłać zmiany, zamknąć PR-y i zgłoszenia oraz oznaczyć czat jako zakończony.',
   'chat.commandAutocomplete.command.debugDescription': 'Prowadzone badanie pierwotnej przyczyny błędu przed zaproponowaniem poprawki.',
   'chat.commandAutocomplete.command.weighDescription': 'Rozważ 2-3 podejścia z kompromisami i rekomendacją, zanim się zdecydujesz.',
   'chat.commandAutocomplete.command.btwDescription': 'Zadaj pytanie poboczne w tymczasowej sesji potomnej, nie przerywając tego czatu.',
@@ -1631,6 +1634,18 @@ export const dict: Record<I18nKey, string> = {
   'chat.chatInput.placeholder.shell': 'Wpisz polecenie powłoki...',
   'chat.chatInput.agentStatus.nextMessage': 'Następna wiadomość trafi do {agent}',
   'chat.chatInput.agentStatus.selected': 'Wybrany agent: {agent}',
+  'voice.chat.mode': 'Rozmowa',
+  'voice.chat.starting': 'Uruchamianie…',
+  'voice.chat.speaking': 'Mówisz',
+  'voice.chat.reading': 'Agent mówi',
+  'voice.chat.working': 'Agent pracuje',
+  'voice.chat.failed': 'Błąd dźwięku. Spróbuj ponownie.',
+  'voice.chat.paused': 'Mikrofon wyłączony',
+  'voice.chat.listening': 'Słucham · Autowysyłanie',
+  'voice.chat.stop': 'Zatrzymaj agenta',
+  'voice.chat.mute': 'Wycisz',
+  'voice.chat.resume': 'Wznów',
+  'voice.chat.end': 'Zakończ',
   'chat.dictation.start': 'Rozpocznij dyktowanie',
   'chat.dictation.overlayAria': 'Dyktowanie',
   'chat.dictation.downloadingModel': 'Pobieranie modelu mowy...',

@@ -45,6 +45,7 @@ import { externalOpenCodePluginI18n } from './external-opencode-plugin.i18n';
 import { enterpriseAgentPolicyI18n } from './enterprise-agent-policy.i18n';
 import { openchamberToolsLayoutI18n } from './openchamber-tools-layout.i18n';
 import { openchamberToolOutputI18n } from './openchamber-tool-output.i18n';
+import { openCodeVoiceI18n } from './opencode-voice.i18n';
 import { opencodeToolOutputI18n } from './opencode-tool-output.i18n';
 import { agentStatusI18n } from './agent-status.i18n';
 import { androidWidgetsI18n } from './android-widgets.i18n';
@@ -172,6 +173,7 @@ export const dict = {
   'chat.liveActivity.usedSubagents': 'Использовано субагентов: {count}',
   'sessions.sidebar.projectAction.active': 'Действие проекта активно',
   ...settingsDict,
+  ...openCodeVoiceI18n.ru,
   ...selectionApprovalI18n.ru,
   ...pendingSteerI18n.ru,
   'gitView.operation.title': 'Операция Git',
@@ -1090,6 +1092,7 @@ export const dict = {
   'sessions.sidebar.sessionDialogs.worktree.label': 'Worktree',
   'sessions.sidebar.sessionDialogs.worktree.pathUnavailable': 'Путь к worktree недоступен.',
   'sessions.sidebar.sessionDialogs.worktree.uncommittedWarning': 'Незакоммиченные изменения будут отменены.',
+  'sessions.sidebar.sessionDialogs.worktree.unpushedSubmodulesWarning': 'Неотправленные коммиты в {paths} будут потеряны.',
   'sessions.sidebar.sessionDialogs.worktree.uncommittedCheckFailedWarning': 'Не удалось проверить незакоммиченные изменения. Они будут потеряны.',
   'sessions.sidebar.sessionDialogs.actions.deleteRemoteBranch': 'Удалить удалённую ветку',
   'sessions.sidebar.sessionDialogs.actions.remoteBranchInfoUnavailable': 'Информация об удалённой ветке недоступна.',
@@ -3487,6 +3490,18 @@ export const dict = {
   'voice.status.speaking': 'Озвучивание...',
   'voice.status.error': 'Голосовая ошибка',
   'voice.status.conversationModeActiveAria': 'Режим разговора активен',
+  'voice.chat.mode': 'Разговор',
+  'voice.chat.starting': 'Запуск…',
+  'voice.chat.speaking': 'Вы говорите',
+  'voice.chat.reading': 'Агент говорит',
+  'voice.chat.working': 'Агент работает',
+  'voice.chat.failed': 'Сбой голоса. Попробуйте снова.',
+  'voice.chat.paused': 'Микрофон выключен',
+  'voice.chat.listening': 'Слушаю · автоотправка',
+  'voice.chat.stop': 'Остановить агента',
+  'voice.chat.mute': 'Выключить микрофон',
+  'voice.chat.resume': 'Продолжить',
+  'voice.chat.end': 'Завершить',
   'voice.action.finishAndTranscribe': 'Завершить и расшифровать голосовой ввод',
   'onboarding.common.actions.back': 'Назад',
   'onboarding.common.copyToClipboard': 'Скопировать в буфер обмена',

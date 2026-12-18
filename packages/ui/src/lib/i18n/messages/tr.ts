@@ -44,6 +44,7 @@ import { usageAccountSourceI18n } from './usage-account-source.i18n';
 import { heapSnapshotI18n } from './heap-snapshot.i18n';
 import { consoleBudgetsI18n } from './console-budgets.i18n';
 import { imageToolI18n } from './image-tool.i18n';
+import { openCodeVoiceI18n } from './opencode-voice.i18n';
 import { sharePagesI18n } from './share-pages.i18n';
 import { receivedPagesI18n } from './received-pages.i18n';
 import { accountPagesI18n } from './account-pages.i18n';
@@ -222,6 +223,7 @@ export const dict = {
   ...heapSnapshotI18n.tr,
   ...consoleBudgetsI18n.tr,
   ...imageToolI18n.tr,
+  ...openCodeVoiceI18n.tr,
   ...sharePagesI18n.tr,
   ...receivedPagesI18n.tr,
   ...accountPagesI18n.tr,
@@ -1004,6 +1006,7 @@ export const dict = {
   'sessions.sidebar.sessionDialogs.worktree.pathUnavailable': 'Worktree yolu kullanılamıyor.',
   'sessions.sidebar.sessionDialogs.worktree.uncommittedWarning': 'Commit edilmemiş değişiklikler atılacak.',
   'sessions.sidebar.sessionDialogs.worktree.uncommittedCheckFailedWarning': 'Commit edilmemiş değişiklikler kontrol edilemedi. Bunlar kaybolacak.',
+  'sessions.sidebar.sessionDialogs.worktree.unpushedSubmodulesWarning': "{paths} içindeki push edilmemiş commit'ler kaybolacak.",
   'sessions.sidebar.sessionDialogs.actions.deleteRemoteBranch': 'Uzak branch\'i sil',
   'sessions.sidebar.sessionDialogs.actions.remoteBranchInfoUnavailable': 'Uzak branch bilgisi kullanılamıyor',
   'sessions.sidebar.sessionDialogs.actions.deleteLocalBranch': 'Yerel branch\'i sil',
@@ -2557,7 +2560,7 @@ export const dict = {
   'chat.commandAutocomplete.command.scheduleTaskDescription': 'Rehberli bir diyalog aracılığıyla zamanlanmış görev tanımlar.',
   'chat.chatInput.toast.craftGoalFailed': 'Hedef oluşturma başlatılamadı',
   'chat.chatInput.toast.scheduleTaskFailed': 'Zamanlanmış görev kurulumu başlatılamadı',
-  'chat.commandAutocomplete.command.catchUpDescription': 'Bağlamı yeniden kurar: ne yaptığını ve nereden devam edeceğini gösterir.',
+  'chat.commandAutocomplete.command.catchUpDescription': 'Yeni sohbette devam eden işleri özetler. Mevcut sohbette ajan değişiklikleri gönderebilir, PR ve sorunları kapatabilir ve sohbeti tamamlandı olarak işaretleyebilir.',
   'chat.commandAutocomplete.command.debugDescription': 'Düzeltme önermeden önce hatanın kök nedenini rehberli şekilde araştırır.',
   'chat.commandAutocomplete.command.weighDescription': 'Commit etmeden önce 2-3 yaklaşımı ödünleşimleriyle değerlendirir ve bir öneri sunar.',
   'chat.commandAutocomplete.command.exploreDescription': 'Bu kod tabanında yön bulmanı sağlar: mimarinin ve ana bölümlerin üst düzey bir turu.',
@@ -2707,6 +2710,18 @@ export const dict = {
   'chat.chatInput.placeholder.chat': 'Planla, oluştur veya sor. Bahsetmek için @, skill\'ler için $, komutlar için /',
   'chat.chatInput.placeholder.chatCompact': 'Planla, oluştur veya sor',
   'chat.chatInput.placeholder.selectSession': 'Sohbete başlamak için bir session seç veya oluştur',
+  'voice.chat.mode': 'Sohbet',
+  'voice.chat.starting': 'Başlatılıyor…',
+  'voice.chat.speaking': 'Konuşuyorsun',
+  'voice.chat.reading': 'Ajan konuşuyor',
+  'voice.chat.working': 'Ajan çalışıyor',
+  'voice.chat.failed': 'Ses hatası. Tekrar dene.',
+  'voice.chat.paused': 'Mikrofon kapalı',
+  'voice.chat.listening': 'Dinliyor · Otomatik gönder',
+  'voice.chat.stop': 'Ajanı durdur',
+  'voice.chat.mute': 'Sessize al',
+  'voice.chat.resume': 'Sürdür',
+  'voice.chat.end': 'Bitir',
   'chat.dictation.start': 'Dikteyi başlat',
   'chat.dictation.overlayAria': 'Dikte',
   'chat.dictation.downloadingModel': 'Konuşma modeli indiriliyor...',
