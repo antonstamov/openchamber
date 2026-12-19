@@ -2722,6 +2722,7 @@ export const dict = {
   'voice.chat.mute': 'Sessize al',
   'voice.chat.resume': 'Sürdür',
   'voice.chat.end': 'Bitir',
+  'voice.chat.switchHere': 'Burada konuş',
   'chat.dictation.start': 'Dikteyi başlat',
   'chat.dictation.overlayAria': 'Dikte',
   'chat.dictation.downloadingModel': 'Konuşma modeli indiriliyor...',

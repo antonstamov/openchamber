@@ -3502,6 +3502,7 @@ export const dict = {
   'voice.chat.mute': 'Выключить микрофон',
   'voice.chat.resume': 'Продолжить',
   'voice.chat.end': 'Завершить',
+  'voice.chat.switchHere': 'Говорить здесь',
   'voice.action.finishAndTranscribe': 'Завершить и расшифровать голосовой ввод',
   'onboarding.common.actions.back': 'Назад',
   'onboarding.common.copyToClipboard': 'Скопировать в буфер обмена',

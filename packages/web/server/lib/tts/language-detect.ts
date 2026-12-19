@@ -32,6 +32,13 @@ const SCRIPT_LANGUAGE = {
 const hasScriptLanguage = (script: Script): script is keyof typeof SCRIPT_LANGUAGE => script in SCRIPT_LANGUAGE;
 
 const LATIN_MARKERS = {
+  vi: /[ạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹơư]/i,
+  ro: /[șț]/i,
+  hu: /[őű]/i,
+  lv: /[ģķļņ]/i,
+  lt: /[ėįų]/i,
+  sk: /[ľĺŕ]/i,
+  da: /[æø]/i,
   pl: /[łęąńśźż]/i,
   cs: /[řěůťďň]/i,
   tr: /[ğışİ]/,
@@ -43,6 +50,19 @@ const LATIN_MARKERS = {
 };
 
 const STOPWORDS = {
+  da: ['jeg', 'og', 'ikke', 'har', 'det', 'skal', 'er', 'til', 'med', 'filen', 'kan', 'den', 'du', 'som', 'en'],
+  et: ['on', 'kas', 'ja', 'see', 'kui', 'ei', 'mis', 'ma', 'sa', 'selle', 'või', 'saab', 'faili', 'nüüd'],
+  fi: ['on', 'ja', 'ei', 'tai', 'että', 'se', 'voit', 'tämä', 'nyt', 'tiedoston', 'myös', 'jos', 'olen', 'kun'],
+  hr: ['je', 'da', 'sam', 'li', 'što', 'koji', 'za', 'datoteku', 'ako', 'kako', 'nije', 'želiš', 'mogu', 'ovo'],
+  hu: ['az', 'hogy', 'és', 'nem', 'egy', 'meg', 'ezt', 'fájlt', 'már', 'kell', 'problémát', 'megnyissam'],
+  id: ['yang', 'dan', 'di', 'ini', 'untuk', 'tidak', 'dengan', 'saya', 'anda', 'sudah', 'bisa', 'ada', 'akan', 'apakah'],
+  lt: ['ir', 'kad', 'ar', 'yra', 'tai', 'jau', 'dabar', 'jei', 'galiu', 'kaip', 'failą', 'galite', 'su', 'bet'],
+  lv: ['un', 'vai', 'ir', 'ka', 'tas', 'šo', 'failu', 'jau', 'var', 'lai', 'ar', 'tagad', 'es', 'jūs'],
+  ro: ['și', 'este', 'să', 'în', 'pentru', 'am', 'cu', 'care', 'nu', 'mai', 'acest', 'fișierul', 'acum', 'poți'],
+  sk: ['sa', 'som', 'sú', 'ako', 'pre', 'ale', 'tento', 'nie', 'alebo', 'ak', 'môžem', 'súbor', 'teraz', 'už'],
+  sl: ['je', 'sem', 'ali', 'naj', 'za', 'datoteko', 'lahko', 'zdaj', 'ki', 'da', 'če', 'pri', 'tudi'],
+  vi: ['tôi', 'và', 'của', 'đã', 'là', 'có', 'không', 'để', 'bạn', 'này', 'trong', 'cho', 'được'],
+  bg: ['това', 'има', 'или', 'съм', 'да', 'на', 'че', 'със', 'за', 'от', 'файла', 'какво', 'може', 'вече', 'ако', 'е'],
   en: ['the', 'and', 'is', 'to', 'of', 'that', 'you', 'with', 'for', 'this', 'are', 'it', 'not', 'have', 'can', 'will', 'your', 'from', 'which', 'when'],
   de: ['und', 'der', 'die', 'das', 'ist', 'nicht', 'mit', 'ein', 'eine', 'auch', 'sich', 'auf', 'für', 'wird', 'werden', 'oder', 'aber', 'wenn', 'sind', 'kann'],
   fr: ['le', 'la', 'les', 'et', 'est', 'une', 'des', 'pour', 'que', 'qui', 'dans', 'pas', 'vous', 'sur', 'avec', 'sont', 'nous', 'cette', 'mais', 'plus'],
@@ -53,14 +73,15 @@ const STOPWORDS = {
   nl: ['de', 'het', 'een', 'en', 'van', 'is', 'niet', 'dat', 'met', 'voor', 'ook', 'zijn', 'maar', 'als', 'wordt', 'deze', 'kan', 'naar', 'bij', 'dan'],
   cs: ['a', 'je', 'se', 'na', 'to', 'že', 'jak', 'ale', 'pro', 'nebo', 'jsou', 'může', 'také', 'tento', 'když', 'jeho', 'které', 'být', 'aby', 'ještě'],
   tr: ['ve', 'bir', 'bu', 'için', 'ile', 'de', 'da', 'ama', 'gibi', 'daha', 'var', 'olarak', 'çok', 'ne', 'her', 'kadar', 'sonra', 'değil', 'olan', 'ise'],
-  sv: ['och', 'att', 'det', 'är', 'en', 'som', 'för', 'inte', 'med', 'till', 'den', 'kan', 'har', 'ett', 'men', 'också', 'eller', 'från', 'när', 'vara'],
+  sv: ['och', 'att', 'det', 'är', 'en', 'som', 'för', 'inte', 'med', 'till', 'den', 'kan', 'har', 'ett', 'men', 'också', 'eller', 'från', 'när', 'vara', 'jag', 'ska'],
   ru: ['и', 'что', 'это', 'не', 'как', 'для', 'он', 'она', 'но', 'или', 'также', 'только', 'уже', 'если', 'его', 'этот', 'эта', 'быть', 'когда', 'чтобы'],
 };
 
 type StopwordLanguage = keyof typeof STOPWORDS;
 
-const LATIN_LANGUAGES: StopwordLanguage[] = ['en', 'de', 'fr', 'es', 'it', 'pt', 'pl', 'nl', 'cs', 'tr', 'sv'];
-const CYRILLIC_LANGUAGES: StopwordLanguage[] = ['ru'];
+const LATIN_LANGUAGES: StopwordLanguage[] = ['en', 'de', 'fr', 'es', 'it', 'pt', 'pl', 'nl', 'cs', 'tr', 'sv',
+  'da', 'et', 'fi', 'hr', 'hu', 'id', 'lt', 'lv', 'ro', 'sk', 'sl', 'vi'];
+const CYRILLIC_LANGUAGES: StopwordLanguage[] = ['ru', 'bg'];
 
 const countMatches = (text: string, pattern: RegExp) => {
   const matches = text.match(pattern);
@@ -117,7 +138,13 @@ export function detectTextLanguage(text: string): DetectedTextLanguage {
   const words = source.toLowerCase().split(/[^\p{L}\p{M}']+/u).filter(Boolean);
 
   if (script === 'cyrillic') {
-    // Cyrillic text is read as Russian: the fork ships Russian voices and
+    const scores = scoreStopwords(words, CYRILLIC_LANGUAGES);
+    if (!/[іїєґ]/i.test(source) && !/[ыэё]/i.test(source) && (scores.bg ?? 0) >= 2
+      && (scores.bg ?? 0) > (scores.ru ?? 0)
+      && words.some(word => /ъ/.test(word) || ['това', 'съм', 'че', 'от', 'какво', 'може', 'вече', 'ако', 'е', 'отворя'].includes(word))) {
+      return { language: 'bg', script };
+    }
+    // Other Cyrillic text is read as Russian: the fork ships Russian voices and
     // models only, so there is nothing else to match it against.
     return { language: 'ru', script };
   }

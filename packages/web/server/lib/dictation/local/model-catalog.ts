@@ -1,8 +1,11 @@
 
 import path from 'path';
+import { release } from 'node:os';
+import { speechModels } from './speech-models.js';
 
 export type LocalModelCatalogEntry = {
-  type: 'nemo_transducer' | 'whisper' | 'qwen3_asr' | 'kokoro' | 'vits' | 'holos';
+  type: 'nemo_transducer' | 'whisper' | 'qwen3_asr' | 'kokoro' | 'vits' | 'holos' | 'supertonic' | 'qwen';
+  speakers?: string[];
   extractedDir: string;
   replacesDirs?: string[];
   files: Record<string, string>;
@@ -13,6 +16,7 @@ export type LocalModelCatalogEntry = {
 } & (
   | { archiveUrl: string; archiveSha256?: string }
   | { type: 'holos'; backend: 'mlx' | 'onnx' }
+  | { bundle: 'kokoro' | 'supertonic' | 'qwenMlx' | 'qwenOnnx'; speakers: string[] }
   | { filesUrl: string; downloads: Record<string, { bytes: number; sha256: string }> }
   | { type: 'vits'; piperUrl: string; modelSha256: string; configSha256: string; files: { model: string; tokens: string } }
 );
@@ -106,7 +110,9 @@ export function holosBackend(platform: string, arch: string, kernel: string) {
   return platform === 'darwin' && arch === 'arm64' && Number.parseInt(kernel, 10) >= 23 ? 'mlx' : 'onnx';
 }
 
+const backend = holosBackend(process.platform, process.arch, release());
 export const LOCAL_TTS_MODEL_CATALOG: LocalModelCatalog = {
+  ...speechModels(backend),
   'kokoro-en-v0_19': {
     type: 'kokoro',
     languages: ['en'],
@@ -296,7 +302,7 @@ export const REPLACED_DEFAULT_LOCAL_STT_MODEL = 'parakeet-tdt-0.6b-v3-int8';
  */
 export const RETIRED_LOCAL_MODEL_DIRS = ['sherpa-onnx-whisper-base', 'vits-piper-uk_UA-lada-x_low'];
 
-export const DEFAULT_LOCAL_TTS_MODEL = 'kokoro-en-v0_19';
+export const DEFAULT_LOCAL_TTS_MODEL = 'kokoro-v1_0';
 
 export const LOCAL_STT_MODEL_IDS = Object.keys(LOCAL_STT_MODEL_CATALOG);
 export const LOCAL_TTS_MODEL_IDS = Object.keys(LOCAL_TTS_MODEL_CATALOG);
@@ -321,7 +327,7 @@ export function getLocalSttModelSpec(modelId: string) {
   return {
     id: modelId,
     ...spec,
-    requiredFiles: Object.values(spec.files),
+    requiredFiles: [...new Set(Object.values(spec.files))],
   };
 }
 

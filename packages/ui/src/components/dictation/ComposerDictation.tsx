@@ -453,7 +453,7 @@ export const ComposerDictation: React.FC<ComposerDictationProps> = ({
                             >
                                 {t('voice.chat.stop')}
                             </button>
-                        ) : voice.allowed ? (
+                        ) : voice.allowed && !voice.detached ? (
                             <button
                                 type="button"
                                 {...keepKeyboardFocusProps}
@@ -502,7 +502,7 @@ export const ComposerDictation: React.FC<ComposerDictationProps> = ({
                             {error}
                         </span>
                     ) : null}
-                    {voice.allowed ? (
+                    {voice.allowed && !voice.detached ? (
                         <button
                             type="button"
                             {...keepKeyboardFocusProps}
@@ -557,7 +557,7 @@ export const ComposerDictation: React.FC<ComposerDictationProps> = ({
                         <button
                             type="button"
                             {...keepKeyboardFocusProps}
-                            disabled={!voice.running && !voice.allowed}
+                            disabled={!voice.running && (voice.detached ? !conversation.canResume() : !voice.allowed)}
                             aria-label={voice.running ? t('voice.chat.mute') : t('voice.chat.resume')}
                             title={voice.running ? t('voice.chat.mute') : t('voice.chat.resume')}
                             className={cn(footerIconButtonClass, 'disabled:opacity-50', isMobile && 'size-9')}
