@@ -9,6 +9,7 @@ import { useSessionRecordRefresh } from '@/sync/use-sync';
 import { isCachedTranscriptRecord } from '@/sync/transcript-cache';
 import ChatEmptyState from './ChatEmptyState';
 import { type MessageListHandle } from './MessageList';
+import { PauseClock } from '@/components/ui/pause-clock';
 import { useScrollShadow } from '@/components/ui/useScrollShadow';
 import { useMobileCommentComposerOwner } from './composer/comment/MobileCommentComposerContext';
 import { ChatQuoteHighlightLayer } from './message/ChatQuoteHighlightLayer';
@@ -117,7 +118,8 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
     const workspace = React.useContext(MobileWorkspaceContext);
     const owner = useConversationOwner(s => pinned ? null : s.owner);
     const conversation = owner?.target.sessionId === currentSessionId ? owner : null;
-    const visible = (React.useSyncExternalStore(subscribeVisibility, documentVisible) && active && !workspace) || Boolean(conversation);
+    const onScreen = React.useSyncExternalStore(subscribeVisibility, documentVisible) && active && !workspace;
+    const visible = onScreen || Boolean(conversation);
     const {
         streamingMessageId,
         activeStreamingPhase,
@@ -193,7 +195,7 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
     useSessionRecordRefresh({
         sessionID: currentSessionId ?? null,
         directory: effectiveSessionDirectory ?? null,
-        ownsContextSources: active && !pinned && chatSurfaceMode !== 'mini-chat',
+        ownsRecordRefresh: active && !pinned,
         hasRenderableSnapshot: hasRenderableSessionSnapshot && !sessionBeingCreated,
     }, sync.refreshSessionRecord);
     const messageListRef = React.useRef<MessageListHandle | null>(null);
@@ -237,6 +239,7 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
     });
     const { chatRootRef, chatSearch, messageSearchEnabled, closeChatSearch } = useChatSearch({ active, currentSessionId });
     const {
+        subagentHistory,
         timelineController,
         controllerLoadHistoryUntilMessage,
         resumeToLatestInstant,
@@ -248,8 +251,8 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
         currentSessionKey,
         effectiveSessionDirectory,
         messageLoader,
-        sessionMessages,
-        conversation: projection !== null,
+        allMessages,
+        leadMessages: projection?.messages,
         historyMeta,
         sessionIsWorking,
         scrollRef,
@@ -378,6 +381,7 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
             onTimelineDataChange={onTimelineDataChange}
             messageListRef={messageListRef}
             renderedMessages={timelineController.renderedMessages}
+            subagentHistory={subagentHistory}
             isLoadingOlder={timelineController.isLoadingOlder}
             sessionIsWorking={sessionIsWorking && !projection?.background}
             streamingMessageId={streamingMessageId}
@@ -437,7 +441,9 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
                         registerParentSessionBack={registerParentSessionBack}
                     />
                     {!pinned && !draftOpen ? <LeadDigestRow key={currentSessionId ?? ''} visible={visible} sessionId={currentSessionId} directory={effectiveSessionDirectory} compact={useCompactDraftLayout} /> : null}
-                    <LivePartsVisible.Provider value={visible}>{sessionSurface}</LivePartsVisible.Provider>
+                    <LivePartsVisible.Provider value={visible}>
+                        <PauseClock paused={!onScreen}>{sessionSurface}</PauseClock>
+                    </LivePartsVisible.Provider>
                     {chatSearch.open && currentSessionId && messageSearchEnabled ? (
                         <div className="pointer-events-none absolute inset-e-3 top-2 z-20">
                             <ChatSearchBar
@@ -475,6 +481,7 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
                         spaceArchiveName={spaceArchive?.name ?? null}
                         sessionStatusType={sessionStatusForCurrent.type}
                         active={active}
+                        onScreen={onScreen}
                         scrollToBottomOnSend={scrollToBottomOnSend}
                     />
                     </ConversationProvider>

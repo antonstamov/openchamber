@@ -35,7 +35,7 @@ describe('ChatSettings', () => {
   let globalDescriptors: Map<string, PropertyDescriptor | undefined>;
 
   // The tab strip measures itself, so it needs ResizeObserver too.
-  const globalNames = ['window', 'document', 'HTMLElement', 'Element', 'Node', 'Event', 'PointerEvent', 'ResizeObserver', 'localStorage', 'sessionStorage', 'IS_REACT_ACT_ENVIRONMENT'];
+  const globalNames = ['window', 'document', 'HTMLElement', 'Element', 'Node', 'Event', 'CustomEvent', 'PointerEvent', 'ResizeObserver', 'localStorage', 'sessionStorage', 'IS_REACT_ACT_ENVIRONMENT'];
 
   beforeEach(async () => {
     windowInstance = new Window();
@@ -49,6 +49,7 @@ describe('ChatSettings', () => {
       Element: windowInstance.Element,
       Node: windowInstance.Node,
       Event: windowInstance.Event,
+      CustomEvent: windowInstance.CustomEvent,
       PointerEvent: windowInstance.PointerEvent,
       ResizeObserver: windowInstance.ResizeObserver,
       localStorage: windowInstance.localStorage,
@@ -238,4 +239,37 @@ describe('ChatSettings', () => {
     expect(add.disabled).toBe(false);
   });
 
+  test('the Assistance tab exposes recap and next-message suggestion toggles on server surfaces and hides them in VS Code', async () => {
+    const initialRecap = useUIStore.getState().sessionRecapEnabled;
+    const initialSuggestion = useUIStore.getState().sessionSuggestionEnabled;
+    useChatSettingsTabStore.setState({ tab: 'assistance' });
+    useUIStore.setState({ sessionRecapEnabled: true, sessionSuggestionEnabled: true });
+    try {
+      await act(async () => root.render(<I18nProvider><ChatSettings /></I18nProvider>));
+      expect(Boolean(host.querySelector('[data-settings-item="chat.session-assistance"]'))).toBe(true);
+      expect(Boolean(host.querySelector('[data-settings-item="chat.draft-starters-visible"]'))).toBe(true);
+      expect(Boolean(host.querySelector('[data-settings-item="chat.session-review-offer"]'))).toBe(true);
+      expect(Boolean(host.querySelector('[data-settings-item="chat.session-goal"]'))).toBe(true);
+
+      const recapCheckbox = host.querySelector<HTMLElement>('[data-settings-item="chat.session-recap"] [role="checkbox"]');
+      const suggestionCheckbox = host.querySelector<HTMLElement>('[data-settings-item="chat.session-suggestion"] [role="checkbox"]');
+      if (!recapCheckbox || !suggestionCheckbox) throw new Error('Missing session assist checkboxes on web');
+      await act(async () => recapCheckbox.click());
+      expect(useUIStore.getState().sessionRecapEnabled).toBe(false);
+      await act(async () => suggestionCheckbox.click());
+      expect(useUIStore.getState().sessionSuggestionEnabled).toBe(false);
+
+      Object.assign(windowInstance, { __VSCODE_CONFIG__: { panelType: 'settings', viewMode: 'editor' } });
+      await act(async () => root.render(<I18nProvider><ChatSettings key="vscode" /></I18nProvider>));
+      expect(Boolean(host.querySelector('[data-settings-item="chat.session-assistance"]'))).toBe(true);
+      expect(Boolean(host.querySelector('[data-settings-item="chat.draft-starters-visible"]'))).toBe(true);
+      expect(Boolean(host.querySelector('[data-settings-item="chat.session-recap"]'))).toBe(false);
+      expect(Boolean(host.querySelector('[data-settings-item="chat.session-suggestion"]'))).toBe(false);
+      expect(Boolean(host.querySelector('[data-settings-item="chat.session-review-offer"]'))).toBe(false);
+      expect(Boolean(host.querySelector('[data-settings-item="chat.session-goal"]'))).toBe(false);
+    } finally {
+      Reflect.deleteProperty(windowInstance, '__VSCODE_CONFIG__');
+      useUIStore.setState({ sessionRecapEnabled: initialRecap, sessionSuggestionEnabled: initialSuggestion });
+    }
+  });
 });

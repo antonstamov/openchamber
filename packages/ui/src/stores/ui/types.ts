@@ -295,6 +295,7 @@ export interface UIStore {
   notifyOnWaitingOnYou: boolean;
   notifyOnPullRequests: boolean;
   notifyOnError: boolean;
+  notifyOnSubagentErrors: boolean;
   notifyOnQuestion: boolean;
 
   notificationTemplates: {
@@ -604,6 +605,7 @@ export interface UIStore {
   setNotifyOnWaitingOnYou: (value: boolean) => void;
   setNotifyOnPullRequests: (value: boolean) => void;
   setNotifyOnError: (value: boolean) => void;
+  setNotifyOnSubagentErrors: (value: boolean) => void;
   setNotifyOnQuestion: (value: boolean) => void;
   setNotificationTemplates: (
     templates: UIStore['notificationTemplates'] | ((current: UIStore['notificationTemplates']) => UIStore['notificationTemplates']),

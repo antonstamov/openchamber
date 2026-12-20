@@ -2,6 +2,9 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { acquireDictationMicrophoneStream, type DictationMicrophoneSource } from './microphone-source';
+import { rescueSilentMicrophone, stopTracks, type SilenceRescue } from '@/lib/microphone';
+import { getClientPlatform } from '@/lib/platform';
+import { holdDictation } from './dictationHold';
 
 export interface DictationAudioSourceConfig {
     onFrame?: (samples: Int16Array) => void;
@@ -90,6 +93,8 @@ interface CaptureGraph {
     gain: GainNode | null;
     pending: Int16Array;
     started: boolean;
+    rescue?: SilenceRescue;
+    releaseHold?: () => void;
 }
 
 const emptyGraph = (): CaptureGraph => ({
@@ -111,16 +116,6 @@ const safeDisconnect = (node: AudioNode | null): void => {
     } catch {
         // no-op
     }
-};
-
-const stopTracks = (stream: MediaStream | null): void => {
-    stream?.getTracks().forEach((track) => {
-        try {
-            track.stop();
-        } catch {
-            // no-op
-        }
-    });
 };
 
 export const isDictationCaptureSupported = (): boolean => {
@@ -198,23 +193,30 @@ export function useDictationAudioSource(config: DictationAudioSourceConfig): Dic
                 return false;
             }
 
-            const source = context.createMediaStreamSource(stream);
             const processor = context.createScriptProcessor(frameRef.current ? 1024 : 4096, 1, 1);
             const gain = context.createGain();
             gain.gain.value = 0;
 
-            graph.source = source;
             graph.processor = processor;
             graph.gain = gain;
             graph.started = true;
-            if (frameRef.current) {
-                const interrupted = () => {
-                    if (graph.started) onErrorRef.current?.(new Error('Microphone interrupted'));
-                };
-                for (const track of stream.getAudioTracks()) {
-                    track.onended = interrupted;
-                    track.onmute = interrupted;
+            const interrupted = () => {
+                if (graph.started) onErrorRef.current?.(new Error('Microphone interrupted'));
+            };
+            const attach = (next: MediaStream | null) => {
+                safeDisconnect(graph.source);
+                graph.stream = next;
+                graph.source = next && context.createMediaStreamSource(next);
+                if (!next) return;
+                for (const track of next.getTracks()) track.onended = interrupted;
+                if (frameRef.current) {
+                    for (const track of next.getAudioTracks()) track.onmute = interrupted;
                 }
+                graph.source?.connect(processor);
+            };
+            const rescue = rescueSilentMicrophone({ stream, sampleRate: context.sampleRate, onStream: attach, onLost: interrupted });
+            graph.rescue = rescue;
+            if (frameRef.current) {
                 context.onstatechange = () => {
                     if (context.state !== 'running') interrupted();
                 };
@@ -225,6 +227,7 @@ export function useDictationAudioSource(config: DictationAudioSourceConfig): Dic
                     return;
                 }
                 const input = event.inputBuffer.getChannelData(0);
+                rescue.hear(input);
 
                 let sumSquares = 0;
                 for (let i = 0; i < input.length; i++) {
@@ -247,9 +250,10 @@ export function useDictationAudioSource(config: DictationAudioSourceConfig): Dic
                 }
             };
 
-            source.connect(processor);
+            attach(stream);
             processor.connect(gain);
-            gain.connect(context.destination);
+            gain.connect(getClientPlatform() === 'ios' ? context.createMediaStreamDestination() : context.destination);
+            graph.releaseHold = holdDictation();
             return true;
         } catch (error) {
             graph.started = false;
@@ -267,6 +271,8 @@ export function useDictationAudioSource(config: DictationAudioSourceConfig): Dic
         const graph = graphRef.current;
         graphRef.current = emptyGraph();
         graph.started = false;
+        graph.rescue?.stop();
+        graph.releaseHold?.();
         emitLevel(0);
 
         if (graph.processor) {

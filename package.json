@@ -202,14 +202,14 @@
     "tailwindcss": "^4.0.0",
     "tsx": "^4.20.6",
     "tw-animate-css": "^1.3.8",
-    "typescript": "~7.0.2",
+    "typescript": "~7.1.0",
     "vite": "^7.3.2"
   },
   "patchedDependencies": {
-    "@tanstack/virtual-core@3.21.0": "bun-patches/@tanstack+virtual-core+3.21.0.patch",
+    "@tanstack/virtual-core@3.22.2": "bun-patches/@tanstack+virtual-core+3.22.2.patch",
     "@codemirror/view@6.44.3": "bun-patches/@codemirror%2Fview@6.44.3.patch",
     "happy-dom@21.0.4": "bun-patches/happy-dom@21.0.4.patch",
     "zod@4.6.7": "bun-patches/zod@4.6.7.patch",
-    "streamdown@2.7.1": "bun-patches/streamdown@2.7.1.patch"
+    "streamdown@2.8.3": "bun-patches/streamdown@2.8.3.patch"
   }
 }

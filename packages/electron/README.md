@@ -130,6 +130,16 @@ receiving the headers of a remote startup host. Main answers with the asking
 window's own headers, so a window opened for another host never receives the
 main window's.
 
+A window can switch to another server in place, without a new document. A later
+reload (an instance update ends with one) then boots on the server the renderer
+last reported, not the one the window was created for
+(`bootRuntimeForWindow` in `background-window-close.mjs`). The globals the
+preload exposes keep the headers of the server the window was created for, so
+the renderer takes its credentials only from main's answer and never falls back
+to them. A window of a paired host has no address until its relay is up. Until
+then main answers with the local server, not the one the app started on, because
+the renderer already sends that host's credentials to the address it gets.
+
 A launch runs one startup. The tray, a second launch, a deep link, a shortcut or
 macOS `activate` can ask for a window while that startup still runs, and
 `openMainWindow` then waits for it. Resolving next to it would call `main()` of
@@ -292,7 +302,7 @@ IPC results if its endpoint changes while the read is pending.
 | `file-download-sink.mjs` | Local-page streaming save sink for desktop file downloads: `dialog.showSaveDialog`, backpressured sibling `.part` writes, atomic commit, and navigation/quit cleanup |
 | `shell-environment.mjs` | Asynchronous login-shell environment discovery and shared one-shot probe |
 | `windows-app-discovery.mjs` | Windows "Open in": which apps are installed, their icons, and launch candidates. Every `where.exe` and PowerShell lookup is awaited, because a synchronous spawn per candidate froze the window for the whole scan |
-| `linux-app-discovery.mjs` | Linux "Open in": installed FreeDesktop entries, their icons, launch candidates and the chain that runs them. The generic "Terminal" id tries `xdg-terminal-exec` first with `--dir=<path>`, the only spelling the reference implementation parses. The binary runs only after its file, or the file a packaged launcher forwards to, shows support for `--dir=`, and `--print-id` runs bounded only where that file lists it, because older versions ignore that flag and `--help` and open a terminal. Explicit apps reach it only after their own entry fails. Every terminal candidate starts in the project directory; entries get it as an argument through `%f`/`%F` or a known working-directory option. A single-instance terminal without either opens in its own directory. A candidate that exits non-zero within 1 second counts as failed and the chain moves on (#6092) |
+| `linux-app-discovery.mjs` | Linux "Open in": installed FreeDesktop entries, their icons, launch candidates and the chain that runs them. The generic "Terminal" id tries `xdg-terminal-exec` first with `--dir=<path>`, the only spelling the reference implementation parses. The binary runs only after its file, or the file a packaged launcher forwards to, shows support for `--dir=`, and `--print-id` runs bounded only where that file lists it, because older versions ignore that flag and `--help` and open a terminal. Explicit apps reach it only after their own entry fails. Every terminal candidate starts in the project directory; entries get it as an argument through `%f`/`%F` or a known working-directory option. A single-instance terminal without either opens in its own directory. A candidate that exits non-zero within 1 second counts as failed and the chain moves on (#6092). Antigravity and Antigravity IDE match by exact desktop id first and exact name second, because one name contains the other and substring matching opened the wrong app (#8951) |
 | `preload.cjs` | Safe bridge from the rendered UI to Electron IPC |
 | `remote-hosts-policy.mjs` | The policy's `remoteMachines` for the desktop's own windows: while it is off, main opens no window, probe, login, update or SSH tunnel to a saved machine, reads the saved default as this computer without rewriting it, shows the policy instead of the connect prompt, and returns every window that reaches another machine (in the page too, reported through its runtime key) to this computer. The policy is watched, so turning it off mid-session sends open windows home and stops SSH tunnels. `OPENCHAMBER_SERVER_URL` at another machine is refused the same way: the app opens on its own server and says why once, and without a local server it shows the policy and quits; an address of this computer stays allowed |
 | `ssh-manager.mjs` | SSH host import, connection lifecycle, tunnel/port forwarding helpers |

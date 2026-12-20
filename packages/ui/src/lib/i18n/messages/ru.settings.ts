@@ -3064,4 +3064,10 @@ export const settingsDict = {
   'settings.view.nav.machineOffline': 'офлайн',
   'settings.view.nav.machinePickerHint': 'Редактирование настроек OpenCode на {machine}. Нажмите, чтобы сменить машину.',
 
+  'settings.mcp.grid.switchRuntimeOnly': 'Делать переключатели MCP в чате временными',
+  'settings.mcp.grid.switchRuntimeOnlyScope': 'Действует для переключателей MCP в «Статусе работы» во всём этом OpenChamber, независимо от выбранной здесь машины или проекта.',
+  'settings.mcp.grid.switchRuntimeOnlyInfo': 'Переключатели MCP в панели «Статус работы» подключают или отключают сервер только в запущенном OpenCode, как и собственный переключатель OpenCode. Файлы конфигурации не меняются, поэтому после перезапуска OpenCode каждый сервер снова включён или выключен, как указано в его конфигурации.',
+  'settings.notifications.page.events.subagentErrorsLabel': 'Ошибки субагентов',
+  'settings.notifications.page.events.subagentErrorsAria': 'Ошибки субагентов',
+  'settings.notifications.page.template.machineNameInfo': '{machine_name} — имя машины, на которой выполняется сессия, как оно показано в боковой панели. Для сессий на этом компьютере оно пустое.',
 } as const;

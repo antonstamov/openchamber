@@ -43,8 +43,8 @@ const SERVER_SERVICE_LOCALE_DICTIONARIES = {
   tr: {
     quitAndStop: 'Çık ve sunucuyu durdur',
   },
-  uk: {
-    quitAndStop: 'Вийти й зупинити сервер',
+  ru: {
+    quitAndStop: 'Выйти и остановить сервер',
   },
   'zh-CN': {
     quitAndStop: '退出并停止服务器',

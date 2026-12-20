@@ -221,6 +221,45 @@ describe('settings registry', () => {
     }
   });
 
+  test('subagent error notifications default off, persist across reload, and stay independent of completions and agent errors', async () => {
+    const options = useUIStore.persist.getOptions();
+    const original = useUIStore.getState();
+    let saved: Parameters<NonNullable<typeof options.storage>['setItem']>[1] = { state: original, version: options.version };
+    try {
+      expect(useUIStore.getInitialState().notifyOnSubagentErrors).toBe(false);
+      expect(SETTINGS_REGISTRY.notifyOnSubagentErrors.scope).toBe('profile');
+      expect(parseSettingsDocument({ notifyOnSubagentErrors: 'false' })).toEqual({});
+      useUIStore.persist.setOptions({ storage: { getItem: () => saved, setItem: (_name, value) => { saved = value; }, removeItem: () => undefined } });
+
+      useUIStore.getState().setNotifyOnSubagentErrors(true);
+      applySettingsToStores({ notifyOnSubtasks: false });
+      expect(useUIStore.getState().notifyOnSubagentErrors).toBe(true);
+
+      const parsed = parseSettingsDocument(JSON.parse(JSON.stringify({ notifyOnSubagentErrors: false })));
+      expect(parsed).toEqual({ notifyOnSubagentErrors: false });
+      if (!parsed) throw new Error('Expected valid subagent error preference');
+      applySettingsToStores(parsed);
+      expect(useUIStore.getState().notifyOnSubagentErrors).toBe(false);
+      expect(useUIStore.getState().notifyOnError).toBe(true);
+      expect(useUIStore.getState().notifyOnSubtasks).toBe(false);
+      expect(readAutoSaveSnapshot().notifyOnSubagentErrors).toBe(false);
+
+      const persisted = saved;
+      useUIStore.persist.setOptions({ storage: { getItem: () => persisted, setItem: () => undefined, removeItem: () => undefined } });
+      useUIStore.getState().setNotifyOnSubagentErrors(true);
+      await useUIStore.persist.rehydrate();
+      expect(useUIStore.getState().notifyOnSubagentErrors).toBe(false);
+
+      useUIStore.getState().setNotifyOnError(false);
+      expect(useUIStore.getState().notifyOnSubagentErrors).toBe(false);
+      useUIStore.getState().setNotifyOnSubagentErrors(true);
+      expect(useUIStore.getState().notifyOnError).toBe(false);
+    } finally {
+      useUIStore.persist.setOptions(options);
+      useUIStore.setState(original, true);
+    }
+  });
+
   test('round-trips the small model thinking variant', () => {
     expect(parseSettingsDocument({ smallModelVariant: 'high' })).toEqual({ smallModelVariant: 'high' });
     expect(parseSettingsDocument({ smallModelVariant: '' })).toEqual({});
@@ -302,7 +341,8 @@ describe('settings registry', () => {
     try {
       useUIStore.getState().setWorkStatusSectionOrder(['mcp', 'repository', 'session']);
       const order = useUIStore.getState().workStatusSectionOrder;
-      expect(order.slice(0, 3)).toEqual(['mcp', 'repository', 'session']);
+      // Open decisions, added later, lands right after MCP wherever the user put it (PLACED_AFTER).
+      expect(order.slice(0, 4)).toEqual(['mcp', 'openDecisions', 'repository', 'session']);
       expect(AUTO_SAVE_KEYS).toContain('workStatusSectionOrder');
       expect(MIRRORED_KEYS).toContain('workStatusSectionOrder');
       const parsed = parseSettingsDocument(JSON.parse(JSON.stringify({ workStatusSectionOrder: readAutoSaveSnapshot().workStatusSectionOrder })));
@@ -323,19 +363,19 @@ describe('settings registry', () => {
   test('section order: a saved default moves on apply, a dragged order stays', () => {
     const original = useUIStore.getState();
     const savedDefault = ['session', 'repository', 'usage', 'telemetry', 'subagents', 'workflows', 'mcp', 'pinned', 'contextSources'];
-    // Sections added after an order was saved land in it: Tasks after Subagents.
-    const savedWithTasks = ['session', 'repository', 'usage', 'telemetry', 'subagents', 'tasks', 'workflows', 'mcp', 'pinned', 'contextSources'];
+    // Sections added after an order was saved land in it: Tasks after Subagents, Open decisions after MCP.
+    const savedWithLaterSections = ['session', 'repository', 'usage', 'telemetry', 'subagents', 'tasks', 'workflows', 'mcp', 'openDecisions', 'pinned', 'contextSources'];
     try {
       applySettingsToStores(parseSettingsDocument({ workStatusSectionOrder: savedDefault }) ?? {});
       expect(useUIStore.getState().workStatusSectionOrder.slice(0, 4)).toEqual(['session', 'repository', 'usage', 'contextSources']);
       expect(useUIStore.getState().workStatusSectionOrderExplicit).toBe(false);
 
       useUIStore.getState().setWorkStatusSectionOrder(savedDefault);
-      expect(useUIStore.getState().workStatusSectionOrder).toEqual(savedWithTasks);
+      expect(useUIStore.getState().workStatusSectionOrder).toEqual(savedWithLaterSections);
       expect(useUIStore.getState().workStatusSectionOrderExplicit).toBe(true);
 
       applySettingsToStores(parseSettingsDocument({ workStatusSectionOrder: savedDefault, workStatusSectionOrderExplicit: true }) ?? {});
-      expect(useUIStore.getState().workStatusSectionOrder).toEqual(savedWithTasks);
+      expect(useUIStore.getState().workStatusSectionOrder).toEqual(savedWithLaterSections);
 
       useUIStore.setState({ workStatusSectionOrderExplicit: false });
       applySettingsToStores(parseSettingsDocument({ workStatusSectionOrder: savedDefault, workStatusSectionOrderExplicit: true }) ?? {});
@@ -350,7 +390,7 @@ describe('settings registry', () => {
     if (!migrate) throw new Error('Expected a migration');
     const savedDefault = ['session', 'repository', 'usage', 'telemetry', 'subagents', 'workflows', 'mcp', 'pinned', 'contextSources'];
     expect(await migrate({ workStatusSectionOrder: savedDefault }, 26)).toMatchObject({
-      workStatusSectionOrder: ['session', 'repository', 'usage', 'contextSources', 'telemetry', 'subagents', 'tasks', 'workflows', 'mcp', 'pinned'],
+      workStatusSectionOrder: ['session', 'repository', 'usage', 'contextSources', 'telemetry', 'subagents', 'tasks', 'workflows', 'mcp', 'openDecisions', 'pinned'],
     });
   });
 
@@ -520,6 +560,14 @@ describe('settings registry', () => {
     expect(keys.length).toBe(SETTINGS_KEYS.length + LOCAL_DEVICE_KEYS.length + DESKTOP_SHELL_KEYS.length);
     for (const key of LOCAL_DEVICE_KEYS) expect(snapshot.fields[key]).toEqual({ scope: 'device', local: true });
     for (const key of DESKTOP_SHELL_KEYS) expect(snapshot.fields[key].owner).toBe('desktop-shell');
+  });
+
+  test('scopes session recap and next-message suggestion metadata to server-backed surfaces', () => {
+    const snapshot = buildSettingsRegistrySnapshot();
+    for (const key of ['sessionRecapEnabled', 'sessionSuggestionEnabled', 'sessionReviewOfferEnabled'] as const) {
+      expect(SETTINGS_REGISTRY[key].surfaces).toEqual(['web', 'desktop', 'mobile']);
+      expect(snapshot.fields[key]?.surfaces).toEqual(['web', 'desktop', 'mobile']);
+    }
   });
 });
 

@@ -66,7 +66,7 @@ describe('COMMANDS_SAFE_FOR_REMOTE', () => {
 
 describe('parseTrayLocale', () => {
   test('accepts the UI locale codes the tray has labels for', () => {
-    for (const value of ['en', 'de', 'uk', 'pt-BR', 'zh-TW']) {
+    for (const value of ['en', 'de', 'ru', 'pt-BR', 'zh-TW']) {
       expect(parseTrayLocale(value)).toBe(value);
     }
   });

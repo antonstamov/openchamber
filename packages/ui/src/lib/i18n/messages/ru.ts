@@ -32,6 +32,7 @@ import { webSearchI18n } from './websearch.i18n';
 import { sessionWarmingI18n } from './session-warming.i18n';
 import { sessionCostI18n } from './session-cost.i18n';
 import { connectionHeartbeatI18n } from './connection-heartbeat.i18n';
+import { scheduledTaskProjectsI18n } from './scheduled-task-projects.i18n';
 import { openCodeProxyI18n } from './opencode-proxy.i18n';
 import { compactionSettingsI18n } from './compaction-settings.i18n';
 import { heapSnapshotI18n } from './heap-snapshot.i18n';
@@ -113,8 +114,9 @@ import { machineDelegationI18n } from './machine-delegation.i18n';
 import { machineSatellitesI18n } from './machine-satellites.i18n';
 import { machinesUnifiedI18n } from './machines-unified.i18n';
 import { syncedItemsI18n } from './synced-items.i18n';
+import type { I18nKey } from './en';
 
-export const dict = {
+export const dict: Record<I18nKey, string> = {
   'quota.family.zen': 'Модели Zen',
   'quota.value.requests': 'Запросы: {count}',
   'quota.value.spent': 'Потрачено {spent}',
@@ -277,6 +279,7 @@ export const dict = {
   ...sessionWarmingI18n.ru,
   ...sessionCostI18n.ru,
   ...connectionHeartbeatI18n.ru,
+  ...scheduledTaskProjectsI18n.ru,
   ...machineUsageI18n.ru,
   ...openCodeProxyI18n.ru,
   ...workStatusAccountsI18n.ru,
@@ -4250,4 +4253,28 @@ export const dict = {
   'chat.workStatus.usage.limitReset.used': 'Сброс лимита использован',
   'chat.workStatus.usage.limitReset.useFailed': 'Не удалось использовать сброс лимита',
   'chat.workStatus.usage.limitReset.unconfirmed': 'Не удалось подтвердить сброс лимита',
+  'chat.message.context.jumpToUserMessage': 'Перейти к сообщению пользователя',
+  'chat.workStatus.section.openDecisions': 'Открытые решения',
+  'chat.workStatus.openDecisions.untitledBlock': 'Варианты в ответе',
+  'chat.workStatus.openDecisions.untitledPage': 'Страница',
+  'chat.workStatus.openDecisions.locating': 'Страница, поиск…',
+  'chat.workStatus.openDecisions.hiddenByRevert': 'Скрыто из-за отката',
+  'chat.workStatus.openDecisions.notFound': 'Не найдено в этой сессии',
+  'chat.workStatus.openDecisions.scanning': 'Чтение сообщений…',
+  'chat.workStatus.openDecisions.rechecking': 'Повторная проверка…',
+  'chat.workStatus.openDecisions.checking': 'Некоторые ответы ещё проверяются',
+  'chat.workStatus.openDecisions.unknown': 'Не удалось проверить некоторые ответы',
+  'chat.workStatus.openDecisions.error': 'Не удалось прочитать сообщения',
+  'chat.workStatus.openDecisions.retry': 'Повторить',
+  'chat.workStatus.openDecisions.incomplete': 'Старые сообщения ещё не проверены',
+  'chat.workStatus.openDecisions.checkOlder': 'Проверить старые',
+  'chat.workStatus.openDecisions.pagesLoading': 'Загрузка открытых страниц',
+  'chat.workStatus.openDecisions.pagesFailed': 'Не удалось прочитать открытые страницы',
+  'chat.workStatus.openDecisions.pagesUnavailable': 'Страницы здесь недоступны',
+  'chat.workStatus.openDecisions.none': 'Нет открытых решений',
+  'sessions.scheduledTasks.editor.chatsCatalogFailed': 'Не удалось загрузить модели и агентов для чатов.',
+  'sessions.scheduledTasks.editor.checkOnChange.label': 'Пропускать, если вывод не изменился с последнего отправленного промпта',
+  'sessions.scheduledTasks.editor.projectRemoved': 'Этот проект удалён, поэтому его модели и агенты не могут быть загружены.',
+  'walkthrough.blocked.trustRequired.title': 'Нужно доверие к папке',
+  'walkthrough.blocked.trustRequired.description': 'OpenChamber не может читать модели в {directory}, пока вы не доверите её конфигурации. Доверьтесь папке и проверьте ещё раз.',
 };

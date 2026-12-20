@@ -439,6 +439,10 @@
       "scope": "profile",
       "perSurface": true
     },
+    "sidebarGroupWorktreeSessions": {
+      "scope": "profile",
+      "perSurface": true
+    },
     "sidebarWorktreeNameByBranch": {
       "scope": "profile"
     },
@@ -523,6 +527,9 @@
       "scope": "profile"
     },
     "showToolFileIcons": {
+      "scope": "profile"
+    },
+    "mcpSwitchRuntimeOnly": {
       "scope": "profile"
     },
     "codeBlockLineWrap": {
@@ -870,10 +877,20 @@
       "scope": "profile"
     },
     "sessionRecapEnabled": {
-      "scope": "profile"
+      "scope": "profile",
+      "surfaces": [
+        "web",
+        "desktop",
+        "mobile"
+      ]
     },
     "sessionSuggestionEnabled": {
-      "scope": "profile"
+      "scope": "profile",
+      "surfaces": [
+        "web",
+        "desktop",
+        "mobile"
+      ]
     },
     "sessionWorkEnabled": {
       "scope": "profile"
@@ -1000,6 +1017,9 @@
       ]
     },
     "notifyOnError": {
+      "scope": "profile"
+    },
+    "notifyOnSubagentErrors": {
       "scope": "profile"
     },
     "notifyOnQuestion": {

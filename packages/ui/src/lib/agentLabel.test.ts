@@ -19,10 +19,16 @@ describe('agentLabel', () => {
     });
 
     test('translates built-in display names without changing the selected id', () => {
-        const build = { name: 'build', displayName: 'Build' };
+        const build = { name: 'build', displayName: 'Build', native: true };
         expect(agentLabel(build, english)).toBe('Build');
         expect(agentLabel(build, russian)).toBe('Сборка');
         expect(build.name).toBe('build');
-        expect(agentLabel({ name: 'plan', displayName: 'plan' }, russian)).toBe('План');
+        expect(agentLabel({ name: 'plan', displayName: 'plan', native: true }, russian)).toBe('План');
+    });
+
+    test('translates a built-in name only for an agent confirmed as built-in', () => {
+        expect(agentLabel({ name: 'explore', displayName: 'Explore', native: true }, russian)).toBe('Исследование');
+        expect(agentLabel({ name: 'explore', displayName: 'Explore', native: false }, russian)).toBe('Explore');
+        expect(agentLabel({ name: 'build', displayName: 'build' }, russian)).toBe('build');
     });
 });

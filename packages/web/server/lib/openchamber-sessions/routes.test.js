@@ -455,6 +455,24 @@ describe('openchamber session routes', () => {
       });
     });
 
+    it('tags metadata broadcasts with the supplied project directory', async () => {
+      const { app, broadcastGlobalUiEvent } = createApp();
+      const patch = { openchamber: { lead: { digest: { summary: 'fresh' } } } };
+
+      const response = await request(app)
+        .post('/api/openchamber/sessions/ses_a/metadata')
+        .send({ patch, directory: '/repo/app' })
+        .expect(200);
+
+      expect(broadcastGlobalUiEvent).toHaveBeenLastCalledWith(
+        {
+          type: 'openchamber:session-metadata',
+          properties: { sessionID: 'ses_a', metadata: response.body.metadata },
+        },
+        { directory: '/repo/app' },
+      );
+    });
+
     it('reads back what it stored, per session', async () => {
       const { app } = createApp();
       await request(app).post('/api/openchamber/sessions/ses_a/metadata').send({ patch: { a: 1 } }).expect(200);
@@ -550,10 +568,13 @@ describe('openchamber session routes', () => {
 
       expect(response.body.metadata.openchamber.linked_issues).toEqual([agentEntry, uiEntry]);
       await expect(sessionMetadataStore.get('ses_a')).resolves.toEqual(response.body.metadata);
-      expect(broadcastGlobalUiEvent).toHaveBeenCalledWith({
-        type: 'openchamber:session-metadata',
-        properties: { sessionID: 'ses_a', metadata: response.body.metadata },
-      });
+      expect(broadcastGlobalUiEvent).toHaveBeenCalledWith(
+        {
+          type: 'openchamber:session-metadata',
+          properties: { sessionID: 'ses_a', metadata: response.body.metadata },
+        },
+        { directory: '/repo/app' },
+      );
     });
 
     it('keeps a link an agent made after the UI last read the session', async () => {
@@ -1812,7 +1833,7 @@ describe('openchamber session routes', () => {
     });
     expect(getWorktreeBootstrapStatusMock).toHaveBeenCalledWith(
       '/repo/worktrees/side-task',
-      { bootstrapStore: worktreeBootstrapStore },
+      { bootstrapStore: worktreeBootstrapStore, disposeInstance: expect.any(Function) },
     );
     expect(response.body.directory).toBe('/repo/worktrees/side-task');
     expect(response.body.worktree.path).toBe('/repo/worktrees/side-task');
@@ -2269,7 +2290,7 @@ describe('openchamber session routes', () => {
 
       const pending = service.create({ directory: '/repo/app', worktree: { name: 'side-task' } });
       const failure = expect(pending).rejects.toMatchObject({ message: 'Timed out waiting for the worktree bootstrap' });
-      await vi.advanceTimersByTimeAsync(61_000);
+      await vi.advanceTimersByTimeAsync(6 * 60_000 + 1_000);
 
       await failure;
       expect(sessionCreateMock).not.toHaveBeenCalled();

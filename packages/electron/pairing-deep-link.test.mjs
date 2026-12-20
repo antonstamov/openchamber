@@ -31,9 +31,9 @@ test('a link with headers targets its one origin and the prompt names the header
   assert.match(prompt.detail, /cf-access-client-secret: ••••••/);
   assert.match(prompt.detail, /contains credentials/);
   assert.ok(!JSON.stringify(prompt).includes('id.access') && !JSON.stringify(prompt).includes('shh'));
-  assert.equal(connectDeepLinkPrompt('uk', parsed).buttons[0], 'Підключитися');
+  assert.equal(connectDeepLinkPrompt('ru', parsed).buttons[0], 'Подключиться');
   assert.equal(connectDeepLinkPrompt('xx', parsed).buttons[0], 'Connect');
-  assert.match(connectDeepLinkPrompt('uk', { ...parsed, headerNames: [] }).detail, /^This will add https:\/\/chamber\.example\.com:8443 as a remote instance/);
+  assert.match(connectDeepLinkPrompt('ru', { ...parsed, headerNames: [] }).detail, /^This will add https:\/\/chamber\.example\.com:8443 as a remote instance/);
 });
 
 test('a link whose headers the renderer would refuse gets no prompt at all', () => {

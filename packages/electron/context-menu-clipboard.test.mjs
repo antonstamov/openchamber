@@ -84,7 +84,7 @@ test('Paste and Match Style uses the wording of the platform and browser menus',
     ko: '붙여넣고 스타일 일치',
     pl: 'Wklej i dostosuj styl',
     'pt-BR': 'Colar com o mesmo estilo',
-    uk: 'Вставити та допасувати стиль',
+    ru: 'Вставить и применить стиль',
     gl: 'Pegar co mesmo estilo',
   };
   for (const [locale, label] of Object.entries(expected)) {

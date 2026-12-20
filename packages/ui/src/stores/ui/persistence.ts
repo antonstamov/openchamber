@@ -438,6 +438,7 @@ const uiStorePersistOptions = {
     notifyOnWaitingOnYou: state.notifyOnWaitingOnYou,
     notifyOnPullRequests: state.notifyOnPullRequests,
     notifyOnError: state.notifyOnError,
+    notifyOnSubagentErrors: state.notifyOnSubagentErrors,
     notifyOnQuestion: state.notifyOnQuestion,
     notificationTemplates: state.notificationTemplates,
     summarizeLastMessage: state.summarizeLastMessage,

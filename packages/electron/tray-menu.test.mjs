@@ -22,13 +22,13 @@ test('tray translations cover every native menu locale and key', () => {
   }
 });
 
-test('tooltip uses the correct Polish and Ukrainian plural forms', () => {
+test('tooltip uses the correct Polish and Russian plural forms', () => {
   const counts = { approvals: 0, error: 0, busy: 0, unseen: 0 };
   expect(computeTrayTooltip(counts, 2, 'pl')).toContain('2 sesje');
   expect(computeTrayTooltip(counts, 5, 'pl')).toContain('5 sesji');
-  expect(computeTrayTooltip(counts, 2, 'uk')).toContain('2 сесії');
-  expect(computeTrayTooltip(counts, 5, 'uk')).toContain('5 сесій');
-  expect(computeTrayTooltip(counts, 21, 'uk')).toContain('21 сесія');
+  expect(computeTrayTooltip(counts, 2, 'ru')).toContain('2 сессии');
+  expect(computeTrayTooltip(counts, 5, 'ru')).toContain('5 сессий');
+  expect(computeTrayTooltip(counts, 21, 'ru')).toContain('21 сессия');
   expect(computeTrayTooltip(counts, 21, 'pl')).toContain('21 sesji');
   expect(computeTrayTooltip(counts, 1, 'unsupported')).toContain('1 session');
 });
