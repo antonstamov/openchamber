@@ -82,6 +82,7 @@ import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
 import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
 import { chatExchangeI18n } from './chat-exchange.i18n';
+import { pinnedRowI18n } from './pinned-row.i18n';
 import { integrateConflictI18n } from './integrate-conflict.i18n';
 import { workflowsI18n } from './workflows.i18n';
 import { workflowsPanelI18n } from './workflows-panel.i18n';
@@ -344,6 +345,7 @@ export const dict: Record<I18nKey, string> = {
   ...markdownGithubI18n['ru'],
   ...autocompleteScopeI18n['ru'],
   ...chatExchangeI18n['ru'],
+  ...pinnedRowI18n['ru'],
   ...integrateConflictI18n['ru'],
   ...workflowsI18n['ru'],
   ...workflowsPanelI18n['ru'],
@@ -1291,6 +1293,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.history.title': 'История',
   'gitView.history.refresh': 'Обновить',
   'gitView.graph.title': 'График',
+  'gitView.list.title': 'Список',
   'gitView.integrate.checking': 'Проверка…',
   'gitView.integrate.cherryPickAbortedToast': 'Cherry-pick прерван',
   'gitView.integrate.cherryPickConflictDescription': 'Разрешите конфликты cherry-pick, чтобы продолжить.',
@@ -4254,24 +4257,6 @@ export const dict: Record<I18nKey, string> = {
   'chat.workStatus.usage.limitReset.useFailed': 'Не удалось использовать сброс лимита',
   'chat.workStatus.usage.limitReset.unconfirmed': 'Не удалось подтвердить сброс лимита',
   'chat.message.context.jumpToUserMessage': 'Перейти к сообщению пользователя',
-  'chat.workStatus.section.openDecisions': 'Открытые решения',
-  'chat.workStatus.openDecisions.untitledBlock': 'Варианты в ответе',
-  'chat.workStatus.openDecisions.untitledPage': 'Страница',
-  'chat.workStatus.openDecisions.locating': 'Страница, поиск…',
-  'chat.workStatus.openDecisions.hiddenByRevert': 'Скрыто из-за отката',
-  'chat.workStatus.openDecisions.notFound': 'Не найдено в этой сессии',
-  'chat.workStatus.openDecisions.scanning': 'Чтение сообщений…',
-  'chat.workStatus.openDecisions.rechecking': 'Повторная проверка…',
-  'chat.workStatus.openDecisions.checking': 'Некоторые ответы ещё проверяются',
-  'chat.workStatus.openDecisions.unknown': 'Не удалось проверить некоторые ответы',
-  'chat.workStatus.openDecisions.error': 'Не удалось прочитать сообщения',
-  'chat.workStatus.openDecisions.retry': 'Повторить',
-  'chat.workStatus.openDecisions.incomplete': 'Старые сообщения ещё не проверены',
-  'chat.workStatus.openDecisions.checkOlder': 'Проверить старые',
-  'chat.workStatus.openDecisions.pagesLoading': 'Загрузка открытых страниц',
-  'chat.workStatus.openDecisions.pagesFailed': 'Не удалось прочитать открытые страницы',
-  'chat.workStatus.openDecisions.pagesUnavailable': 'Страницы здесь недоступны',
-  'chat.workStatus.openDecisions.none': 'Нет открытых решений',
   'sessions.scheduledTasks.editor.chatsCatalogFailed': 'Не удалось загрузить модели и агентов для чатов.',
   'sessions.scheduledTasks.editor.checkOnChange.label': 'Пропускать, если вывод не изменился с последнего отправленного промпта',
   'sessions.scheduledTasks.editor.projectRemoved': 'Этот проект удалён, поэтому его модели и агенты не могут быть загружены.',

@@ -95,6 +95,7 @@ import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
 import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
 import { chatExchangeI18n } from './chat-exchange.i18n';
+import { pinnedRowI18n } from './pinned-row.i18n';
 import { integrateConflictI18n } from './integrate-conflict.i18n';
 import { workflowsI18n } from './workflows.i18n';
 import { workflowsPanelI18n } from './workflows-panel.i18n';
@@ -273,6 +274,7 @@ export const dict = {
   ...markdownGithubI18n['tr'],
   ...autocompleteScopeI18n['tr'],
   ...chatExchangeI18n['tr'],
+  ...pinnedRowI18n['tr'],
   ...integrateConflictI18n['tr'],
   ...workflowsI18n['tr'],
   ...workflowsPanelI18n['tr'],
@@ -1195,6 +1197,7 @@ export const dict = {
   'gitView.history.renderDiffAnyway': 'Yine de render et',
   'gitView.history.title': 'Geçmiş',
   'gitView.history.refresh': 'Yenile',
+  'gitView.list.title': 'Liste',
   'gitView.graph.title': 'Graf',
   'gitView.integrate.checking': 'Kontrol ediliyor…',
   'gitView.integrate.cherryPickAbortedToast': 'Cherry-pick iptal edildi',
@@ -3725,24 +3728,6 @@ export const dict = {
   'chat.workStatus.pinned.unpin': 'Mesajın sabitlemesini kaldır',
   'chat.workStatus.pinned.reveal': 'Mesaja git',
   'chat.workStatus.pinned.unpinFailed': 'Mesajın sabitlemesi kaldırılamadı',
-  'chat.workStatus.section.openDecisions': 'Açık kararlar',
-  'chat.workStatus.openDecisions.untitledBlock': 'Yanıttaki seçenekler',
-  'chat.workStatus.openDecisions.untitledPage': 'Sayfa',
-  'chat.workStatus.openDecisions.locating': 'Sayfa, aranıyor…',
-  'chat.workStatus.openDecisions.hiddenByRevert': 'Geri alma nedeniyle gizlendi',
-  'chat.workStatus.openDecisions.notFound': 'Bu oturumda bulunamadı',
-  'chat.workStatus.openDecisions.scanning': 'Mesajlar okunuyor…',
-  'chat.workStatus.openDecisions.rechecking': 'Yeniden denetleniyor…',
-  'chat.workStatus.openDecisions.checking': 'Bazı yanıtlar hâlâ denetleniyor',
-  'chat.workStatus.openDecisions.unknown': 'Bazı yanıtlar denetlenemedi',
-  'chat.workStatus.openDecisions.error': 'Mesajlar okunamadı',
-  'chat.workStatus.openDecisions.retry': 'Yeniden dene',
-  'chat.workStatus.openDecisions.incomplete': 'Eski mesajlar henüz denetlenmedi',
-  'chat.workStatus.openDecisions.checkOlder': 'Eskileri denetle',
-  'chat.workStatus.openDecisions.pagesLoading': 'Açık sayfalar yükleniyor',
-  'chat.workStatus.openDecisions.pagesFailed': 'Açık sayfalar okunamadı',
-  'chat.workStatus.openDecisions.pagesUnavailable': 'Sayfalar burada kullanılamıyor',
-  'chat.workStatus.openDecisions.none': 'Açık karar yok',
   'chat.workStatus.action.openContext': 'Bağlam panelini aç',
   'chat.workStatus.section.linkedIssues': 'Bağlantılı',
   'chat.workStatus.linkedIssues.openOnProvider': '{reference} öğesini {provider} üzerinde aç',

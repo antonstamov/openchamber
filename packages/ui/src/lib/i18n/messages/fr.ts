@@ -96,6 +96,7 @@ import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
 import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
 import { chatExchangeI18n } from './chat-exchange.i18n';
+import { pinnedRowI18n } from './pinned-row.i18n';
 import { integrateConflictI18n } from './integrate-conflict.i18n';
 import { workflowsI18n } from './workflows.i18n';
 import { workflowsPanelI18n } from './workflows-panel.i18n';
@@ -335,6 +336,7 @@ export const dict: LocaleDictionary = {
   ...markdownGithubI18n['fr'],
   ...autocompleteScopeI18n['fr'],
   ...chatExchangeI18n['fr'],
+  ...pinnedRowI18n['fr'],
   ...integrateConflictI18n['fr'],
   ...workflowsI18n['fr'],
   ...workflowsPanelI18n['fr'],
@@ -1121,6 +1123,7 @@ export const dict: LocaleDictionary = {
   'gitView.history.renderDiffAnyway': 'Rendre quand même',
   'gitView.history.title': 'Historique',
   'gitView.history.refresh': 'Actualiser',
+  'gitView.list.title': 'Liste',
   'gitView.graph.title': 'Graphique',
   'gitView.integrate.checking': 'Vérification…',
   'gitView.integrate.cherryPickAbortedToast': 'Cherry-pick annulé',
@@ -3925,24 +3928,6 @@ export const dict: LocaleDictionary = {
   'chat.workStatus.pinned.unpin': 'Détacher le message',
   'chat.workStatus.pinned.reveal': 'Aller au message',
   'chat.workStatus.pinned.unpinFailed': 'Impossible de détacher le message',
-  'chat.workStatus.section.openDecisions': 'Décisions en attente',
-  'chat.workStatus.openDecisions.untitledBlock': 'Choix dans une réponse',
-  'chat.workStatus.openDecisions.untitledPage': 'Page',
-  'chat.workStatus.openDecisions.locating': 'Page, recherche en cours…',
-  'chat.workStatus.openDecisions.hiddenByRevert': 'Masquée par une annulation',
-  'chat.workStatus.openDecisions.notFound': 'Introuvable dans cette session',
-  'chat.workStatus.openDecisions.scanning': 'Lecture des messages…',
-  'chat.workStatus.openDecisions.rechecking': 'Nouvelle vérification…',
-  'chat.workStatus.openDecisions.checking': 'Vérification de certaines réponses en cours',
-  'chat.workStatus.openDecisions.unknown': 'Certaines réponses n’ont pas pu être vérifiées',
-  'chat.workStatus.openDecisions.error': 'Impossible de lire les messages',
-  'chat.workStatus.openDecisions.retry': 'Réessayer',
-  'chat.workStatus.openDecisions.incomplete': 'Messages plus anciens pas encore vérifiés',
-  'chat.workStatus.openDecisions.checkOlder': 'Vérifier les plus anciens',
-  'chat.workStatus.openDecisions.pagesLoading': 'Chargement des pages ouvertes',
-  'chat.workStatus.openDecisions.pagesFailed': 'Impossible de lire les pages ouvertes',
-  'chat.workStatus.openDecisions.pagesUnavailable': 'Les pages ne sont pas disponibles ici',
-  'chat.workStatus.openDecisions.none': 'Aucune décision en attente',
   'chat.workStatus.action.openContext': 'Ouvrir le panneau de contexte',
   'chat.workStatus.section.linkedIssues': 'Liés',
   'chat.workStatus.linkedIssues.openOnProvider': 'Ouvrir {reference} sur {provider}',

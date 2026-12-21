@@ -95,6 +95,7 @@ import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
 import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
 import { chatExchangeI18n } from './chat-exchange.i18n';
+import { pinnedRowI18n } from './pinned-row.i18n';
 import { integrateConflictI18n } from './integrate-conflict.i18n';
 import { workflowsI18n } from './workflows.i18n';
 import { workflowsPanelI18n } from './workflows-panel.i18n';
@@ -336,6 +337,7 @@ export const dict = {
   ...markdownGithubI18n['it'],
   ...autocompleteScopeI18n['it'],
   ...chatExchangeI18n['it'],
+  ...pinnedRowI18n['it'],
   ...integrateConflictI18n['it'],
   ...workflowsI18n['it'],
   ...workflowsPanelI18n['it'],
@@ -1193,6 +1195,7 @@ export const dict = {
   'gitView.history.renamedNoDiff': "File rinominato — diff non supportato",
   'gitView.history.renderDiffAnyway': "Visualizza comunque",
   'gitView.history.title': "Cronologia",
+  'gitView.list.title': 'Elenco',
   'gitView.graph.title': "Grafo",
   'gitView.integrate.checking': "Verifica…",
   'gitView.integrate.cherryPickAbortedToast': "Cherry-pick annullato",
@@ -3917,24 +3920,6 @@ export const dict = {
   'chat.workStatus.pinned.unpin': "Rimuovi il fissaggio",
   'chat.workStatus.pinned.reveal': "Vai al messaggio",
   'chat.workStatus.pinned.unpinFailed': "Impossibile rimuovere il fissaggio del messaggio",
-  'chat.workStatus.section.openDecisions': 'Decisioni aperte',
-  'chat.workStatus.openDecisions.untitledBlock': 'Scelte in una risposta',
-  'chat.workStatus.openDecisions.untitledPage': 'Pagina',
-  'chat.workStatus.openDecisions.locating': 'Pagina, ricerca in corso…',
-  'chat.workStatus.openDecisions.hiddenByRevert': 'Nascosta da un ripristino',
-  'chat.workStatus.openDecisions.notFound': 'Non trovata in questa sessione',
-  'chat.workStatus.openDecisions.scanning': 'Lettura dei messaggi…',
-  'chat.workStatus.openDecisions.rechecking': 'Nuovo controllo…',
-  'chat.workStatus.openDecisions.checking': 'Alcune risposte sono ancora in verifica',
-  'chat.workStatus.openDecisions.unknown': 'Non è stato possibile verificare alcune risposte',
-  'chat.workStatus.openDecisions.error': 'Impossibile leggere i messaggi',
-  'chat.workStatus.openDecisions.retry': 'Riprova',
-  'chat.workStatus.openDecisions.incomplete': 'Messaggi più vecchi non ancora controllati',
-  'chat.workStatus.openDecisions.checkOlder': 'Controlla i più vecchi',
-  'chat.workStatus.openDecisions.pagesLoading': 'Caricamento delle pagine aperte',
-  'chat.workStatus.openDecisions.pagesFailed': 'Impossibile leggere le pagine aperte',
-  'chat.workStatus.openDecisions.pagesUnavailable': 'Le pagine non sono disponibili qui',
-  'chat.workStatus.openDecisions.none': 'Nessuna decisione aperta',
   'chat.workStatus.action.openContext': "Apri il pannello del contesto",
   'chat.workStatus.section.linkedIssues': "Collegati",
   'chat.workStatus.linkedIssues.openOnProvider': "Apri {reference} su {provider}",

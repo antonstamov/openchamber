@@ -592,6 +592,9 @@
     "gitChangesViewMode": {
       "scope": "profile"
     },
+    "gitChangesViewModeExplicit": {
+      "scope": "profile"
+    },
     "gitmojiEnabled": {
       "scope": "profile"
     },
@@ -761,6 +764,10 @@
       "scope": "profile",
       "perSurface": true
     },
+    "chatLineHeight": {
+      "scope": "profile",
+      "perSurface": true
+    },
     "terminalFontSize": {
       "scope": "profile",
       "perSurface": true
@@ -826,6 +833,12 @@
       "scope": "profile"
     },
     "walkthroughModelVariant": {
+      "scope": "profile"
+    },
+    "titleModelOverride": {
+      "scope": "profile"
+    },
+    "titleModelVariant": {
       "scope": "profile"
     },
     "fallbackModel": {

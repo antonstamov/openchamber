@@ -96,6 +96,7 @@ import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
 import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
 import { chatExchangeI18n } from './chat-exchange.i18n';
+import { pinnedRowI18n } from './pinned-row.i18n';
 import { integrateConflictI18n } from './integrate-conflict.i18n';
 import { workflowsI18n } from './workflows.i18n';
 import { workflowsPanelI18n } from './workflows-panel.i18n';
@@ -347,6 +348,7 @@ export const dict: LocaleDictionary = {
   ...markdownGithubI18n['gl'],
   ...autocompleteScopeI18n['gl'],
   ...chatExchangeI18n['gl'],
+  ...pinnedRowI18n['gl'],
   ...integrateConflictI18n['gl'],
   ...workflowsI18n['gl'],
   ...workflowsPanelI18n['gl'],
@@ -1287,6 +1289,7 @@ export const dict: LocaleDictionary = {
   "gitView.history.renderDiffAnyway": "Renderizar igualmente",
   "gitView.history.title": "Historial",
   "gitView.history.refresh": "Actualizar",
+  "gitView.list.title": "Lista",
   "gitView.graph.title": "Grafo",
   "gitView.integrate.checking": "Verificando…",
   "gitView.integrate.cherryPickAbortedToast": "Cherry-pick abortado",
@@ -3908,24 +3911,6 @@ export const dict: LocaleDictionary = {
   "chat.workStatus.pinned.unpin": "Deixar de fixar",
   "chat.workStatus.pinned.reveal": "Ir á mensaxe",
   "chat.workStatus.pinned.unpinFailed": "Non se puido deixar de fixar a mensaxe",
-  "chat.workStatus.section.openDecisions": "Decisións abertas",
-  "chat.workStatus.openDecisions.untitledBlock": "Opcións nunha resposta",
-  "chat.workStatus.openDecisions.untitledPage": "Páxina",
-  "chat.workStatus.openDecisions.locating": "Páxina, localizando…",
-  "chat.workStatus.openDecisions.hiddenByRevert": "Oculta por unha reversión",
-  "chat.workStatus.openDecisions.notFound": "Non se atopou nesta sesión",
-  "chat.workStatus.openDecisions.scanning": "Lendo mensaxes…",
-  "chat.workStatus.openDecisions.rechecking": "Comprobando de novo…",
-  "chat.workStatus.openDecisions.checking": "Aínda se están comprobando algunhas respostas",
-  "chat.workStatus.openDecisions.unknown": "Non se puido comprobar algunhas respostas",
-  "chat.workStatus.openDecisions.error": "Non se puideron ler as mensaxes",
-  "chat.workStatus.openDecisions.retry": "Tentar de novo",
-  "chat.workStatus.openDecisions.incomplete": "Mensaxes máis antigas aínda sen comprobar",
-  "chat.workStatus.openDecisions.checkOlder": "Comprobar as máis antigas",
-  "chat.workStatus.openDecisions.pagesLoading": "Cargando as páxinas abertas",
-  "chat.workStatus.openDecisions.pagesFailed": "Non se puideron ler as páxinas abertas",
-  "chat.workStatus.openDecisions.pagesUnavailable": "As páxinas non están dispoñibles aquí",
-  "chat.workStatus.openDecisions.none": "Non hai decisións abertas",
   "chat.workStatus.action.openContext": "Abrir o panel de contexto",
   "chat.workStatus.section.linkedIssues": "Vinculados",
   "chat.workStatus.linkedIssues.openOnProvider": "Abrir {reference} en {provider}",

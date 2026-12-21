@@ -13,6 +13,7 @@ import { firstPartyIntegrationsI18n } from './first-party-integrations.i18n';
 import { thirdPartyIntegrationI18n } from './third-party-integrations.i18n';
 import { extensionCatalogI18n } from './extension-catalog.i18n';
 import { extensionPowersI18n } from './extension-powers.i18n';
+import { sessionTitleModelSettingsI18n } from './session-title-model-settings.i18n';
 export const settingsDict = {
   'settings.openchamber.visual.field.attachmentSaveMode': 'שמירת קבצים מצורפים כקבצים',
   'settings.openchamber.visual.field.attachmentSaveMode.none': 'לא לשמור',
@@ -1530,6 +1531,7 @@ export const settingsDict = {
   'settings.openchamber.keyboardShortcuts.action.toggle_context_panel_expanded.label': 'הרחבה או כיווץ של החלונית',
   'settings.openchamber.keyboardShortcuts.action.add_selection_to_chat.label': 'הוסף את הבחירה לצ\'אט',
   'settings.openchamber.keyboardShortcuts.action.toggle_sidebar.label': 'הצג/הסתר את סרגל הצד',
+  'settings.openchamber.keyboardShortcuts.action.toggle_work_status.label': 'הצג/הסתר את חלונית מצב העבודה',
   'settings.openchamber.keyboardShortcuts.action.switch_session_tab.label': 'מעבר בין כרטיסיות הפעלה',
   'settings.openchamber.keyboardShortcuts.action.switch_session_tab.suffix': ' + 1…9',
   'settings.openchamber.keyboardShortcuts.action.switch_context_surface.label': 'מעבר בין תצוגות בחלונית ההקשר',
@@ -2564,7 +2566,7 @@ export const settingsDict = {
   'settings.openchamber.visual.section.reasoning': 'חשיבה',
   'settings.openchamber.visual.field.animatedActivityIndicators': 'מחווני ריצה מונפשים',
   'settings.openchamber.visual.field.animatedActivityIndicatorsAria': 'הצגת סימן התקדמות מונפש בהפעלות שרצות',
-  'settings.openchamber.visual.field.animatedActivityIndicatorsInfo': 'הפעלות שרצות מציגות סימן התקדמות קטן שמתמלא שוב ושוב במקום סמל המצב הקבוע. בזמן שהסוכן עובד, טקסט המצב החי בשיחה מנצנץ ומציג כמה זמן נמשך התור. ההנפשות מתעדכנות עד 20 פעמים בשנייה וצורכות יותר אנרגיה מרכיבים קבועים. הן פועלות גם כשהאפשרות Reduce Motion מופעלת.',
+  'settings.openchamber.visual.field.animatedActivityIndicatorsInfo': 'בהפעלות פעילות ובפעולות פרויקט שמתבצעות מוצגים סמלי מצב מונפשים. בזמן שהסוכן עובד, טקסט המצב החי בשיחה מנצנץ. ההנפשות נעות ברציפות וצורכות יותר אנרגיה מרכיבים קבועים. הן פועלות גם כשהאפשרות Reduce Motion מופעלת.',
   'settings.openchamber.visual.section.messageAppearance': 'מראה ההודעות',
   'settings.openchamber.visual.section.composer': 'תיבת הכתיבה',
   'settings.openchamber.visual.section.userMessageRendering': 'הצגת הודעות משתמש',
@@ -2614,6 +2616,9 @@ export const settingsDict = {
   'settings.openchamber.visual.field.chatFontSize': 'גודל גופן הצ׳אט',
   'settings.openchamber.visual.field.chatFontSizePercentageAria': 'אחוז גודל גופן הצ׳אט',
   'settings.openchamber.visual.actions.resetChatFontSizeAria': 'איפוס גודל גופן הצ׳אט',
+  'settings.openchamber.visual.field.chatLineHeight': 'גובה השורה בצ׳אט',
+  'settings.openchamber.visual.field.chatLineHeightPercentageAria': 'אחוז גובה השורה בצ׳אט',
+  'settings.openchamber.visual.actions.resetChatLineHeightAria': 'איפוס גובה השורה בצ׳אט',
   'settings.openchamber.visual.field.terminalFontSize': 'גודל גופן המסוף',
   'settings.openchamber.visual.field.terminalShell': 'מעטפת המסוף',
   'settings.openchamber.visual.field.terminalShellAria': 'בחירת מעטפת המסוף',
@@ -3050,4 +3055,5 @@ export const settingsDict = {
   ...desktopServerSettingsI18n.he,
   ...mobileAppSettingsI18n.he,
   'settings.openchamber.keyboardShortcuts.action.search_prompt_history.label': "חיפוש בהיסטוריית ההנחיות",
+  ...sessionTitleModelSettingsI18n.he,
 } as const;

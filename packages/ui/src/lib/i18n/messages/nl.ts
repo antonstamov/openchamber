@@ -96,6 +96,7 @@ import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
 import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
 import { chatExchangeI18n } from './chat-exchange.i18n';
+import { pinnedRowI18n } from './pinned-row.i18n';
 import { integrateConflictI18n } from './integrate-conflict.i18n';
 import { workflowsI18n } from './workflows.i18n';
 import { workflowsPanelI18n } from './workflows-panel.i18n';
@@ -335,6 +336,7 @@ export const dict: LocaleDictionary = {
   ...markdownGithubI18n['nl'],
   ...autocompleteScopeI18n['nl'],
   ...chatExchangeI18n['nl'],
+  ...pinnedRowI18n['nl'],
   ...integrateConflictI18n['nl'],
   ...workflowsI18n['nl'],
   ...workflowsPanelI18n['nl'],
@@ -1287,6 +1289,7 @@ export const dict: LocaleDictionary = {
   'gitView.history.renderDiffAnyway': 'Toch weergeven',
   'gitView.history.title': 'Geschiedenis',
   'gitView.history.refresh': 'Vernieuwen',
+  'gitView.list.title': 'Lijst',
   'gitView.graph.title': 'Grafiek',
   'gitView.integrate.checking': 'Controleren…',
   'gitView.integrate.cherryPickAbortedToast': 'Cherry-pick afgebroken',
@@ -3926,24 +3929,6 @@ export const dict: LocaleDictionary = {
   'chat.workStatus.pinned.unpin': 'Vastzetting opheffen',
   'chat.workStatus.pinned.reveal': 'Naar het bericht',
   'chat.workStatus.pinned.unpinFailed': 'Kan de vastzetting niet opheffen',
-  'chat.workStatus.section.openDecisions': 'Openstaande beslissingen',
-  'chat.workStatus.openDecisions.untitledBlock': 'Keuzes in een antwoord',
-  'chat.workStatus.openDecisions.untitledPage': 'Pagina',
-  'chat.workStatus.openDecisions.locating': 'Pagina, wordt gezocht…',
-  'chat.workStatus.openDecisions.hiddenByRevert': 'Verborgen door een terugdraaiing',
-  'chat.workStatus.openDecisions.notFound': 'Niet gevonden in deze sessie',
-  'chat.workStatus.openDecisions.scanning': 'Berichten worden gelezen…',
-  'chat.workStatus.openDecisions.rechecking': 'Opnieuw controleren…',
-  'chat.workStatus.openDecisions.checking': 'Sommige antwoorden worden nog gecontroleerd',
-  'chat.workStatus.openDecisions.unknown': 'Sommige antwoorden konden niet worden gecontroleerd',
-  'chat.workStatus.openDecisions.error': 'De berichten konden niet worden gelezen',
-  'chat.workStatus.openDecisions.retry': 'Opnieuw proberen',
-  'chat.workStatus.openDecisions.incomplete': 'Oudere berichten nog niet gecontroleerd',
-  'chat.workStatus.openDecisions.checkOlder': 'Oudere controleren',
-  'chat.workStatus.openDecisions.pagesLoading': 'Openstaande pagina’s worden geladen',
-  'chat.workStatus.openDecisions.pagesFailed': 'De openstaande pagina’s konden niet worden gelezen',
-  'chat.workStatus.openDecisions.pagesUnavailable': 'Pagina’s zijn hier niet beschikbaar',
-  'chat.workStatus.openDecisions.none': 'Geen openstaande beslissingen',
   'chat.workStatus.action.openContext': 'Contextpaneel openen',
   'chat.workStatus.section.linkedIssues': 'Gekoppeld',
   'chat.workStatus.linkedIssues.openOnProvider': '{reference} openen op {provider}',

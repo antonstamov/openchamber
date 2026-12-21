@@ -13,6 +13,7 @@ import { firstPartyIntegrationsI18n } from './first-party-integrations.i18n';
 import { thirdPartyIntegrationI18n } from './third-party-integrations.i18n';
 import { extensionCatalogI18n } from './extension-catalog.i18n';
 import { extensionPowersI18n } from './extension-powers.i18n';
+import { sessionTitleModelSettingsI18n } from './session-title-model-settings.i18n';
 export const settingsDict = {
   'settings.openchamber.visual.field.attachmentSaveMode': 'Save attachments as files',
   'settings.openchamber.visual.field.attachmentSaveMode.none': "Don't save",
@@ -1530,6 +1531,7 @@ export const settingsDict = {
   'settings.openchamber.keyboardShortcuts.action.toggle_context_panel_expanded.label': 'Expand or collapse panel',
   'settings.openchamber.keyboardShortcuts.action.add_selection_to_chat.label': 'Add selection to chat',
   'settings.openchamber.keyboardShortcuts.action.toggle_sidebar.label': 'Toggle sidebar',
+  'settings.openchamber.keyboardShortcuts.action.toggle_work_status.label': 'Toggle work status panel',
     'settings.openchamber.keyboardShortcuts.action.switch_session_tab.label': 'Switch session tab',
   'settings.openchamber.keyboardShortcuts.action.switch_session_tab.suffix': ' + 1…9',
   'settings.openchamber.keyboardShortcuts.action.switch_context_surface.label': 'Switch context panel surface',
@@ -2593,7 +2595,7 @@ export const settingsDict = {
   'settings.openchamber.visual.section.reasoning': 'Reasoning',
   'settings.openchamber.visual.field.animatedActivityIndicators': 'Animated running indicators',
   'settings.openchamber.visual.field.animatedActivityIndicatorsAria': 'Show a moving progress mark on running sessions',
-  'settings.openchamber.visual.field.animatedActivityIndicatorsInfo': 'Running sessions show a small progress mark that keeps filling instead of their static status icon. While the agent works, the live status text in the chat shimmers and shows how long the turn has taken. These animations update up to 20 times per second and use more energy than static ones. They play even when Reduce Motion is enabled.',
+  'settings.openchamber.visual.field.animatedActivityIndicatorsInfo': 'Active sessions and project actions show animated status icons. While the agent works, the live status text in the chat shimmers. These animations move continuously and use more energy than static ones. They play even when Reduce Motion is enabled.',
   'settings.openchamber.visual.section.messageAppearance': 'Message appearance',
   'settings.openchamber.visual.section.composer': 'Composer',
   'settings.openchamber.visual.section.userMessageRendering': 'User message rendering',
@@ -2643,6 +2645,9 @@ export const settingsDict = {
   'settings.openchamber.visual.field.chatFontSize': 'Chat font size',
   'settings.openchamber.visual.field.chatFontSizePercentageAria': 'Chat font size percentage',
   'settings.openchamber.visual.actions.resetChatFontSizeAria': 'Reset chat font size',
+  'settings.openchamber.visual.field.chatLineHeight': 'Chat line height',
+  'settings.openchamber.visual.field.chatLineHeightPercentageAria': 'Chat line height percentage',
+  'settings.openchamber.visual.actions.resetChatLineHeightAria': 'Reset chat line height',
   'settings.openchamber.visual.field.terminalFontSize': 'Terminal font size',
   'settings.openchamber.visual.field.terminalShell': 'Terminal shell',
   'settings.openchamber.visual.field.terminalShellAria': 'Select terminal shell',
@@ -3070,4 +3075,5 @@ export const settingsDict = {
   'settings.agents.sidebar.toast.enableFailed': 'Couldn\'t enable the agent: its config file could not be written',
   'settings.openchamber.keyboardShortcuts.action.search_prompt_history.label': "Search prompt history",
 
+  ...sessionTitleModelSettingsI18n.en,
 } as const;

@@ -13,6 +13,7 @@ import { firstPartyIntegrationsI18n } from './first-party-integrations.i18n';
 import { thirdPartyIntegrationI18n } from './third-party-integrations.i18n';
 import { extensionCatalogI18n } from './extension-catalog.i18n';
 import { extensionPowersI18n } from './extension-powers.i18n';
+import { sessionTitleModelSettingsI18n } from './session-title-model-settings.i18n';
 export const settingsDict = {
   'settings.openchamber.visual.field.attachmentSaveMode': 'Gardar anexos como ficheiros',
   'settings.openchamber.visual.field.attachmentSaveMode.none': 'Non gardar',
@@ -1497,6 +1498,7 @@ export const settingsDict = {
   "settings.openchamber.keyboardShortcuts.action.toggle_context_panel_expanded.label": "Expandir ou contraer o panel",
   "settings.openchamber.keyboardShortcuts.action.add_selection_to_chat.label": "Engadir a selección ao chat",
   "settings.openchamber.keyboardShortcuts.action.toggle_sidebar.label": "Amosar ou ocultar a barra lateral",
+  "settings.openchamber.keyboardShortcuts.action.toggle_work_status.label": "Amosar ou ocultar o panel de estado do traballo",
   "settings.openchamber.keyboardShortcuts.action.switch_session_tab.label": "Cambiar de lapela de sesión",
   "settings.openchamber.keyboardShortcuts.action.switch_session_tab.suffix": " + 1…9",
   "settings.openchamber.keyboardShortcuts.action.switch_context_surface.label": "Cambiar a superficie do panel de contexto",
@@ -2533,7 +2535,7 @@ export const settingsDict = {
   "settings.openchamber.visual.section.reasoning": "Razoamento",
   "settings.openchamber.visual.field.animatedActivityIndicators": "Indicadores de actividade animados",
   "settings.openchamber.visual.field.animatedActivityIndicatorsAria": "Amosar unha marca de progreso animada nas sesións en execución",
-  "settings.openchamber.visual.field.animatedActivityIndicatorsInfo": "As sesións en execución amosan unha pequena marca de progreso que se vai enchendo en lugar da súa icona de estado estática. Mentres o axente traballa, o texto de estado en directo do chat brilla e amosa canto dura a quenda. Estas animacións actualízanse ata 20 veces por segundo e consomen máis enerxía que as estáticas. Reprodúcense mesmo con Reducir movemento activado.",
+  "settings.openchamber.visual.field.animatedActivityIndicatorsInfo": "As sesións e as accións de proxecto en curso amosan iconas de estado animadas. Mentres o axente traballa, o texto de estado en directo do chat brilla. Estas animacións móvense sen parar e consomen máis enerxía que as estáticas. Reprodúcense mesmo con Reducir movemento activado.",
   "settings.openchamber.visual.section.messageAppearance": "Aparencia das mensaxes",
   "settings.openchamber.visual.section.composer": "Compositor",
   "settings.openchamber.visual.section.userMessageRendering": "Renderizado das mensaxes do usuario",
@@ -2583,6 +2585,9 @@ export const settingsDict = {
   "settings.openchamber.visual.field.chatFontSize": "Tamaño da fonte do chat",
   "settings.openchamber.visual.field.chatFontSizePercentageAria": "Porcentaxe do tamaño da fonte do chat",
   "settings.openchamber.visual.actions.resetChatFontSizeAria": "Restablecer o tamaño da fonte do chat",
+  "settings.openchamber.visual.field.chatLineHeight": "Interliñado do chat",
+  "settings.openchamber.visual.field.chatLineHeightPercentageAria": "Porcentaxe do interliñado do chat",
+  "settings.openchamber.visual.actions.resetChatLineHeightAria": "Restablecer o interliñado do chat",
   "settings.openchamber.visual.field.terminalFontSize": "Tamaño da fonte do terminal",
   "settings.openchamber.visual.field.terminalShell": "Shell do terminal",
   "settings.openchamber.visual.field.terminalShellAria": "Seleccionar o shell do terminal",
@@ -3063,4 +3068,5 @@ export const settingsDict = {
   "settings.agents.sidebar.toast.disableFailed": "Non se puido desactivar o axente: non se puido escribir o seu ficheiro de configuración",
   "settings.agents.sidebar.toast.enableFailed": "Non se puido activar o axente: non se puido escribir o seu ficheiro de configuración",
   "settings.openchamber.keyboardShortcuts.action.search_prompt_history.label": "Buscar no historial de prompts",
+  ...sessionTitleModelSettingsI18n.gl,
 } as const;

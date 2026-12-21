@@ -96,6 +96,7 @@ import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
 import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
 import { chatExchangeI18n } from './chat-exchange.i18n';
+import { pinnedRowI18n } from './pinned-row.i18n';
 import { integrateConflictI18n } from './integrate-conflict.i18n';
 import { workflowsI18n } from './workflows.i18n';
 import { workflowsPanelI18n } from './workflows-panel.i18n';
@@ -335,6 +336,7 @@ export const dict: Record<I18nKey, string> = {
   ...markdownGithubI18n['zh-TW'],
   ...autocompleteScopeI18n['zh-TW'],
   ...chatExchangeI18n['zh-TW'],
+  ...pinnedRowI18n['zh-TW'],
   ...integrateConflictI18n['zh-TW'],
   ...workflowsI18n['zh-TW'],
   ...workflowsPanelI18n['zh-TW'],
@@ -1311,6 +1313,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.history.renderDiffAnyway': '仍然渲染',
   'gitView.history.title': '歷史紀錄',
   'gitView.history.refresh': '重新整理',
+  'gitView.list.title': '清單',
   'gitView.graph.title': '圖譜',
   'gitView.integrate.checking': '檢查中…',
   'gitView.integrate.cherryPickAbortedToast': '已中止 cherry-pick',
@@ -3925,24 +3928,6 @@ export const dict: Record<I18nKey, string> = {
   'chat.workStatus.pinned.unpin': '取消釘選訊息',
   'chat.workStatus.pinned.reveal': '跳至訊息',
   'chat.workStatus.pinned.unpinFailed': '無法取消釘選訊息',
-  'chat.workStatus.section.openDecisions': '待處理的決定',
-  'chat.workStatus.openDecisions.untitledBlock': '回覆中的選項',
-  'chat.workStatus.openDecisions.untitledPage': '頁面',
-  'chat.workStatus.openDecisions.locating': '頁面，尋找中…',
-  'chat.workStatus.openDecisions.hiddenByRevert': '已被還原隱藏',
-  'chat.workStatus.openDecisions.notFound': '在此工作階段中找不到',
-  'chat.workStatus.openDecisions.scanning': '正在讀取訊息…',
-  'chat.workStatus.openDecisions.rechecking': '正在重新檢查…',
-  'chat.workStatus.openDecisions.checking': '仍在檢查部分回覆',
-  'chat.workStatus.openDecisions.unknown': '部分回覆無法檢查',
-  'chat.workStatus.openDecisions.error': '無法讀取訊息',
-  'chat.workStatus.openDecisions.retry': '重試',
-  'chat.workStatus.openDecisions.incomplete': '較早的訊息尚未檢查',
-  'chat.workStatus.openDecisions.checkOlder': '檢查更早的訊息',
-  'chat.workStatus.openDecisions.pagesLoading': '正在載入開啟的頁面',
-  'chat.workStatus.openDecisions.pagesFailed': '無法讀取開啟的頁面',
-  'chat.workStatus.openDecisions.pagesUnavailable': '此處無法使用頁面',
-  'chat.workStatus.openDecisions.none': '沒有待處理的決定',
   'chat.workStatus.action.openContext': '開啟上下文面板',
   'chat.workStatus.section.linkedIssues': '已關聯',
   'chat.workStatus.linkedIssues.openOnProvider': '在 {provider} 上開啟 {reference}',

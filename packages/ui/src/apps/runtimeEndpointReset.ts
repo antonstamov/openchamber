@@ -12,6 +12,7 @@ import { disposeTerminalInputTransport } from '@/lib/terminalApi';
 import { useConfigStore } from '@/stores/useConfigStore';
 import { useProjectsStore } from '@/stores/useProjectsStore';
 import { useProjectContextStore } from '@/stores/useProjectContextStore';
+import { resetSessionKnowledge } from '@/stores/useSessionKnowledgeStore';
 import { useGlobalSessionsStore } from '@/stores/useGlobalSessionsStore';
 import { useAutoReviewStore } from '@/stores/useAutoReviewStore';
 import { resetPrWatchesForRuntimeSwitch } from '@/sync/pr-watch';
@@ -63,6 +64,7 @@ import { useSessionMultiSelectStore } from '@/stores/useSessionMultiSelectStore'
 export const reconnectAppForTransportSwitch = (): void => {
   disposeTerminalInputTransport();
   opencodeClient.reconnectToRuntimeBaseUrl();
+  useSnippetsStore.getState().invalidateRegistry();
   resetStreamingState();
 };
 
@@ -85,6 +87,7 @@ export const resetAppForRuntimeEndpointChange = (detail: RuntimeEndpointChangedD
   });
   useProjectsStore.getState().resetForRuntimeSwitch();
   useProjectContextStore.getState().reset();
+  resetSessionKnowledge();
   useGlobalSessionsStore.getState().resetForRuntimeSwitch();
   useSpacesStore.getState().resetForRuntimeSwitch();
   useNodesStore.getState().resetForRuntimeSwitch(detail.runtimeKey);
@@ -94,7 +97,12 @@ export const resetAppForRuntimeEndpointChange = (detail: RuntimeEndpointChangedD
   useMultiRunStore.getState().resetForRuntimeSwitch();
   useSessionMultiSelectStore.getState().disable();
   useCommandsStore.getState().resetForRuntimeSwitch();
-  useSnippetsStore.getState().resetForRuntimeSwitch();
+  if (detail.runtimeKey !== detail.previousRuntimeKey) {
+    useSnippetsStore.getState().resetForRuntimeSwitch();
+  } else {
+    useSnippetsStore.getState().invalidateRegistry();
+    useSnippetsStore.setState({ isLoading: false });
+  }
   useMcpConfigStore.getState().resetForRuntimeSwitch();
   useAgentsStore.getState().resetForRuntimeSwitch();
   replaceGlobalSessionStatusById(new Map());

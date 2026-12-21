@@ -13,6 +13,7 @@ import { firstPartyIntegrationsI18n } from './first-party-integrations.i18n';
 import { thirdPartyIntegrationI18n } from './third-party-integrations.i18n';
 import { extensionCatalogI18n } from './extension-catalog.i18n';
 import { extensionPowersI18n } from './extension-powers.i18n';
+import { sessionTitleModelSettingsI18n } from './session-title-model-settings.i18n';
 export const settingsDict = {
   'settings.openchamber.visual.field.attachmentSaveMode': 'Bijlagen als bestanden opslaan',
   'settings.openchamber.visual.field.attachmentSaveMode.none': 'Niet opslaan',
@@ -1531,6 +1532,7 @@ export const settingsDict = {
   'settings.openchamber.keyboardShortcuts.action.toggle_context_panel_expanded.label': 'Paneel uit- of inklappen',
   'settings.openchamber.keyboardShortcuts.action.add_selection_to_chat.label': 'Selectie aan chat toevoegen',
   'settings.openchamber.keyboardShortcuts.action.toggle_sidebar.label': 'Zijbalk in-/uitschakelen',
+  'settings.openchamber.keyboardShortcuts.action.toggle_work_status.label': 'Werkstatuspaneel in-/uitschakelen',
     'settings.openchamber.keyboardShortcuts.action.switch_session_tab.label': 'Sessietabblad wisselen',
   'settings.openchamber.keyboardShortcuts.action.switch_session_tab.suffix': ' + 1…9',
   'settings.openchamber.keyboardShortcuts.action.switch_context_surface.label': 'Contextpaneel wisselen',
@@ -2566,7 +2568,7 @@ export const settingsDict = {
   'settings.openchamber.visual.section.reasoning': 'Redenering',
   'settings.openchamber.visual.field.animatedActivityIndicators': 'Geanimeerde activiteitsindicatoren',
   'settings.openchamber.visual.field.animatedActivityIndicatorsAria': 'Toon een geanimeerd voortgangsteken op actieve sessies',
-  'settings.openchamber.visual.field.animatedActivityIndicatorsInfo': 'Actieve sessies tonen een klein voortgangsteken dat zich steeds opnieuw vult in plaats van hun statische statuspictogram. Terwijl de agent werkt, glinstert de live statustekst in de chat en toont die hoelang de beurt al duurt. Deze animaties worden tot 20 keer per seconde bijgewerkt en verbruiken meer energie dan statische weergaven. Ze spelen ook af als Beweging verminderen is ingeschakeld.',
+  'settings.openchamber.visual.field.animatedActivityIndicatorsInfo': 'Actieve sessies en lopende projectacties hebben bewegende statuspictogrammen. Terwijl de agent werkt, glinstert de live statustekst in de chat. Deze animaties bewegen doorlopend en verbruiken meer energie dan statische weergaven. Ze spelen ook af als Beweging verminderen is ingeschakeld.',
   'settings.openchamber.visual.section.messageAppearance': 'Berichtweergave',
   'settings.openchamber.visual.section.composer': 'Invoerveld',
   'settings.openchamber.visual.section.userMessageRendering': 'Weergave van gebruikersberichten',
@@ -2616,6 +2618,9 @@ export const settingsDict = {
   'settings.openchamber.visual.field.chatFontSize': 'Lettergrootte van de chat',
   'settings.openchamber.visual.field.chatFontSizePercentageAria': 'Lettergrootte van de chat in procenten',
   'settings.openchamber.visual.actions.resetChatFontSizeAria': 'Lettergrootte van de chat herstellen',
+  'settings.openchamber.visual.field.chatLineHeight': 'Regelhoogte van de chat',
+  'settings.openchamber.visual.field.chatLineHeightPercentageAria': 'Regelhoogte van de chat in procenten',
+  'settings.openchamber.visual.actions.resetChatLineHeightAria': 'Regelhoogte van de chat herstellen',
   'settings.openchamber.visual.field.terminalFontSize': 'Lettergrootte van de terminal',
   'settings.openchamber.visual.field.terminalShell': 'Terminalshell',
   'settings.openchamber.visual.field.terminalShellAria': 'Kies de terminalshell',
@@ -3070,4 +3075,5 @@ export const settingsDict = {
   'settings.agents.sidebar.toast.enableFailed': 'De agent kon niet worden ingeschakeld: het configuratiebestand kon niet worden geschreven',
   'settings.openchamber.keyboardShortcuts.action.search_prompt_history.label': "Promptgeschiedenis doorzoeken",
 
+  ...sessionTitleModelSettingsI18n.nl,
 } as const;

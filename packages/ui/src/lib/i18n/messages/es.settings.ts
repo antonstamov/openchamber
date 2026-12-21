@@ -13,6 +13,7 @@ import { firstPartyIntegrationsI18n } from './first-party-integrations.i18n';
 import { thirdPartyIntegrationI18n } from './third-party-integrations.i18n';
 import { extensionCatalogI18n } from './extension-catalog.i18n';
 import { extensionPowersI18n } from './extension-powers.i18n';
+import { sessionTitleModelSettingsI18n } from './session-title-model-settings.i18n';
 export const settingsDict = {
   'settings.openchamber.visual.field.attachmentSaveMode': 'Guardar adjuntos como archivos',
   'settings.openchamber.visual.field.attachmentSaveMode.none': 'No guardar',
@@ -1498,6 +1499,7 @@ export const settingsDict = {
   "settings.openchamber.keyboardShortcuts.action.toggle_context_panel_expanded.label": "Expandir o contraer panel",
   "settings.openchamber.keyboardShortcuts.action.add_selection_to_chat.label": "Agregar selección al chat",
   "settings.openchamber.keyboardShortcuts.action.toggle_sidebar.label": "Mostrar u ocultar barra lateral",
+  "settings.openchamber.keyboardShortcuts.action.toggle_work_status.label": "Mostrar u ocultar el panel de estado del trabajo",
     "settings.openchamber.keyboardShortcuts.action.switch_session_tab.label": "Cambiar pestaña de sesión",
   "settings.openchamber.keyboardShortcuts.action.switch_session_tab.suffix": " + 1…9",
   "settings.openchamber.keyboardShortcuts.action.switch_context_surface.label": "Cambiar superficie del panel de contexto",
@@ -2543,7 +2545,7 @@ export const settingsDict = {
   "settings.openchamber.visual.section.reasoning": "Razonamiento",
   "settings.openchamber.visual.field.animatedActivityIndicators": "Indicadores de actividad animados",
   "settings.openchamber.visual.field.animatedActivityIndicatorsAria": "Mostrar una marca de progreso animada en las sesiones en ejecución",
-  "settings.openchamber.visual.field.animatedActivityIndicatorsInfo": "Las sesiones en ejecución muestran una pequeña marca de progreso que se va llenando en lugar de su icono de estado estático. Mientras el agente trabaja, el texto de estado en vivo del chat brilla y muestra cuánto dura el turno. Estas animaciones se actualizan hasta 20 veces por segundo y consumen más energía que las estáticas. Se reproducen incluso con Reducir movimiento activado.",
+  "settings.openchamber.visual.field.animatedActivityIndicatorsInfo": "Las sesiones y las acciones de proyecto en curso muestran iconos de estado animados. Mientras el agente trabaja, el texto de estado en vivo del chat brilla. Estas animaciones se mueven sin parar y consumen más energía que las estáticas. Se reproducen incluso con Reducir movimiento activado.",
   "settings.openchamber.visual.section.messageAppearance": "Apariencia de los mensajes",
   "settings.openchamber.visual.section.composer": "Compositor",
   "settings.openchamber.visual.section.userMessageRendering": "Renderizado de mensajes del usuario",
@@ -2593,6 +2595,9 @@ export const settingsDict = {
   "settings.openchamber.visual.field.chatFontSize": "Tamaño de fuente del chat",
   "settings.openchamber.visual.field.chatFontSizePercentageAria": "Porcentaje del tamaño de fuente del chat",
   "settings.openchamber.visual.actions.resetChatFontSizeAria": "Restablecer tamaño de fuente del chat",
+  "settings.openchamber.visual.field.chatLineHeight": "Interlineado del chat",
+  "settings.openchamber.visual.field.chatLineHeightPercentageAria": "Porcentaje de interlineado del chat",
+  "settings.openchamber.visual.actions.resetChatLineHeightAria": "Restablecer interlineado del chat",
   "settings.openchamber.visual.field.terminalFontSize": "Tamaño de fuente del terminal",
   "settings.openchamber.visual.field.terminalShell": "Shell del terminal",
   "settings.openchamber.visual.field.terminalShellAria": "Seleccionar shell del terminal",
@@ -3080,4 +3085,5 @@ export const settingsDict = {
   'settings.agents.sidebar.toast.enableFailed': 'No se pudo activar el agente: no se pudo escribir su archivo de configuración',
   'settings.openchamber.keyboardShortcuts.action.search_prompt_history.label': "Buscar en el historial de indicaciones",
 
+  ...sessionTitleModelSettingsI18n.es,
 } as const;

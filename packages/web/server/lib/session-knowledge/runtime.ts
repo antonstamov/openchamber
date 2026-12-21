@@ -108,7 +108,7 @@ export const WAIT_GUIDANCE = 'Code Mode: JSON.parse openchamber results, check o
 
 export const DISPATCH_GUIDANCE = 'Small tasks: subagent tool. New chat for user interaction: session.create without ownWork. Delegate for your own result (even if user requested): nested ownership only from session.create with ownWork: true.'
   + ' Find existing sessions by title via session.list. For a result from session.send or session.fork, pass returnResult: true with the prompt.'
-  + ' Background subagents and ownWork results wake you. Keep immediate delivery unless noisy (watch.start childIds, minutes; watch.read for detail). Many similar tasks or a standing team sharing resources: weigh pool.create within the approved models, verify pool.result evidence.';
+  + ' Background subagents and ownWork results wake you. Keep immediate delivery unless noisy (watch.start childIds, minutes; watch.read for detail). Many similar tasks or a standing group sharing resources: weigh squad.create within the approved models, verify squad.result evidence.';
 
 export const WAKE_REPLY_GUIDANCE = 'After a background or session wake, say in your final reply what changed since your last one and repeat outstanding questions, decisions and user steps. Do not recap earlier findings.';
 
@@ -393,17 +393,19 @@ export const createSessionKnowledgeRuntime = (dependencies: SessionKnowledgeDepe
 
     let notes: KnowledgeSummary['notes'] = [];
     let plans: KnowledgeSummary['plans'] = [];
-    try {
+    let unreadablePlans: string[] = [];
+    if (pins.notes.length > 0 || pins.plans.length > 0) {
       const context = await projectContextRuntime.readContext(projectId);
       const noteIds = new Set(pins.notes);
       const planIds = new Set(pins.plans);
       notes = (context.notes || []).filter((note) => noteIds.has(note.id))
-        .map((note) => ({ id: note.id, body: note.body }));
+        .map((note) => ({ id: note.id, body: note.body, origin: note.origin ?? null }));
       plans = (context.plans || []).filter((plan) => planIds.has(plan.id))
         .map((plan) => ({ id: plan.id, title: plan.title }));
-    } catch {
-      notes = [];
-      plans = [];
+      if (context.sharedPlansError) {
+        const readable = new Set(plans.map((plan) => plan.id));
+        unreadablePlans = pins.plans.filter((id) => !readable.has(id));
+      }
     }
 
     let memory = { global: 0, project: 0 };
@@ -422,12 +424,13 @@ export const createSessionKnowledgeRuntime = (dependencies: SessionKnowledgeDepe
       }
     }
 
-    return { notes, plans, memory };
+    const summary: KnowledgeSummary = { notes, plans, memory };
+    if (unreadablePlans.length > 0) summary.unreadablePlans = unreadablePlans;
+    return summary;
   };
 
   const collectSummaryForSession = async (sessionId: string, directory: string) => {
-    const session = await readStoredSession(sessionId).catch(() => null);
-    const pins = readPins(session);
+    const pins = readPins(readSessionMetadata ? await readStoredSession(sessionId) : null);
     const summary = await collectSummary(directory, pins);
     for (const copy of pins.copies ?? []) {
       if (copy.kind === 'note') summary.notes.push({ id: copy.id, body: copy.body });

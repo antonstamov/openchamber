@@ -13,6 +13,7 @@ import { firstPartyIntegrationsI18n } from './first-party-integrations.i18n';
 import { thirdPartyIntegrationI18n } from './third-party-integrations.i18n';
 import { extensionCatalogI18n } from './extension-catalog.i18n';
 import { extensionPowersI18n } from './extension-powers.i18n';
+import { sessionTitleModelSettingsI18n } from './session-title-model-settings.i18n';
 export const settingsDict = {
   'settings.openchamber.visual.field.attachmentSaveMode': 'Zapisuj załączniki jako pliki',
   'settings.openchamber.visual.field.attachmentSaveMode.none': 'Nie zapisuj',
@@ -1102,6 +1103,7 @@ export const settingsDict = {
   'settings.openchamber.keyboardShortcuts.action.next_project.label': 'Następny projekt',
   'settings.openchamber.keyboardShortcuts.action.add_selection_to_chat.label': 'Dodaj zaznaczenie do czatu',
   'settings.openchamber.keyboardShortcuts.action.toggle_sidebar.label': 'Przełącz pasek boczny',
+  'settings.openchamber.keyboardShortcuts.action.toggle_work_status.label': 'Przełącz panel stanu pracy',
   'settings.openchamber.keyboardShortcuts.action.toggle_terminal.label': 'Przełącz dokowanie terminala',
   'settings.openchamber.keyboardShortcuts.action.toggle_context_panel_expanded.label': 'Rozwiń lub zwiń panel',
   'settings.openchamber.keyboardShortcuts.actions.overwrite': 'Nadpisz',
@@ -1431,6 +1433,9 @@ export const settingsDict = {
   'settings.openchamber.visual.field.chatFontSize': 'Rozmiar czcionki czatu',
   'settings.openchamber.visual.field.chatFontSizePercentageAria': 'Rozmiar czcionki czatu w procentach',
   'settings.openchamber.visual.actions.resetChatFontSizeAria': 'Resetuj rozmiar czcionki czatu',
+  'settings.openchamber.visual.field.chatLineHeight': 'Wysokość linii czatu',
+  'settings.openchamber.visual.field.chatLineHeightPercentageAria': 'Wysokość linii czatu w procentach',
+  'settings.openchamber.visual.actions.resetChatLineHeightAria': 'Resetuj wysokość linii czatu',
   'settings.openchamber.visual.actions.resetInputBarOffsetAria': 'Zresetuj przesunięcie paska wpisywania',
   'settings.openchamber.visual.actions.resetInstallAppNameAria': 'Zresetuj nazwę aplikacji instalacyjnej',
   'settings.openchamber.visual.actions.resetInstallOrientationAria': 'Zresetuj orientację instalacji',
@@ -1698,7 +1703,7 @@ export const settingsDict = {
   'settings.openchamber.visual.section.reasoning': 'Rozumowanie',
   'settings.openchamber.visual.field.animatedActivityIndicators': 'Animowane wskaźniki aktywności',
   'settings.openchamber.visual.field.animatedActivityIndicatorsAria': 'Pokaż animowany znacznik postępu dla działających sesji',
-  'settings.openchamber.visual.field.animatedActivityIndicatorsInfo': 'Działające sesje pokazują mały, stale wypełniający się znacznik postępu zamiast statycznej ikony stanu. Gdy agent pracuje, tekst stanu na żywo w czacie mieni się i pokazuje, jak długo trwa tura. Te animacje odświeżają się do 20 razy na sekundę i zużywają więcej energii niż elementy statyczne. Działają nawet przy włączonym ograniczeniu ruchu.',
+  'settings.openchamber.visual.field.animatedActivityIndicatorsInfo': 'Aktywne sesje i trwające akcje projektu mają animowane ikony stanu. Gdy agent pracuje, tekst stanu na żywo w czacie mieni się. Te animacje poruszają się bez przerwy i zużywają więcej energii niż elementy statyczne. Działają nawet przy włączonym ograniczeniu ruchu.',
   'settings.openchamber.visual.section.messageAppearance': 'Wygląd wiadomości',
   'settings.openchamber.visual.section.composer': 'Pole wiadomości',
   'settings.openchamber.visual.section.spacingAndLayout': 'Odstępy i układ',
@@ -3081,4 +3086,5 @@ export const settingsDict = {
   'settings.agents.sidebar.toast.enableFailed': 'Nie udało się włączyć agenta: nie można zapisać jego pliku konfiguracji',
   'settings.openchamber.keyboardShortcuts.action.search_prompt_history.label': "Przeszukaj historię poleceń",
 
+  ...sessionTitleModelSettingsI18n.pl,
 };

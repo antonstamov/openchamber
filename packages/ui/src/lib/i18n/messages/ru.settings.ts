@@ -13,6 +13,7 @@ import { accountSettingsI18n } from './account-settings.i18n';
 import { accountMachinesI18n } from './account-machines.i18n';
 import { accountStorageI18n } from './account-storage.i18n';
 import { projectKnowledgeSettingsI18n } from './project-knowledge-settings.i18n';
+import { sessionTitleModelSettingsI18n } from './session-title-model-settings.i18n';
 export const settingsDict = {
   'settings.openchamber.sessionRetention.field.archivedDescription': 'Отсчитывает срок хранения от архивации. Просроченные сессии удаляются.',
   'settings.openchamber.sessionRetention.field.unarchivedArchiveDescription': 'Отсчитывает срок хранения от последней активности сессии. Просроченные сессии архивируются.',
@@ -1516,6 +1517,7 @@ export const settingsDict = {
   'settings.openchamber.keyboardShortcuts.action.restart_opencode.label': 'Перезапустить OpenCode',
   'settings.openchamber.keyboardShortcuts.action.toggle_chats_section.label': 'Показать раздел чатов',
   'settings.openchamber.keyboardShortcuts.action.toggle_pinned_section.label': 'Показать закреплённые',
+  'settings.openchamber.keyboardShortcuts.action.toggle_work_status.label': 'Переключить панель рабочего статуса',
   'settings.openchamber.keyboardShortcuts.action.toggle_work_section.label': 'Показать в рабочем разделе',
   'settings.openchamber.keyboardShortcuts.action.toggle_detailed_rows.label': 'Подробные строки',
   'settings.openchamber.keyboardShortcuts.action.toggle_list_grouping.label': 'Сессии',
@@ -2473,7 +2475,7 @@ export const settingsDict = {
   'settings.openchamber.visual.section.reasoning': 'Рассуждения',
   'settings.openchamber.visual.field.animatedActivityIndicators': 'Анимированные индикаторы активности',
   'settings.openchamber.visual.field.animatedActivityIndicatorsAria': 'Показывать анимированный спиннер на работающих сессиях',
-  'settings.openchamber.visual.field.animatedActivityIndicatorsInfo': 'Работающие сессии показывают спиннер вместо статичного значка статуса. Спиннер обновляется 4 раза в секунду и тратит больше энергии, чем значок. Анимация проигрывается, даже если включено уменьшение движения.',
+  'settings.openchamber.visual.field.animatedActivityIndicatorsInfo': 'Активные сессии и действия проектов показывают анимированные значки статуса. Пока агент работает, живой текст статуса в чате переливается. Эти анимации движутся непрерывно и тратят больше энергии, чем статичные. Они проигрываются, даже если включено уменьшение движения.',
   'settings.openchamber.visual.section.messageAppearance': 'Вид сообщений',
   'settings.openchamber.visual.section.composer': 'Поле ввода',
   'settings.openchamber.visual.section.userMessageRendering': 'Отображение сообщений пользователя',
@@ -2524,6 +2526,9 @@ export const settingsDict = {
   'settings.openchamber.visual.field.chatFontSize': 'Размер шрифта чата',
   'settings.openchamber.visual.field.chatFontSizePercentageAria': 'Размер шрифта чата в процентах',
   'settings.openchamber.visual.actions.resetChatFontSizeAria': 'Сбросить размер шрифта чата',
+  'settings.openchamber.visual.field.chatLineHeight': 'Высота строки чата',
+  'settings.openchamber.visual.field.chatLineHeightPercentageAria': 'Высота строки чата в процентах',
+  'settings.openchamber.visual.actions.resetChatLineHeightAria': 'Сбросить высоту строки чата',
   'settings.openchamber.visual.field.terminalFontSize': 'Размер шрифта терминала',
   'settings.openchamber.visual.field.terminalShell': 'Оболочка терминала',
   'settings.openchamber.visual.field.terminalShellAria': 'Выбрать оболочку терминала',
@@ -3070,4 +3075,5 @@ export const settingsDict = {
   'settings.notifications.page.events.subagentErrorsLabel': 'Ошибки субагентов',
   'settings.notifications.page.events.subagentErrorsAria': 'Ошибки субагентов',
   'settings.notifications.page.template.machineNameInfo': '{machine_name} — имя машины, на которой выполняется сессия, как оно показано в боковой панели. Для сессий на этом компьютере оно пустое.',
+  ...sessionTitleModelSettingsI18n.ru,
 } as const;

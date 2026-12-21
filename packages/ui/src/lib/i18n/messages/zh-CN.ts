@@ -96,6 +96,7 @@ import { markdownOutlineI18n } from './markdown-outline.i18n';
 import { markdownGithubI18n } from './markdown-github.i18n';
 import { autocompleteScopeI18n } from './autocomplete-scope.i18n';
 import { chatExchangeI18n } from './chat-exchange.i18n';
+import { pinnedRowI18n } from './pinned-row.i18n';
 import { integrateConflictI18n } from './integrate-conflict.i18n';
 import { workflowsI18n } from './workflows.i18n';
 import { workflowsPanelI18n } from './workflows-panel.i18n';
@@ -335,6 +336,7 @@ export const dict: Record<I18nKey, string> = {
   ...markdownGithubI18n['zh-CN'],
   ...autocompleteScopeI18n['zh-CN'],
   ...chatExchangeI18n['zh-CN'],
+  ...pinnedRowI18n['zh-CN'],
   ...integrateConflictI18n['zh-CN'],
   ...workflowsI18n['zh-CN'],
   ...workflowsPanelI18n['zh-CN'],
@@ -1292,6 +1294,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.history.renderDiffAnyway': '仍然渲染',
   'gitView.history.title': '历史',
   'gitView.history.refresh': '刷新',
+  'gitView.list.title': '列表',
   'gitView.graph.title': '图谱',
   'gitView.integrate.checking': '检查中…',
   'gitView.integrate.cherryPickAbortedToast': '已中止 cherry-pick',
@@ -3926,24 +3929,6 @@ export const dict: Record<I18nKey, string> = {
   'chat.workStatus.pinned.unpin': '取消固定消息',
   'chat.workStatus.pinned.reveal': '跳转到消息',
   'chat.workStatus.pinned.unpinFailed': '无法取消固定消息',
-  'chat.workStatus.section.openDecisions': '待处理的决定',
-  'chat.workStatus.openDecisions.untitledBlock': '回复中的选项',
-  'chat.workStatus.openDecisions.untitledPage': '页面',
-  'chat.workStatus.openDecisions.locating': '页面，查找中…',
-  'chat.workStatus.openDecisions.hiddenByRevert': '已被回退隐藏',
-  'chat.workStatus.openDecisions.notFound': '在此会话中未找到',
-  'chat.workStatus.openDecisions.scanning': '正在读取消息…',
-  'chat.workStatus.openDecisions.rechecking': '正在重新检查…',
-  'chat.workStatus.openDecisions.checking': '仍在检查部分回复',
-  'chat.workStatus.openDecisions.unknown': '部分回复无法检查',
-  'chat.workStatus.openDecisions.error': '无法读取消息',
-  'chat.workStatus.openDecisions.retry': '重试',
-  'chat.workStatus.openDecisions.incomplete': '较早的消息尚未检查',
-  'chat.workStatus.openDecisions.checkOlder': '检查更早的消息',
-  'chat.workStatus.openDecisions.pagesLoading': '正在加载打开的页面',
-  'chat.workStatus.openDecisions.pagesFailed': '无法读取打开的页面',
-  'chat.workStatus.openDecisions.pagesUnavailable': '此处不支持页面',
-  'chat.workStatus.openDecisions.none': '没有待处理的决定',
   'chat.workStatus.action.openContext': '打开上下文面板',
   'chat.workStatus.section.linkedIssues': '已关联',
   'chat.workStatus.linkedIssues.openOnProvider': '在 {provider} 上打开 {reference}',

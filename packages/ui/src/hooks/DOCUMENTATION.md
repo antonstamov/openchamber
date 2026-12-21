@@ -48,7 +48,7 @@ A hook here owns the lifetime of what it subscribes to. Mechanics that another m
 
 ### Live readouts
 
-- One shared clock drives every live readout and waiting indicator. It ticks every 50 ms and tells each subscriber at its own rate: counters and blinks every second, spinners every 250 ms, the sidebar busy mark (`ProgressGlyph`) every 100 ms, and the shimmering status text every tick. The timer runs at the greatest common divisor of the rates subscribed, so a page with only a counter or a blink draws one frame a second, a page with a spinner draws four, and a page with no indicator draws none. Code outside React joins with `subscribeDurationTicker` (every second, as the native transcript rows do) or `subscribeClockTick` (every tick, with the current time).
+- One clock drives counters and blinks every second and spinners every 250 ms. It runs at the fastest subscribed rate and stops with the last subscriber. Native transcript rows join with `subscribeDurationTicker` every second. The progress glyph and shimmer need no subscription.
 
 ### Chat timeline scroll
 
@@ -56,6 +56,41 @@ A hook here owns the lifetime of what it subscribes to. Mechanics that another m
 - Opting out of automatic movement follows real gestures (wheel, touchmove, pointerdown, key, frame scroll, row expand), not inferred intent from scroll positions. Each gesture bumps a generation counter; in-flight automatic movement compares its captured generation and aborts when they differ. There are no guard, settle or entry-stick timers.
 - A remembered reading position is captured before the list is hidden, because ref cleanup can run after the hide when nothing measurable is left. A hidden container never overwrites it.
 - A message link is an explicit request: it loads history until the message is found or the history ends. A remembered position is a convenience and gives up after a few batches.
+
+### Pinned knowledge and the phone's pinned row
+
+`useSessionKnowledge` is the one reader of `useSessionKnowledgeStore`
+(`stores/DOCUMENTATION.md`). It reads when the store holds nothing for the
+session, when the pins on the session's record differ from the ones the held
+answer was read for, and when the last read failed. A new subscriber to the
+event stream is told at once that the stream is ready; the hook skips that
+replay, so only a later connection earns a read.
+
+`usePinnedMessageLabels` gives one label per pinned message. A message in the
+loaded transcript is read from there; any other is read from the server once,
+and the reads are shared by host, session and message, so Work status and the
+pinned row never read the same message twice. `last` reads only the last
+message the server still has, which is what the closed row shows. A new `retry`
+value reads failed labels once more: Work status passes one per mount, the row
+one per sheet opening. A failed read is never retried on its own, so a server
+that keeps failing gets one request per label.
+
+`usePinnedRowItems` builds what the row shows (`components/chat/column`). The
+pinned message ids are worked out once per metadata object, because a session
+record is replaced on every streamed step while its metadata object stays.
+The project its notes and plans open in comes from the directory of the chat it
+shows: during a switch the previous chat stays on screen while the app's
+selection already names the next one.
+While its instance was a draft it remembers what it showed, and shows that
+again for the session the draft became until that session's pins are known.
+
+`useKnowledgeNoteRequest` completes a note request in the Project knowledge
+panel (`components/session/project-context/DOCUMENTATION.md`). A request that
+arrives while the panel is hidden waits, because the drawer is about to show
+it; a panel that was visible and is hidden drops the request.
+
+`useTranscriptTopEdgeHold` keeps the reader's place when a strip above the
+transcript appears or leaves (`components/chat/lib/scroll/DOCUMENTATION.md`).
 
 ### Scroll hover pause
 
@@ -288,12 +323,6 @@ An empty list reads as "nothing available" and leaves a restored walkthrough pic
 
 ### Why one clock drives every live readout
 
-Each indicator with its own timer drew on its own schedule, and a page with many indicators produced a frame for each. One clock puts them in the same frames. It ticks every 50 ms and each subscriber is told on every Nth tick: a second for counters and blinks, 250 ms for spinners, 100 ms for the sidebar busy mark, every tick for the shimmering status text (`components/ui/shimmer.ts`).
+Independent timers drew a frame per indicator. One clock groups updates in the same frame. Its two intervals divide evenly, so a counter beside a spinner updates on every fourth beat. The compositor plays the activity glyphs and the browser plays the shimmer mask, both without this clock (`components/ui/DOCUMENTATION.md`).
 
-The timer runs at the greatest common divisor of the rates subscribed. The busy mark beside a regular spinner needs 50 ms (the divisor of 2 and 5), and the spinner still steps four times a second because it is only told on its own tick. The 50 ms timer exists only while a shimmering label is on screen; with the label gone the timer returns to the divisor of what is left.
-
-Why a 50 ms tick and not a 250 ms beat: the shimmer moved 10% of its width per beat, four jumps a second, and read as stepping next to the smooth sweep in the GitHub Copilot app. On a 75 px label the band moved 15 px per step; at 20 Hz it moves 3 px. A 20 Hz tick costs about 8% renderer time against 2.25% for 4 Hz in the headed software-GL runs in `scripts/perf/DOCUMENTATION.md`. Cost rises with frames per second, which is why the fine tick is not the default for spinners.
-
-Why the shimmer reads the time and not a tick count: a timer that fires late advances a tick counter by one, so the sweep would slow down under load and a label that mounted mid-sweep would start from the beginning. `subscribeClockTick` hands over `Date.now()`, so every label sits where the sweep is.
-
-Why the clock itself does not stop on `document.visibilityState`: it is unreliable in a WKWebView (see "Why the native app uses `appStateChange` for push visibility"), browsers already throttle timers of hidden tabs, and the desktop window runs with background throttling off on purpose. A surface that is kept mounted while hidden pauses through `PauseClock`. The chat column does, on the same signal that stops its live parts, document visibility included, so a hidden window stops its shimmer; a voice conversation keeps the live parts and not the clock. The sidebar's busy marks keep stepping in a hidden desktop window, which writes attributes and draws no frames.
+`document.visibilityState` is unreliable in a WKWebView and desktop windows run with background throttling off. A surface kept mounted while hidden pauses through `PauseClock`. The chat column includes document visibility in that signal. A voice conversation keeps the live parts running while the clock pauses.
