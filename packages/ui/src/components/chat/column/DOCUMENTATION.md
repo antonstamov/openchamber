@@ -19,11 +19,15 @@ The column binds one shown session to its transcript, composer, navigation, load
 
 ## Invariants
 
-- `LeadPool` shows a squad. It uses the same summary in all directions and a linked direction.
-  Only an expanded card requests its queue. Only an expanded task requests
-  its evidence. The squad revision from the live Overview drives both reads;
-  closing either disclosure cancels its request. Session links keep the
-  machine ID of the worker that actually ran the task.
+- Overview and each direction preview the first two squads, with active and
+  blocked work first. The Squads list uses the compact direction links and
+  stored task titles. A missing title falls back to the task's original
+  position, so a status change cannot rename it. The done count measures
+  execution. Only a reported outcome indicates success or findings.
+- Only an open squad reads its queue. A selected task reads instructions,
+  attempts and evidence metadata. Messages and file contents are separate
+  user reads. Closing a view cancels its request. Session links preserve the
+  machine of each attempt. The time chart uses recorded intervals only.
 
 - Session ID and directory travel together through deferred selection so timeline keys, subscriptions, and loader targets always refer to the same session. The live selection updates the sidebar, URL, and tab before the interruptible transcript transition finishes; a transition a live stream keeps interrupting is forced after 300 ms (`sync/DOCUMENTATION.md`, "Session switch commit").
 - A pinned column navigates locally and resets only when its owner supplies a different origin. Its timeline dialog is local; the main column uses app state so the global shortcut can open it. Returning to a parent is hidden at the pinned origin because that parent is already in the main chat, but remains available in deeper subtasks.
@@ -206,6 +210,8 @@ Virtualized row remounts can cancel a long smooth scroll before its target. Prom
 Chat reads `metadata.openchamber.leadPublished` by assistant ID on both live updates and history loads. Only a successful, finished background answer contributes its text at its original position. A display-only boundary keeps it from replacing the previous direct reply or sharing its copy action. Activity still reads the original transcript once.
 
 Rendered pages and complete UI blocks are addressed to the reader even when the lead stops before publishing text. Project those parts in place under their original message and call IDs so form state survives a view switch. A later publication replaces that projection, and the live tail must never substitute unfiltered parts for it. In lead Chat a settled form stays visible even on a direct turn. A reply block's recorded answer opens a human exchange without a second prompt bubble.
+
+Chat also shows a background secret request while it waits. For a script, keep only the card with its own call ID so the answer reaches the waiting call and the script stays in Activity. The live comparison checks both sides so the card disappears when the call settles.
 
 ### Why the live message has a slot in the lead projection
 

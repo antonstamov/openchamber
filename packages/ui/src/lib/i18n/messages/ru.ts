@@ -1,3 +1,4 @@
+import { tourI18n } from './tour.i18n';
 import { settingsDict } from './ru.settings';
 import { linearIssuePickerI18n } from './linear-issue-picker.i18n';
 import { referencePickerI18n } from './reference-picker.i18n';
@@ -58,6 +59,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { squadI18n } from './squad.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
 import { isolatedSpacesI18n } from './isolated-spaces.i18n';
@@ -108,6 +110,7 @@ import { machineUpdateI18n } from './machine-update.i18n';
 import { folderGoneI18n } from './folder-gone.i18n';
 import { machineUsageI18n } from './machine-usage.i18n';
 import { workStatusAccountsI18n } from './work-status-accounts.i18n';
+import { workStatusLayoutI18n } from './work-status-layout.i18n';
 import { usageAccountSourceI18n } from './usage-account-source.i18n';
 import { accountPagesI18n } from './account-pages.i18n';
 import { machinesInWindowI18n } from './machines-in-window.i18n';
@@ -176,6 +179,7 @@ export const dict: Record<I18nKey, string> = {
   'chat.liveActivity.usedSubagents': 'Использовано субагентов: {count}',
   'sessions.sidebar.projectAction.active': 'Действие проекта активно',
   ...settingsDict,
+  ...tourI18n.ru,
   ...openCodeVoiceI18n.ru,
   ...selectionApprovalI18n.ru,
   ...pendingSteerI18n.ru,
@@ -284,6 +288,7 @@ export const dict: Record<I18nKey, string> = {
   ...machineUsageI18n.ru,
   ...openCodeProxyI18n.ru,
   ...workStatusAccountsI18n.ru,
+  ...workStatusLayoutI18n.ru,
   ...compactionSettingsI18n.ru,
   ...usageAccountSourceI18n.ru,
   ...heapSnapshotI18n.ru,
@@ -311,6 +316,7 @@ export const dict: Record<I18nKey, string> = {
   ...worktreeArchiveI18n.ru,
   ...operatorChildrenI18n.ru,
   ...leadI18n.ru,
+  ...squadI18n.ru,
   ...syncedItemsI18n.ru,
   ...omniSearchI18n.ru,
   ...overviewI18n.ru,
@@ -3051,6 +3057,8 @@ export const dict: Record<I18nKey, string> = {
   'chat.modelControls.output': 'Выход',
   'chat.modelControls.limits': 'Пределы',
   'chat.modelControls.context': 'Контекст',
+  "chat.modelControls.copyId": "Копировать ID модели",
+  "chat.modelControls.idCopied": "ID модели скопирован",
   'chat.modelControls.metadata': 'Метаданные',
   'chat.modelControls.knowledge': 'Знание',
   'chat.modelControls.release': 'Дата выпуска',
@@ -3850,14 +3858,11 @@ export const dict: Record<I18nKey, string> = {
   'chat.workStatus.subagent.needsPermission': 'требует разрешения',
   'chat.workStatus.subagent.askedQuestion': 'задал вопрос',
   'chat.workStatus.section.contextBreakdown': 'Источники контекста',
-  'chat.workStatus.breakdown.skills': 'Скилы',
   'chat.workStatus.breakdown.pinnedNote': 'заметка',
   'chat.workStatus.breakdown.unpin': 'Открепить от контекста',
   'chat.workStatus.breakdown.pinnedPlan': 'план',
-  'chat.workStatus.breakdown.memory': 'Память агента',
   'chat.workStatus.breakdown.pinnedKnowledgeSingle': '{count} закреплено',
   'chat.workStatus.breakdown.pinnedKnowledgePlural': '{count} закреплено',
-  'chat.workStatus.breakdown.mcp': 'Серверы MCP',
   'chat.workStatus.action.openChanges': 'Открыть изменения',
   'chat.workStatus.action.openGit': 'Открыть панель Git',
   'chat.workStatus.action.openPr': 'Открыть pull request',

@@ -45,7 +45,11 @@ entries (`../session-knowledge/`), the control service routes the actions
 
 - `lead.poolDetails` is a user read, never an agent action. Validate the
   lead before reading its squad. The overview carries only squad summaries
-  and revisions. See `../pools/DOCUMENTATION.md` for the two detail levels.
+  and revisions. Each summary keeps the outcome separate from the completion
+  count and carries follow-up references so a task can link to another squad
+  without opening every queue. Request messages separately with `messages: true`. Request
+  one attachment with both `key` and `artifactId`. Deleting the owner removes
+  the stored bytes. See `../pools/DOCUMENTATION.md` for the detail levels.
 
 - `journal.ts` owns the `lead_` tables in `<dataDir>/openchamber.sqlite`.
   `../orchestrator/` handles schema changes and imports the previous journal.
@@ -157,7 +161,7 @@ would require a journal migration and is outside this fix.
 
 `lead.overview` without selectors keeps the full response. `compact: true`
 on Overview, refresh or strategy returns direction previews (including results,
-stats and machine-qualified session labels). `directionId` reads one complete
+stats, linked pool IDs and machine-qualified session labels). `directionId` reads one complete
 direction or null. With `compact: true`, `before` returns just the decision
 page. A successful brief write emits `openchamber:lead-brief-changed` for that
 session independently of statistics.
@@ -423,7 +427,7 @@ page and lets other clients pay only for the digest they already show.
   A session running at that moment returns its answer to the lead through
   dispatch results, counted from its last idle record.
 - A lead whose agent has the `openchamber` tool gets two instruction entries:
-  the fixed lead rules (`LEAD_GUIDANCE`) and its brief. A session that is no
+  the lead rules (`leadGuidance`) and its brief. A session that is no
   lead, or whose agent has no tool, has both removed. Unknown metadata leaves
   both as they are.
 - `work.name` on a lead renames the session itself, unless the user named it
@@ -612,7 +616,11 @@ does extend has a deadline and a next step. The server's overdue notice
 tells the child to find the cause, and the rules tell the lead not to
 countermand that.
 
-### Why the user agrees the models once and the lead does not pick them alone
+### Why leads ask about models by default
+
+When `leadModelApprovalEnabled` is false, the next context sync omits the
+whole "Models and spend" section. Users with their own delegation rules can
+then rely on those rules without a second policy. The brief stays intact.
 
 A lead left to pick "a strong one" and "a cheaper one" chose differently from
 one child to the next, a cheap model where the user wanted their strong one,
@@ -768,7 +776,7 @@ OpenCode's summary template asks for work state, including uncommitted
 changes. A state block added to the request would be summarized again with
 the rest. What the summary drops on purpose is environment such as the
 session id, which the lead gets again from the environment; the way back to
-the full history is one of the lead rules (`LEAD_GUIDANCE`), so it holds after
+the full history is one of the lead rules (`leadGuidance`), so it holds after
 any compaction. The history read starts from the last turns, because a lead
 lives for weeks and reading all of it into the context would refill it.
 

@@ -1,3 +1,4 @@
+import { tourI18n } from './tour.i18n';
 import type { I18nKey } from './en';
 import { settingsDict } from './pt-BR.settings';
 import { linearIssuePickerI18n } from './linear-issue-picker.i18n';
@@ -41,6 +42,7 @@ import { scheduledTaskProjectsI18n } from './scheduled-task-projects.i18n';
 import { machineUsageI18n } from './machine-usage.i18n';
 import { openCodeProxyI18n } from './opencode-proxy.i18n';
 import { workStatusAccountsI18n } from './work-status-accounts.i18n';
+import { workStatusLayoutI18n } from './work-status-layout.i18n';
 import { compactionSettingsI18n } from './compaction-settings.i18n';
 import { usageAccountSourceI18n } from './usage-account-source.i18n';
 import { heapSnapshotI18n } from './heap-snapshot.i18n';
@@ -71,6 +73,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { squadI18n } from './squad.i18n';
 import { syncedItemsI18n } from './synced-items.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
@@ -253,6 +256,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.publish.cancelled': 'Push cancelado. Nada foi enviado.',
   'gitView.publish.succeeded': 'Push feito',
   ...linearIssuePickerI18n['pt-BR'],
+  ...tourI18n['pt-BR'],
   ...machineWorkI18n['pt-BR'],
   ...referencePickerI18n['pt-BR'],
   ...repositoryDiscussionsI18n['pt-BR'],
@@ -293,6 +297,7 @@ export const dict: Record<I18nKey, string> = {
   ...machineUsageI18n['pt-BR'],
   ...openCodeProxyI18n['pt-BR'],
   ...workStatusAccountsI18n['pt-BR'],
+  ...workStatusLayoutI18n['pt-BR'],
   ...compactionSettingsI18n['pt-BR'],
   ...usageAccountSourceI18n['pt-BR'],
   ...heapSnapshotI18n['pt-BR'],
@@ -321,6 +326,7 @@ export const dict: Record<I18nKey, string> = {
   ...worktreeArchiveI18n['pt-BR'],
   ...operatorChildrenI18n['pt-BR'],
   ...leadI18n['pt-BR'],
+  ...squadI18n['pt-BR'],
   ...syncedItemsI18n['pt-BR'],
   ...omniSearchI18n['pt-BR'],
   ...overviewI18n['pt-BR'],
@@ -3047,6 +3053,8 @@ export const dict: Record<I18nKey, string> = {
   "chat.modelControls.customPrompt": "Prompt personalizado",
   "chat.modelControls.selectModel": "Selecionar modelo",
   "chat.modelControls.thinking": "Pensando",
+  "chat.modelControls.copyId": "Copiar ID do modelo",
+  "chat.modelControls.idCopied": "ID do modelo copiado",
   "chat.modelControls.inheritedVariantTooltip": "Pensando: {variant}, padrão deste modelo",
   "chat.modelControls.rememberedVariantTooltip": "Pensando: {variant}, último valor usado com este modelo",
   "chat.modelControls.default": "Padrão",
@@ -3857,14 +3865,11 @@ export const dict: Record<I18nKey, string> = {
   'chat.workStatus.subagent.needsPermission': 'precisa de permissão',
   'chat.workStatus.subagent.askedQuestion': 'fez uma pergunta',
   'chat.workStatus.section.contextBreakdown': 'Fontes de contexto',
-  'chat.workStatus.breakdown.skills': 'Habilidades',
   'chat.workStatus.breakdown.pinnedNote': 'nota',
   'chat.workStatus.breakdown.unpin': 'Desafixar do contexto',
   'chat.workStatus.breakdown.pinnedPlan': 'plano',
-  'chat.workStatus.breakdown.memory': 'Memória do agente',
   'chat.workStatus.breakdown.pinnedKnowledgeSingle': '{count} fixado',
   'chat.workStatus.breakdown.pinnedKnowledgePlural': '{count} fixados',
-  'chat.workStatus.breakdown.mcp': 'Servidores MCP',
   'chat.workStatus.action.openChanges': 'Abrir alterações',
   'chat.workStatus.action.openGit': 'Abrir painel do Git',
   'chat.workStatus.action.openPr': 'Abrir pull request',

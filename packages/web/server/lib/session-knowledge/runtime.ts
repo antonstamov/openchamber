@@ -17,10 +17,11 @@ import { z } from 'zod';
 import type { PinCopy } from './contracts.js';
 
 import { UI_BLOCKS_ASKING_GUIDANCE, UI_BLOCKS_GUIDANCE } from './ui-blocks-guidance.js';
-import { LEAD_GUIDANCE, leadBriefEntry } from '../session-lead/guidance.js';
+import { leadBriefEntry, leadGuidance } from '../session-lead/guidance.js';
 import { readLead } from '../session-lead/metadata.js';
 import { createKeyedSerializer } from '../fs/text-write.js';
 import { isActionDenied } from '../opencode/permission-rules.js';
+import { workerGuidance, workerLink } from '../pools/worker-policy.js';
 
 const pinCopies = z.array(z.object({ kind: z.enum(['note', 'plan']), id: z.string(), body: z.string(), title: z.string() }));
 const PINS_METADATA_KEY = 'project_context_pins';
@@ -245,7 +246,7 @@ export const buildKnowledgeEntries = ({ notes, plans, memory, linking = false, n
     entries[KNOWLEDGE_ENTRY_KEYS.lead] = '';
     entries[KNOWLEDGE_ENTRY_KEYS.leadBrief] = '';
   } else if (lead) {
-    entries[KNOWLEDGE_ENTRY_KEYS.lead] = LEAD_GUIDANCE;
+    entries[KNOWLEDGE_ENTRY_KEYS.lead] = leadGuidance(lead.modelApproval);
     if (lead.brief !== undefined) entries[KNOWLEDGE_ENTRY_KEYS.leadBrief] = leadBriefEntry(lead.brief);
   }
   return entries;
@@ -271,6 +272,7 @@ export const createSessionKnowledgeRuntime = (dependencies: SessionKnowledgeDepe
     isMachineWorkAvailable = async () => false,
     readExtensionInstructions = async () => '',
     readLeadBrief = null,
+    isLeadModelApprovalEnabled,
     readSessionMetadata = null,
     persistSessionMetadata = null,
     instructionEntries = null,
@@ -450,7 +452,13 @@ export const createSessionKnowledgeRuntime = (dependencies: SessionKnowledgeDepe
         extensions: await readExtensionInstructions(directory).catch(() => null) ?? undefined,
         lead: await readLeadContext(sessionId, session),
       });
-      if (toolHost === null) {
+      if (workerLink(session?.metadata)) {
+        for (const key of TOOL_ENTRY_KEYS) {
+          if (key !== KNOWLEDGE_ENTRY_KEYS.checkout && key !== KNOWLEDGE_ENTRY_KEYS.memory &&
+              key !== KNOWLEDGE_ENTRY_KEYS.memoryRules && key !== KNOWLEDGE_ENTRY_KEYS.actions) entries[key] = '';
+        }
+        entries[KNOWLEDGE_ENTRY_KEYS.guidance] = workerGuidance;
+      } else if (toolHost === null) {
         for (const key of TOOL_ENTRY_KEYS) delete entries[key];
       }
       const current = await instructionEntries.list?.(sessionId, directory).catch(() => undefined);
@@ -472,8 +480,11 @@ export const createSessionKnowledgeRuntime = (dependencies: SessionKnowledgeDepe
   const readLeadContext = async (sessionId: string, session: { metadata: SessionMetadata | undefined } | null): Promise<KnowledgeInput['lead'] | undefined> => {
     if (!session) return undefined;
     if (!readLead(session.metadata)) return null;
-    if (!readLeadBrief) return { brief: undefined };
-    return { brief: await readLeadBrief(sessionId).catch(() => undefined) };
+    const [brief, modelApproval] = await Promise.all([
+      readLeadBrief?.(sessionId).catch(() => undefined),
+      isLeadModelApprovalEnabled?.() ?? true,
+    ]);
+    return { brief, modelApproval };
   };
 
   const syncLeadBrief = async (sessionId: string, directory: string, brief: string) => {

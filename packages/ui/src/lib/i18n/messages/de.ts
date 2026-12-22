@@ -1,3 +1,4 @@
+import { tourI18n } from './tour.i18n';
 import { settingsDict } from './de.settings';
 import { linearIssuePickerI18n } from './linear-issue-picker.i18n';
 import { machineWorkI18n } from './machine-work.i18n';
@@ -40,6 +41,7 @@ import { scheduledTaskProjectsI18n } from './scheduled-task-projects.i18n';
 import { machineUsageI18n } from './machine-usage.i18n';
 import { openCodeProxyI18n } from './opencode-proxy.i18n';
 import { workStatusAccountsI18n } from './work-status-accounts.i18n';
+import { workStatusLayoutI18n } from './work-status-layout.i18n';
 import { compactionSettingsI18n } from './compaction-settings.i18n';
 import { usageAccountSourceI18n } from './usage-account-source.i18n';
 import { heapSnapshotI18n } from './heap-snapshot.i18n';
@@ -70,6 +72,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { squadI18n } from './squad.i18n';
 import { syncedItemsI18n } from './synced-items.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
@@ -242,6 +245,7 @@ export const dict = {
   'gitView.publish.cancelled': 'Push abgebrochen. Es wurde nichts gesendet.',
   'gitView.publish.succeeded': 'Gepusht',
   ...linearIssuePickerI18n.de,
+  ...tourI18n.de,
   ...machineWorkI18n.de,
   ...referencePickerI18n.de,
   ...repositoryDiscussionsI18n.de,
@@ -282,6 +286,7 @@ export const dict = {
   ...machineUsageI18n.de,
   ...openCodeProxyI18n.de,
   ...workStatusAccountsI18n.de,
+  ...workStatusLayoutI18n.de,
   ...compactionSettingsI18n.de,
   ...usageAccountSourceI18n.de,
   ...heapSnapshotI18n.de,
@@ -310,6 +315,7 @@ export const dict = {
   ...worktreeArchiveI18n.de,
   ...operatorChildrenI18n.de,
   ...leadI18n.de,
+  ...squadI18n.de,
   ...syncedItemsI18n.de,
   ...omniSearchI18n.de,
   ...overviewI18n.de,
@@ -2796,6 +2802,8 @@ export const dict = {
   'chat.modelControls.customPrompt': 'Benutzerdefinierte Eingabeaufforderung',
   'chat.modelControls.selectModel': 'Modell auswählen',
   'chat.modelControls.thinking': 'Denken',
+  'chat.modelControls.copyId': 'Modell-ID kopieren',
+  'chat.modelControls.idCopied': 'Modell-ID kopiert',
   'chat.modelControls.inheritedVariantTooltip': 'Denken: {variant}, Standard für dieses Modell',
   'chat.modelControls.rememberedVariantTooltip': 'Denken: {variant}, zuletzt mit diesem Modell verwendet',
   'chat.modelControls.default': 'Standard',
@@ -3864,14 +3872,11 @@ export const dict = {
   'chat.workStatus.subagent.needsPermission': 'braucht Berechtigung',
   'chat.workStatus.subagent.askedQuestion': 'hat gefragt',
   'chat.workStatus.section.contextBreakdown': 'Kontextquellen',
-  'chat.workStatus.breakdown.skills': 'Skills',
   'chat.workStatus.breakdown.pinnedNote': 'Notiz',
   'chat.workStatus.breakdown.unpin': 'Vom Kontext lösen',
   'chat.workStatus.breakdown.pinnedPlan': 'Plan',
-  'chat.workStatus.breakdown.memory': 'Agenten-Gedächtnis',
   'chat.workStatus.breakdown.pinnedKnowledgeSingle': '{count} angeheftet',
   'chat.workStatus.breakdown.pinnedKnowledgePlural': '{count} angeheftet',
-  'chat.workStatus.breakdown.mcp': 'MCP-Server',
   'chat.workStatus.action.openChanges': 'Änderungen öffnen',
   'chat.workStatus.action.openGit': 'Git-Panel öffnen',
   'chat.workStatus.action.openPr': 'Pull Request öffnen',

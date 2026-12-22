@@ -3075,5 +3075,6 @@ export const settingsDict = {
   'settings.notifications.page.events.subagentErrorsLabel': 'Ошибки субагентов',
   'settings.notifications.page.events.subagentErrorsAria': 'Ошибки субагентов',
   'settings.notifications.page.template.machineNameInfo': '{machine_name} — имя машины, на которой выполняется сессия, как оно показано в боковой панели. Для сессий на этом компьютере оно пустое.',
+  'settings.openchamber.visual.field.leadModelApproval': 'Спрашивать перед выбором модели в режиме лида',
   ...sessionTitleModelSettingsI18n.ru,
 } as const;

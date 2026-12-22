@@ -1,3 +1,4 @@
+import { tourI18n } from './tour.i18n';
 import type { I18nKey } from './en';
 import { settingsDict } from './zh-CN.settings';
 import { linearIssuePickerI18n } from './linear-issue-picker.i18n';
@@ -41,6 +42,7 @@ import { scheduledTaskProjectsI18n } from './scheduled-task-projects.i18n';
 import { machineUsageI18n } from './machine-usage.i18n';
 import { openCodeProxyI18n } from './opencode-proxy.i18n';
 import { workStatusAccountsI18n } from './work-status-accounts.i18n';
+import { workStatusLayoutI18n } from './work-status-layout.i18n';
 import { compactionSettingsI18n } from './compaction-settings.i18n';
 import { usageAccountSourceI18n } from './usage-account-source.i18n';
 import { heapSnapshotI18n } from './heap-snapshot.i18n';
@@ -71,6 +73,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { squadI18n } from './squad.i18n';
 import { syncedItemsI18n } from './synced-items.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
@@ -243,6 +246,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.publish.cancelled': '已取消 push，没有发送任何内容。',
   'gitView.publish.succeeded': '已 push',
   ...linearIssuePickerI18n['zh-CN'],
+  ...tourI18n['zh-CN'],
   ...machineWorkI18n['zh-CN'],
   ...referencePickerI18n['zh-CN'],
   ...repositoryDiscussionsI18n['zh-CN'],
@@ -283,6 +287,7 @@ export const dict: Record<I18nKey, string> = {
   ...machineUsageI18n['zh-CN'],
   ...openCodeProxyI18n['zh-CN'],
   ...workStatusAccountsI18n['zh-CN'],
+  ...workStatusLayoutI18n['zh-CN'],
   ...compactionSettingsI18n['zh-CN'],
   ...usageAccountSourceI18n['zh-CN'],
   ...heapSnapshotI18n['zh-CN'],
@@ -311,6 +316,7 @@ export const dict: Record<I18nKey, string> = {
   ...worktreeArchiveI18n['zh-CN'],
   ...operatorChildrenI18n['zh-CN'],
   ...leadI18n['zh-CN'],
+  ...squadI18n['zh-CN'],
   ...syncedItemsI18n['zh-CN'],
   ...omniSearchI18n['zh-CN'],
   ...overviewI18n['zh-CN'],
@@ -3057,6 +3063,8 @@ export const dict: Record<I18nKey, string> = {
   'chat.modelControls.customPrompt': '自定义提示词',
   'chat.modelControls.selectModel': '选择模型',
   'chat.modelControls.thinking': '思考',
+  'chat.modelControls.copyId': '复制模型 ID',
+  'chat.modelControls.idCopied': '已复制模型 ID',
   'chat.modelControls.inheritedVariantTooltip': '思考：{variant}，此模型的默认值',
   'chat.modelControls.rememberedVariantTooltip': '思考：{variant}，此模型上次使用的设置',
   'chat.modelControls.default': '默认',
@@ -3867,14 +3875,11 @@ export const dict: Record<I18nKey, string> = {
   'chat.workStatus.subagent.needsPermission': '需要授权',
   'chat.workStatus.subagent.askedQuestion': '提出了问题',
   'chat.workStatus.section.contextBreakdown': '上下文来源',
-  'chat.workStatus.breakdown.skills': '技能',
   'chat.workStatus.breakdown.pinnedNote': '笔记',
   'chat.workStatus.breakdown.unpin': '从上下文取消固定',
   'chat.workStatus.breakdown.pinnedPlan': '计划',
-  'chat.workStatus.breakdown.memory': '智能体记忆',
   'chat.workStatus.breakdown.pinnedKnowledgeSingle': '已固定 {count}',
   'chat.workStatus.breakdown.pinnedKnowledgePlural': '已固定 {count}',
-  'chat.workStatus.breakdown.mcp': 'MCP 服务器',
   'chat.workStatus.action.openChanges': '打开更改',
   'chat.workStatus.action.openGit': '打开 Git 面板',
   'chat.workStatus.action.openPr': '打开拉取请求',

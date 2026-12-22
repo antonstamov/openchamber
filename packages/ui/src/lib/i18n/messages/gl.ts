@@ -1,3 +1,4 @@
+import { tourI18n } from './tour.i18n';
 import type { LocaleDictionary } from './en';
 import { settingsDict } from './gl.settings';
 import { linearIssuePickerI18n } from './linear-issue-picker.i18n';
@@ -41,6 +42,7 @@ import { scheduledTaskProjectsI18n } from './scheduled-task-projects.i18n';
 import { machineUsageI18n } from './machine-usage.i18n';
 import { openCodeProxyI18n } from './opencode-proxy.i18n';
 import { workStatusAccountsI18n } from './work-status-accounts.i18n';
+import { workStatusLayoutI18n } from './work-status-layout.i18n';
 import { compactionSettingsI18n } from './compaction-settings.i18n';
 import { usageAccountSourceI18n } from './usage-account-source.i18n';
 import { heapSnapshotI18n } from './heap-snapshot.i18n';
@@ -71,6 +73,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { squadI18n } from './squad.i18n';
 import { syncedItemsI18n } from './synced-items.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
@@ -252,6 +255,7 @@ export const dict: LocaleDictionary = {
   "gitView.publish.cancelled": "Push cancelado. Non se enviou nada.",
   "gitView.publish.succeeded": "Push feito",
   ...linearIssuePickerI18n.gl,
+  ...tourI18n.gl,
   ...machineWorkI18n.gl,
   ...referencePickerI18n.gl,
   ...repositoryDiscussionsI18n.gl,
@@ -295,6 +299,7 @@ export const dict: LocaleDictionary = {
   ...machineUsageI18n.gl,
   ...openCodeProxyI18n.gl,
   ...workStatusAccountsI18n.gl,
+  ...workStatusLayoutI18n.gl,
   ...compactionSettingsI18n.gl,
   ...usageAccountSourceI18n.gl,
   ...heapSnapshotI18n.gl,
@@ -323,6 +328,7 @@ export const dict: LocaleDictionary = {
   ...worktreeArchiveI18n.gl,
   ...operatorChildrenI18n.gl,
   ...leadI18n.gl,
+  ...squadI18n.gl,
   ...syncedItemsI18n.gl,
   ...omniSearchI18n.gl,
   ...overviewI18n.gl,
@@ -3039,6 +3045,8 @@ export const dict: LocaleDictionary = {
   "chat.modelControls.customPrompt": "Prompt personalizado",
   "chat.modelControls.selectModel": "Seleccionar modelo",
   "chat.modelControls.thinking": "Pensando",
+  "chat.modelControls.copyId": "Copiar o ID do modelo",
+  "chat.modelControls.idCopied": "ID do modelo copiado",
   "chat.modelControls.inheritedVariantTooltip": "Pensando: {variant}, predeterminado deste modelo",
   "chat.modelControls.rememberedVariantTooltip": "Pensando: {variant}, último valor usado con este modelo",
   "chat.modelControls.default": "Predeterminado",
@@ -3849,14 +3857,11 @@ export const dict: LocaleDictionary = {
   "chat.workStatus.subagent.needsPermission": "precisa permiso",
   "chat.workStatus.subagent.askedQuestion": "fixo unha pregunta",
   "chat.workStatus.section.contextBreakdown": "Fontes de contexto",
-  "chat.workStatus.breakdown.skills": "Habilidades",
   "chat.workStatus.breakdown.pinnedNote": "nota",
   "chat.workStatus.breakdown.unpin": "Deixar de fixar no contexto",
   "chat.workStatus.breakdown.pinnedPlan": "plan",
-  "chat.workStatus.breakdown.memory": "Memoria do axente",
   "chat.workStatus.breakdown.pinnedKnowledgeSingle": "{count} fixado",
   "chat.workStatus.breakdown.pinnedKnowledgePlural": "{count} fixados",
-  "chat.workStatus.breakdown.mcp": "Servidores MCP",
   "chat.workStatus.action.openChanges": "Abrir os cambios",
   "chat.workStatus.action.openGit": "Abrir o panel de Git",
   "chat.workStatus.action.openPr": "Abrir unha pull request",

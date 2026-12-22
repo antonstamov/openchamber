@@ -93,6 +93,17 @@ const createApp = ({
   return { app, dependencies };
 };
 
+it.each([
+  [undefined, undefined, false],
+  [undefined, '1', true],
+  ['1', undefined, true],
+  ['1', '0', false],
+])('reports the tour preference for dev=%s, skip=%s', async (dev, skip, expected) => {
+  const environment = { OPENCHAMBER_ALLOW_DEV_ORIGINS: dev, OPENCHAMBER_SKIP_ONBOARDING: skip };
+  const { body } = await request(createApp({ environment }).app).get('/api/openchamber/enterprise-policy').expect(200);
+  expect(body.skipOnboarding).toBe(expected);
+});
+
 beforeEach(() => {
   packageManager.checkForUpdates.mockResolvedValue({
     available: true,
@@ -1048,7 +1059,8 @@ describe('OpenChamber update that fails to install', () => {
 
     await request(app).post('/api/openchamber/update-install').expect(200);
     const systemdRunCall = childProcess.spawnSync.mock.calls.find(([command]) => command === 'systemd-run');
-    const result = runShell(systemdRunCall.at(-3), systemdRunCall.slice(-2), { encoding: 'utf8' });
+    const systemdRunArgs = systemdRunCall[1];
+    const result = runShell(systemdRunArgs.at(-3), systemdRunArgs.slice(-2), { encoding: 'utf8' });
 
     expect(result.status).not.toBe(0);
     expect(realFs.existsSync(failureMark())).toBe(true);

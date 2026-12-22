@@ -1,3 +1,4 @@
+import { tourI18n } from './tour.i18n';
 import type { I18nKey } from './en';
 import { settingsDict } from './ja.settings';
 import { linearIssuePickerI18n } from './linear-issue-picker.i18n';
@@ -41,6 +42,7 @@ import { scheduledTaskProjectsI18n } from './scheduled-task-projects.i18n';
 import { machineUsageI18n } from './machine-usage.i18n';
 import { openCodeProxyI18n } from './opencode-proxy.i18n';
 import { workStatusAccountsI18n } from './work-status-accounts.i18n';
+import { workStatusLayoutI18n } from './work-status-layout.i18n';
 import { compactionSettingsI18n } from './compaction-settings.i18n';
 import { usageAccountSourceI18n } from './usage-account-source.i18n';
 import { heapSnapshotI18n } from './heap-snapshot.i18n';
@@ -71,6 +73,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { squadI18n } from './squad.i18n';
 import { syncedItemsI18n } from './synced-items.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
@@ -243,6 +246,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.publish.cancelled': 'push をキャンセルしました。何も送信していません。',
   'gitView.publish.succeeded': 'push しました',
   ...linearIssuePickerI18n.ja,
+  ...tourI18n.ja,
   ...machineWorkI18n.ja,
   ...referencePickerI18n.ja,
   ...repositoryDiscussionsI18n.ja,
@@ -283,6 +287,7 @@ export const dict: Record<I18nKey, string> = {
   ...machineUsageI18n.ja,
   ...openCodeProxyI18n.ja,
   ...workStatusAccountsI18n.ja,
+  ...workStatusLayoutI18n.ja,
   ...compactionSettingsI18n.ja,
   ...usageAccountSourceI18n.ja,
   ...heapSnapshotI18n.ja,
@@ -311,6 +316,7 @@ export const dict: Record<I18nKey, string> = {
   ...worktreeArchiveI18n.ja,
   ...operatorChildrenI18n.ja,
   ...leadI18n.ja,
+  ...squadI18n.ja,
   ...syncedItemsI18n.ja,
   ...omniSearchI18n.ja,
   ...overviewI18n.ja,
@@ -3090,6 +3096,8 @@ export const dict: Record<I18nKey, string> = {
   'chat.modelControls.customPrompt': 'カスタムプロンプト',
   'chat.modelControls.selectModel': 'モデルを選択',
   'chat.modelControls.thinking': '思考',
+  'chat.modelControls.copyId': 'モデルIDをコピー',
+  'chat.modelControls.idCopied': 'モデルIDをコピーしました',
   'chat.modelControls.inheritedVariantTooltip': '思考: {variant}（このモデルのデフォルト）',
   'chat.modelControls.rememberedVariantTooltip': '思考: {variant}（このモデルで最後に使用）',
   'chat.modelControls.default': 'デフォルト',
@@ -3866,14 +3874,11 @@ export const dict: Record<I18nKey, string> = {
   'chat.workStatus.subagent.needsPermission': '許可が必要',
   'chat.workStatus.subagent.askedQuestion': '質問があります',
   'chat.workStatus.section.contextBreakdown': 'コンテキストソース',
-  'chat.workStatus.breakdown.skills': 'スキル',
   'chat.workStatus.breakdown.pinnedNote': 'メモ',
   'chat.workStatus.breakdown.unpin': 'コンテキストからピンを外す',
   'chat.workStatus.breakdown.pinnedPlan': 'プラン',
-  'chat.workStatus.breakdown.memory': 'エージェントメモリ',
   'chat.workStatus.breakdown.pinnedKnowledgeSingle': '{count} 件ピン留め',
   'chat.workStatus.breakdown.pinnedKnowledgePlural': '{count} 件ピン留め',
-  'chat.workStatus.breakdown.mcp': 'MCP サーバー',
   'chat.workStatus.action.openChanges': '変更を開く',
   'chat.workStatus.action.openGit': 'Git パネルを開く',
   'chat.workStatus.action.openPr': 'プルリクエストを開く',
