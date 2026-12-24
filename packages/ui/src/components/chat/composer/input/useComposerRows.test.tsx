@@ -43,6 +43,7 @@ const makeDeps = (overrides?: { isBtwActive?: boolean; newSessionDraftOpen?: boo
   referenceActions: { openAttachmentByName: noop },
   sendAvailability: { hasContent: false, pendingFirstSend: null, isPageWaiting: false },
   sessionScope: {
+    chatDraftIdentity: { runtimeKey: 'test', directory: '/test', sessionId: 'session-1' },
     newSessionDraftOpen: overrides?.newSessionDraftOpen ?? false,
     isBtwActive: overrides?.isBtwActive ?? false,
     isBtwPanelVisible: false,

@@ -31,6 +31,7 @@ export const createPreferenceActions: UIStoreSlice<
   | 'setWorktreeArchiveOnDoneEnabled'
   | 'setAutoSaveEnabled'
   | 'setFileEditorWrapLines'
+  | 'setFileEditorLineBlame'
   | 'setConfirmFileTreeMove'
   | 'setLayoutAnimations'
   | 'setSidebarEdgePeekEnabled'
@@ -214,6 +215,10 @@ export const createPreferenceActions: UIStoreSlice<
 
   setFileEditorWrapLines: (value) => {
     set({ fileEditorWrapLines: value });
+  },
+
+  setFileEditorLineBlame: (value) => {
+    set({ fileEditorLineBlame: value });
   },
 
   setConfirmFileTreeMove: (value) => {

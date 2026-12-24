@@ -108,6 +108,7 @@ import { accountLoginI18n } from './account-login.i18n';
 import { connectLinkHeadersI18n } from './connect-link-headers.i18n';
 import { machineUpdateI18n } from './machine-update.i18n';
 import { folderGoneI18n } from './folder-gone.i18n';
+import { windowTransparencyFailureI18n } from './window-transparency-failure.i18n';
 import { machineUsageI18n } from './machine-usage.i18n';
 import { workStatusAccountsI18n } from './work-status-accounts.i18n';
 import { workStatusLayoutI18n } from './work-status-layout.i18n';
@@ -276,6 +277,7 @@ export const dict: Record<I18nKey, string> = {
   ...updateCheckErrorsI18n.ru,
   ...secretRequestI18n.ru,
   ...folderGoneI18n.ru,
+  ...windowTransparencyFailureI18n.ru,
   ...questionsInChatI18n.ru,
   ...sessionNoticesI18n.ru,
   ...settingsHintsI18n.ru,
@@ -994,8 +996,6 @@ export const dict: Record<I18nKey, string> = {
   'sessions.sidebar.dialogs.deleteFolder.withManySubfolders': '«{folderName}» будет удалена вместе с {count} подпапками. Сессии внутри не будут удалены.',
   'sessions.sidebar.dialogs.deleteFolder.withContentsNoSubfolders': '«{folderName}» будет удалена. Сессии внутри не будут удалены.',
   'sessions.sidebar.dialogs.deleteFolder.single': '«{folderName}» будет удалена без возможности восстановления.',
-  'sessions.sidebar.dialogs.deleteResult.singleFailedToDelete': 'Не удалось удалить сессию {count}.',
-  'sessions.sidebar.dialogs.deleteResult.manyFailedToDelete': 'Не удалось удалить сессии {count}.',
   'sessions.sidebar.dialogs.deleteResult.removedFromDate': 'Удалены все сессии из {dateLabel}.',
   'sessions.sidebar.dialogs.deleteResult.tryAgain': 'Пожалуйста, повторите попытку через минуту.',
   'sessions.sidebar.dialogs.worktreeDelete.descriptionNoLinked': 'Это удалит выбранный worktree.',
@@ -1072,7 +1072,6 @@ export const dict: Record<I18nKey, string> = {
   'sessions.sidebar.folderItem.deleteArchivedInFolderAria': 'Удалить заархивированные сессии в папке {folderName}.',
   'sessions.sidebar.folderItem.deleteFolderAria': 'Удалить папку {folderName}',
   'sessions.sidebar.folderItem.emptyFolder': 'Пустая папка',
-  'sessions.sidebar.sessionDialogs.ok': 'ОК',
   'sessions.sidebar.sessionDialogs.linkedSessionSingle': 'Связанная сессия',
   'sessions.sidebar.sessionDialogs.linkedSessionPlural': 'Связанные сессии',
   'sessions.sidebar.sessionDialogs.delete.note': 'Каталоги worktree остаются нетронутыми. Подсессии, связанные с выбранными сессиями, также будут удалены.',
@@ -4267,4 +4266,14 @@ export const dict: Record<I18nKey, string> = {
   'sessions.scheduledTasks.editor.projectRemoved': 'Этот проект удалён, поэтому его модели и агенты не могут быть загружены.',
   'walkthrough.blocked.trustRequired.title': 'Нужно доверие к папке',
   'walkthrough.blocked.trustRequired.description': 'OpenChamber не может читать модели в {directory}, пока вы не доверите её конфигурации. Доверьтесь папке и проверьте ещё раз.',
+  'chat.chatInput.noProject': "Нет проекта",
+  'chat.chatInput.toast.fileSaveFailed': "Не удалось загрузить {files}. Попробуйте ещё раз.",
+  'chat.chatInput.toast.uploadLimit': "Сервер отклонил загрузку (413). Выберите файл меньше или увеличьте лимит загрузки на сервере или обратном прокси.",
+  'chat.chatInput.uploading': "Загрузка",
+  'chat.messageBody.tts.nothingToRead': "Нечего озвучить. Блоки кода и ссылки пропускаются.",
+  'chat.textSelection.toast.addToNotesTooLong': "Выделенный текст длиннее {limit} символов. Выделите меньше текста.",
+  'chat.textSelection.toast.remoteNotesUnavailable': "Здесь нет подходящего проекта, куда можно сохранить эту заметку",
+  'contextFileOpen.failure.ambiguous': "Найдено несколько файлов, соответствующих {name}",
+  'sessions.sidebar.session.delete.undo': "Отменить",
+  'updateDialog.containerInstall': "Доступна OpenChamber {version}. Этот сервер работает в контейнере, и OpenChamber не может подтвердить, что он снова запустится после обновления. Обновите его с компьютера, где запущен контейнер: скачайте или соберите образ с новой версией и пересоздайте контейнер. Если OpenChamber был установлен внутри контейнера менеджером пакетов, установите новую версию через docker exec с помощью этого менеджера пакетов, затем выполните docker restart.",
 };

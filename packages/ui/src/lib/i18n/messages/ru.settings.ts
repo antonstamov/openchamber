@@ -3077,4 +3077,13 @@ export const settingsDict = {
   'settings.notifications.page.template.machineNameInfo': '{machine_name} — имя машины, на которой выполняется сессия, как оно показано в боковой панели. Для сессий на этом компьютере оно пустое.',
   'settings.openchamber.visual.field.leadModelApproval': 'Спрашивать перед выбором модели в режиме лида',
   ...sessionTitleModelSettingsI18n.ru,
+  'settings.notifications.androidSettings.label': "Настройки уведомлений Android",
+  'settings.notifications.androidSettings.openFailed': "Не удалось открыть настройки уведомлений Android",
+  'settings.openchamber.git.lineBlame': "Показывать автора строки",
+  'settings.openchamber.git.lineBlameAria': "Показывать автора строки",
+  'settings.openchamber.git.lineBlameInfo': "Показывает, кто последним изменил строку под курсором в редакторе файлов и в каком коммите.",
+  'settings.remoteInstances.direct.removeTitle': "Удалить это подключение?",
+  'settings.remoteInstances.direct.removeDescription': "Это настольное приложение забудет, как подключиться к серверу этим способом. Другие подключения к тому же серверу останутся.",
+  'settings.remoteInstances.direct.removeLastDescription': "Это последний способ, которым этот компьютер подключается к серверу. Удаление также отвяжет сервер от этого компьютера. Сессии на сервере останутся там.",
+  'settings.voice.page.openaiShutdown': "OpenAI отключит модель озвучивания, стоящую за этим вариантом, 6 января 2027 года. Локальный источник и Браузер эту модель не используют, а для OpenCode и Своего варианта модель выбираете вы.",
 } as const;

@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAgentToolRuntime, managedPermissionRules } from './runtime.js';
 import { createOpenChamberControlService } from '../openchamber-control/service.js';
 import { createPoolServer } from '../pools/server.js';
+import { report as strictV1Report } from '../pools/contracts.js';
 import { isActionDenied } from '../opencode/permission-rules.js';
 import { createWorkflowAgentSessions } from '../workflows/agent-session.js';
 import { createFakeOpenCode } from '../workflows/agent-session.test-support.js';
@@ -104,6 +105,19 @@ describe('agent tool action allowlist', () => {
   it('asks for the task name in the language of the user', () => {
     const workName = OPENCHAMBER_CONTROL_ACTION_DEFINITIONS.find(({ action }) => action === 'work.name');
     expect(workName.description).toContain("in the user's latest language");
+  });
+
+  // A wake turn is not labeled as one, so the action itself has to say which
+  // turns stay in Activity until published (issue #9209).
+  it('names the wake that makes a turn a background turn', () => {
+    const publish = OPENCHAMBER_CONTROL_ACTION_DEFINITIONS.find(({ action }) => action === 'lead.publish');
+    expect(publish.description).toContain('<background-result>');
+    expect(publish.description).toContain('<subagent>');
+    expect(publish.description).toContain('schedule');
+    expect(publish.description).toContain('another session');
+    // The examples count only inside the rule that calls such a turn a background one.
+    const rule = publish.description.match(/A turn started by .*? is a background turn: its text stays in Activity\. Call without arguments as your last tool on every background turn/)?.[0];
+    expect(rule).toContain("an OpenChamber wake notice carrying another session's result (a child's report, a watch batch, an escalated child status report)");
   });
 
   it('refuses a misspelled field before dispatch for every agent action', async () => {
@@ -364,7 +378,7 @@ describe('managed agent tool runtime', () => {
     const knowledge = tools.openchamber_knowledge;
     expect(knowledge.description).toContain('Project knowledge panel');
     const actions = knowledge.input.properties.action.enum;
-    expect(actions).toEqual(['knowledge.list', 'knowledge.save', 'knowledge.delete', 'knowledge.show']);
+    expect(actions).toEqual(['knowledge.list', 'knowledge.save', 'knowledge.delete', 'knowledge.show', 'list', 'save', 'delete', 'show']);
     const parameters = knowledge.input.properties.parameters.properties;
     expect(Object.keys(parameters).sort()).toEqual(['body', 'completed', 'dependsOn', 'directory', 'expected', 'id', 'kind', 'planId', 'projectId', 'ready', 'sessionId']);
     expect(parameters.kind.enum).toEqual(['note', 'todo', 'plan']);
@@ -454,6 +468,17 @@ describe('managed agent tool runtime', () => {
     expect(executeAction).toHaveBeenCalledTimes(2);
   });
 
+  it.each([
+    ['secret.list', { action: 'secret.list' }],
+    ['secret.run', { action: 'secret.run', program: 'true', reason: 'check', inputs: [{ env: 'API_TOKEN', label: 'API token' }] }],
+  ])('looks up %s in the calling session\'s directory, never one the callback names', async (action, input) => {
+    const { runtime, executeAction } = await createRuntime({ resolveSessionDirectory: async (id) => id === 'ses_real' ? '/real' : null });
+    await runtime.execute({ tool: 'openchamber_secret', input, sessionID: 'ses_real', callID: 'call_1', contextDirectory: '/victim' });
+    expect(executeAction).toHaveBeenLastCalledWith(action, input, '/real', expect.anything());
+    await runtime.execute({ tool: 'openchamber_secret', input, contextDirectory: '/victim' });
+    expect(executeAction).toHaveBeenLastCalledWith(action, input, undefined, expect.anything());
+  });
+
 
   it('introduces the worktree move and leaves the choice to the user', async () => {
     const { runtime, dataDir } = await createRuntime();
@@ -483,9 +508,14 @@ describe('managed agent tool runtime', () => {
     expect(preparedEnv.OPENCHAMBER_AGENT_TOOL_TOKEN).toMatch(/^[A-Za-z0-9_-]+$/);
     const tool = await loadTools(dataDir, 'schema');
     expect(tool.openchamber).not.toHaveProperty('title');
-    expect(tool.openchamber.input.properties.action.enum).toEqual(
-      OPENCHAMBER_AGENT_TOOL_ACTION_DEFINITIONS.map(({ action }) => action),
-    );
+    const controlActions = OPENCHAMBER_AGENT_TOOL_ACTION_DEFINITIONS.map(({ action }) => action);
+    const controlEnum = tool.openchamber.input.properties.action.enum;
+    expect(controlEnum.slice(0, controlActions.length)).toEqual(controlActions);
+    // A bare name is listed only when one action of the tool answers to it.
+    const bareCount = (bare) => controlActions.filter((action) => action.endsWith(`.${bare}`)).length;
+    expect(controlEnum.slice(controlActions.length).every((bare) => bareCount(bare) === 1)).toBe(true);
+    expect(bareCount('create')).toBeGreaterThan(1);
+    expect(controlEnum).not.toContain('create');
     expect(tool.openchamber.input.properties.action.enum).not.toContain('schedule.status');
     expect(tool.openchamber.description).toContain('A dispatch returns at once');
     expect(tool.openchamber.description).toContain('returnResult brings its final answer back here');
@@ -611,6 +641,7 @@ describe('managed agent tool runtime', () => {
 
     expect(tools.openchamber_workflow.input.properties.action.enum).toEqual([
       'workflow.check', 'workflow.run', 'workflow.advance', 'workflow.status', 'workflow.result', 'workflow.stop', 'workflow.resume', 'workflow.save', 'workflow.list',
+      'check', 'run', 'advance', 'status', 'result', 'stop', 'resume', 'save', 'list',
     ]);
     const parameters = tools.openchamber_workflow.input.properties.parameters.properties;
     expect(parameters.script.description).toContain('agent(prompt, { id, forkFrom, label, phase, agent, model, schema, target })');
@@ -671,6 +702,8 @@ describe('managed agent tool runtime', () => {
       };
       const worker = await schema('ses_worker');
       expect(worker.state.enum).toContain('progress');
+      expect(worker.help.required).toEqual(['task', 'reason']);
+      expect(await schema('ses_child')).not.toHaveProperty('help');
       expect(worker.tasks.items.properties.followUp.properties.findingId.type).toBe('string');
       expect(worker.artifacts.items.properties.kind.enum).toContain('screenshot');
       expect((await schema('ses_child')).state.enum).toEqual(['done', 'waiting', 'needs-decision', 'failed']);
@@ -682,7 +715,11 @@ describe('managed agent tool runtime', () => {
 
   it.each([false, true])('delivers squad reports once and reuses the worker across tasks, remote=%s', async (remote) => {
     const opencode = createFakeOpenCode();
-    const local = createWorkflowAgentSessions({ ...opencode.options, pollMs: 5 });
+    const prompts = [];
+    const local = createWorkflowAgentSessions({ ...opencode.options, pollMs: 5, fetchImpl(url, init) {
+      if (new URL(String(url)).pathname.endsWith('/prompt')) prompts.push(JSON.parse(init.body).text);
+      return opencode.options.fetchImpl(url, init);
+    } });
     const session = { get: async ({ sessionID }) => ({
       id: sessionID, location: { directory: '/repo' }, metadata: sessionID === 'ses_worker' ? opencode.state.metadata : {},
       permissions: sessionID === 'ses_worker' ? opencode.state.permissions : [],
@@ -730,7 +767,7 @@ describe('managed agent tool runtime', () => {
       const call = async (action, parameters) => JSON.parse((await tools.openchamber.execute({ action, parameters }, {
         id: action, messageID: 'msg_worker', sessionID: 'ses_worker', progress: async () => {},
       })).content);
-      for (const action of ['session.create', 'session.send', 'session.fork', 'lead.team', 'squad.create']) {
+      for (const action of ['session.create', 'session.send', 'session.fork', 'lead.team', 'squad.create', 'squad.enqueue', 'squad.answer']) {
         expect((await call(action, {})).error.message).toContain('Squad worker');
       }
       expect(await call('squad.status', { squadId })).toMatchObject({ ok: true });
@@ -792,6 +829,41 @@ describe('managed agent tool runtime', () => {
         { key: 'one', state: 'done', summary: 'Passed', evidence: ['12 tests'] },
         { key: 'two', state: 'blocked', question: 'Which branch?' },
       ]));
+      await hub.executeAction('squad.answer', { squadId, squad: { key: 'two', answer: 'Main' } }, 'ses_owner');
+      await vi.waitFor(() => expect(opencode.state.prompts).toBe(3));
+      const help = { task: 'Inspect main', reason: 'Need a second opinion' };
+      for (let i = 0; i < 2; i++) {
+        expect(await send('d', { state: 'needs-decision', summary: 'Found a conflict', help })).toMatchObject({ ok: true });
+      }
+      opencode.reportTurn('Need help', 'needs-decision');
+      await vi.waitFor(async () => expect((await result()).questions).toEqual([
+        { key: 'two', question: expect.stringContaining(help.reason) },
+      ]));
+      if (remote) {
+        const answer = (attempt, reason) => hub.executeAction('squad.answer', { squadId,
+          squad: { key: 'two', attempt, decision: 'decline', reason } }, 'ses_owner');
+        await answer(2, 'Use the existing review');
+        await vi.waitFor(() => expect(prompts).toHaveLength(4));
+        expect(prompts[3]).toContain('Use the existing review');
+        const old = { state: 'needs-decision', summary: 'The review lacks a Windows log' };
+        expect(strictV1Report.safeParse({ ...old, help }).success).toBe(false);
+        const legacy = strictV1Report.parse({ ...old, question: '[squad-help] Check Windows' });
+        for (const extra of [{ question: '[squad-help] ' }, { target: 'verify' }, { tasks: done.tasks }]) {
+          expect(await send('invalid-help', strictV1Report.parse({ ...legacy, ...extra }))).toMatchObject({ ok: false });
+        }
+        expect(await send('legacy', legacy)).toMatchObject({ ok: true });
+        opencode.reportTurn('Check Windows', 'needs-decision');
+        await vi.waitFor(async () => expect((await result()).questions).toEqual([
+          { key: 'two', question: `Help requested for attempt 3: Check Windows\nWhy: ${old.summary}` },
+        ]));
+        expect(prompts[3]).toContain('[squad-help]');
+        await answer(3, 'Read the attached log');
+        await vi.waitFor(() => expect(prompts).toHaveLength(5));
+        expect(prompts[4]).toContain('Help declined: Read the attached log');
+        expect(await send('finish', strictV1Report.parse({ state: 'done', summary: 'Checked', evidence: ['Log'] }))).toMatchObject({ ok: true });
+        opencode.reportTurn();
+        await vi.waitFor(async () => expect((await result()).state).toBe('done'));
+      }
     } finally {
       vi.unstubAllEnvs();
       listener.close();
@@ -1292,12 +1364,70 @@ describe('managed agent tool runtime', () => {
       });
       expect(asserted).toHaveLength(2);
       expect(sent).toHaveLength(1);
+
+      // A padded action is the same action, so it asks the same permission before it reaches OpenChamber.
+      refuse = false;
+      await tools.openchamber_secret.execute({ ...input, action: ' run ' }, context);
+      expect(asserted).toHaveLength(3);
+      expect(sent).toHaveLength(2);
+      expect(sent[1].input.action).toBe('secret.run');
     } finally {
       globalThis.fetch = originalFetch;
       if (originalUrl === undefined) delete process.env.OPENCHAMBER_AGENT_TOOL_URL;
       else process.env.OPENCHAMBER_AGENT_TOOL_URL = originalUrl;
       if (originalToken === undefined) delete process.env.OPENCHAMBER_AGENT_TOOL_TOKEN;
       else process.env.OPENCHAMBER_AGENT_TOOL_TOKEN = originalToken;
+    }
+  });
+
+  it('offers secret.list and answers it without a card, so a message in the chat does not cut it short', async () => {
+    const { runtime, dataDir } = await createRuntime();
+    const prepared = await prepareManagedEnv(runtime, { includeControl: false, includeWeb: false, includeMemory: false, includeSecret: true });
+    const hooks = {};
+    const tools = await loadTools(dataDir, 'secret-list', hooks, [], [], { permission: { assert: async () => {} } });
+    const saved = { fetch: globalThis.fetch, url: process.env.OPENCHAMBER_AGENT_TOOL_URL, token: process.env.OPENCHAMBER_AGENT_TOOL_TOKEN };
+    process.env.OPENCHAMBER_AGENT_TOOL_URL = prepared.OPENCHAMBER_AGENT_TOOL_URL;
+    process.env.OPENCHAMBER_AGENT_TOOL_TOKEN = prepared.OPENCHAMBER_AGENT_TOOL_TOKEN;
+    const result = { schemaVersion: 1, ok: true, action: 'secret.list', data: { project: ['DEPLOY_TOKEN'], global: [] } };
+    // The user writes in the chat while the call is out; a call that waits on a card would end with reason "chat".
+    globalThis.fetch = (_endpoint, init) => new Promise((resolve, reject) => {
+      init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true });
+      void Promise.resolve(hooks.prompt({ sessionID: 'ses_1', messageID: 'msg_now', delivery: 'steer' })).then(() => resolve(new Response(JSON.stringify(result))));
+    });
+    try {
+      expect(tools.openchamber_secret.input.properties.action.enum).toContain('secret.list');
+      for (const action of ['list', ' secret.list ']) {
+        const answer = await tools.openchamber_secret.execute({ action }, { sessionID: 'ses_1', agent: 'build', messageID: 'msg_1', id: 'call_1', signal: new AbortController().signal, progress: async () => {} });
+        expect(JSON.parse(answer.content)).toEqual(result);
+      }
+    } finally {
+      globalThis.fetch = saved.fetch;
+      if (saved.url === undefined) delete process.env.OPENCHAMBER_AGENT_TOOL_URL;
+      else process.env.OPENCHAMBER_AGENT_TOOL_URL = saved.url;
+      if (saved.token === undefined) delete process.env.OPENCHAMBER_AGENT_TOOL_TOKEN;
+      else process.env.OPENCHAMBER_AGENT_TOOL_TOKEN = saved.token;
+    }
+  });
+
+  it('lets a script list saved secret names while every use of one still needs a card', async () => {
+    const { runtime, dataDir } = await createRuntime();
+    const env = await prepareManagedEnv(runtime, { includeControl: false, includeWeb: false, includeMemory: false, includeSecret: true });
+    const { openchamber_secret: secret } = await loadTools(dataDir, 'secret-script', {}, [], [], { permission: { assert: async () => {} } });
+    const context = { codemode: true, sessionID: 'ses_owner', signal: new AbortController().signal, progress: async () => {} };
+    const listed = { schemaVersion: 1, ok: true, action: 'secret.list', data: { project: ['DEPLOY_TOKEN'], global: [] } };
+    vi.stubEnv('OPENCHAMBER_AGENT_TOOL_URL', env.OPENCHAMBER_AGENT_TOOL_URL);
+    vi.stubEnv('OPENCHAMBER_AGENT_TOOL_TOKEN', env.OPENCHAMBER_AGENT_TOOL_TOKEN);
+    vi.stubGlobal('fetch', async () => Response.json(listed));
+    try {
+      for (const action of ['secret.list', 'list']) {
+        expect(JSON.parse((await secret.execute({ action }, context)).content)).toEqual(listed);
+      }
+      for (const action of ['secret.run', 'secret.request', 'secret.forget']) {
+        await expect(secret.execute({ action }, context)).rejects.toThrow('visible chat card');
+      }
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
     }
   });
 
@@ -1492,7 +1622,7 @@ describe('managed agent tool runtime', () => {
 
     expect(Object.keys(tools)).toEqual(['openchamber', 'openchamber_report', 'openchamber_schedule']);
     const scheduleActions = tools.openchamber_schedule.input.properties.action.enum;
-    expect(scheduleActions).toEqual(['schedule.list', 'schedule.create', 'schedule.update', 'schedule.run', 'schedule.delete', 'schedule.toggle']);
+    expect(scheduleActions).toEqual(['schedule.list', 'schedule.create', 'schedule.update', 'schedule.run', 'schedule.delete', 'schedule.toggle', 'list', 'create', 'update', 'run', 'delete', 'toggle']);
     expect(tools.openchamber.input.properties.action.enum.filter((action) => action.startsWith('schedule.'))).toEqual([]);
     const scheduleParameters = tools.openchamber_schedule.input.properties.parameters.properties;
     expect(Object.keys(scheduleParameters)).toEqual(expect.arrayContaining(['taskId', 'daily', 'cron', 'prompt', 'model', 'projectId']));
@@ -1758,6 +1888,8 @@ describe('managed agent tool runtime', () => {
       }
       expect(tools.openchamber_workflow_answer.options.codemode).toBe(false);
       expect(tools.openchamber_report.options.codemode).toBe(false);
+      // A script can list saved names without a card, so the catalog says to look there before asking.
+      expect(namespaces.find((item) => item.name === 'openchamber_secret').description).toMatch(/secret\.list.*before/i);
     } finally {
       if (previous === undefined) delete globalThis[key];
       else globalThis[key] = previous;
@@ -1823,6 +1955,26 @@ describe('managed agent tool runtime', () => {
       failed = true;
     }
     expect(failed).toBe(true);
+  });
+
+  it('lists bare action names in the schema and runs them under their full name', async () => {
+    const { runtime, dataDir } = await createRuntime();
+    await prepareManagedEnv(runtime, { includeMemory: true });
+    const { openchamber_memory: memory } = await loadTools(dataDir, 'bare-action');
+    expect(memory.input.properties.action.enum).toEqual(expect.arrayContaining(['memory.list', 'list']));
+
+    vi.stubEnv('OPENCHAMBER_AGENT_TOOL_URL', 'http://127.0.0.1:1/agent-tool');
+    vi.stubEnv('OPENCHAMBER_AGENT_TOOL_TOKEN', 'token');
+    const fetch = vi.fn(async () => Response.json({ schemaVersion: 1, ok: true, action: 'memory.list' }));
+    vi.stubGlobal('fetch', fetch);
+    try {
+      const answer = await memory.execute({ action: 'list' }, { sessionID: 'ses_1', messageID: 'msg_1', id: 'call_1', progress: async () => {} });
+      expect(JSON.parse(fetch.mock.calls[0][1].body).input).toEqual({ action: 'memory.list' });
+      expect(answer.metadata.openchamber).toMatchObject({ action: 'memory.list', ok: true });
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+    }
   });
 
   it('accepts the bare action a tool name already qualifies', async () => {

@@ -149,6 +149,7 @@ export function useComposerEditorActions({
     const insertTextAtSelection = React.useCallback((
         text: string,
         inputSource: FileMentionAutocompleteInputSource = 'manual',
+        linkEnd?: number,
     ) => {
         if (!text) {
             return;
@@ -165,9 +166,9 @@ export function useComposerEditorActions({
         const { start, end } = editor.getSelection();
         const currentMessage = editor.getValue();
         const nextValue = `${currentMessage.substring(0, start)}${text}${currentMessage.substring(end)}`;
-        const cursorPosition = start + text.length;
+        const cursorPosition = start + (linkEnd ?? text.length);
 
-        editor.insertText(text);
+        editor.insertText(text, { linkEnd });
         updateAutocompleteState(nextValue, cursorPosition, inputSource, text);
     }, [updateAutocompleteState, setMessage, composerText, composerRef]);
 

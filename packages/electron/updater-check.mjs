@@ -1,9 +1,10 @@
-const MISSING_UPDATE_FEED_RE =
-  /404|ENOTFOUND|Cannot find (?:channel|latest)|latest-linux(?:-arm64)?\.yml|HttpError:\s*404|status code 404/i;
+const MISSING_UPDATE_FEED_RE = /Cannot find (?:channel|latest)|HttpError:\s*404|status code 404/i;
 
 const isMissingUpdateFeedError = (error) => {
+  if (error?.code === 'ERR_UPDATER_CHANNEL_FILE_NOT_FOUND') return true;
   const message = error instanceof Error ? error.message : String(error ?? '');
-  return MISSING_UPDATE_FEED_RE.test(message);
+  if (MISSING_UPDATE_FEED_RE.test(message)) return true;
+  return /latest(?:-linux(?:-arm64)?)?\.yml/i.test(message) && /\b404\b/.test(message);
 };
 
 const NETWORK_ERROR_RE = /net::(ERR_[A-Z_]+)|\b(ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENETUNREACH|EHOSTUNREACH)\b/;

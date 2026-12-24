@@ -4,17 +4,19 @@ import { TASK_DUE_SLACK_MS, computeNextRunAt, imminentFutureRunAt, sameSchedule,
 import { expandSnippets } from '../snippets/snippets.js';
 import { buildGoalIntroText, createSessionGoal } from '../session-goal/create.js';
 import { createFolderWait } from './folder-wait.js';
-import { createOnceDelivery } from './once-delivery.js';
+import { createOnceDelivery, type AdmissionClaim } from './once-delivery.js';
+import { buildTaskKey, createTaskTimers } from './task-timers.js';
 import { readProjectLoops } from './loops.js';
 import { assertOpenCodeApiResponse } from '../opencode/prompt-response.js';
 import { createExistingSessionTasks } from './existing-session.js';
+import { createRunNow } from './run-now.js';
 import { setTimeout as delay } from 'node:timers/promises';
 import { stat } from 'node:fs/promises';
 import { readProcessInstance as readProcessInstanceDefault } from './process-instance.js';
 import { AUTO_MODEL_REF, isAutoModel } from '../routing/defaults.js';
 import { controlErrorFields } from '../openchamber-control/error.js';
 import type { ExistingSessionDependencies, ExistingSessionTaskRunEvent } from './existing-session.js';
-import type { ScheduledTask, ScheduledTaskStatePatch, ScheduledTaskStore, ScheduledWorktreeCleanup, ScheduledTaskStateResult } from '../projects/contracts.js';
+import type { ScheduledTask, ScheduledTaskStore, ScheduledWorktreeCleanup, ScheduledTaskStateResult } from '../projects/contracts.js';
 import type { ScheduledWorktree, ScheduledWorktreeBridge, RemoveScheduledWorktreeInput } from './worktree-bridge.js';
 import { assertAgentAvailable, readModelCatalog, resolveRunSelection, type resolveSessionDefaults } from './session-defaults.js';
 import type { createRoutingRuntime } from '../routing/runtime.js';
@@ -104,14 +106,12 @@ const isFiniteNumber = (value: unknown): value is number => Number.isFinite(valu
 const DEFAULT_GLOBAL_CONCURRENCY = 4;
 const DEFAULT_PROJECT_CONCURRENCY = 2;
 const DEFAULT_MAX_RUN_MS = 30 * 60 * 1000;
-const JITTER_MAX_MS = 2_000;
 const HEARTBEAT_INTERVAL_MS = 60_000;
 // A normal tick lands about one interval after the previous one. A gap far
 // beyond that means the event loop was frozen: suspend on Linux/macOS (where
 // the monotonic clock setTimeout rides on stops across sleep) or a long stall.
 const SUSPEND_THRESHOLD_MS = 300_000;
 const TASK_TITLE_MAX_LENGTH = 120;
-const WALL_CLOCK_CHECK_MS = 60_000;
 const readDirectoryIdentity = async (directory: string) => {
   try {
     const info = await stat(directory, { bigint: true });
@@ -121,8 +121,6 @@ const readDirectoryIdentity = async (directory: string) => {
     throw error;
   }
 };
-
-const buildTaskKey = (projectID: string, taskID: string) => `${projectID}:${taskID}`;
 
 const safeErrorMessage = (cause: unknown, maxLength = 2_000) => {
   const raw = cause instanceof Error
@@ -196,7 +194,7 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
     isGitRepository = null,
     messageQueueRuntime,
     resolvePrimaryWorktreeRoot,
-    isSessionArchived,
+    sessionArchive,
     runCheckCommand = null,
     logger = console,
     maxGlobalConcurrency = DEFAULT_GLOBAL_CONCURRENCY,
@@ -233,7 +231,7 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
       createClient: createScopedClient, listProjects, chatsScope, isTrustedDirectory: deps.isTrustedDirectory,
     };
     if (resolvePrimaryWorktreeRoot !== undefined) existingDependencies.resolvePrimaryWorktreeRoot = resolvePrimaryWorktreeRoot;
-    if (isSessionArchived !== undefined) existingDependencies.isSessionArchived = isSessionArchived;
+    if (sessionArchive !== undefined) existingDependencies.sessionArchive = sessionArchive;
     if (waitForOpenCodeReady !== undefined) existingDependencies.waitForOpenCodeReady = waitForOpenCodeReady;
     if (emitTaskRunEvent !== undefined) existingDependencies.emitTaskRunEvent = emitTaskRunEvent;
     existingDependencies.runCheckCommand = runCheckCommand;
@@ -245,22 +243,22 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
   const pendingCleanups = new Map<string, AbortController>();
   const tasksByProject = new Map<string, Map<string, ScheduledTask>>();
   const projectPathByID = new Map<string, string>();
-  const timersByTaskKey = new Map<string, ReturnType<typeof setTimeout>>();
   const queuedTaskKeys = new Set<string>();
   const runningTaskKeys = new Set<string>();
   const runningCountByProject = new Map<string, number>();
   let runningGlobalCount = 0;
-  const queue: { projectID: string; taskID: string; reason: RunReason; scheduledFor?: number }[] = [];
+  const queue: { projectID: string; taskID: string; reason: RunReason; scheduledFor?: number; armedTask?: ScheduledTask }[] = [];
   let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
   let lastHeartbeatAt = 0;
 
-  const clearTimerForKey = (taskKey: string) => {
-    const timer = timersByTaskKey.get(taskKey);
-    if (timer) {
-      clearTimeout(timer);
-      timersByTaskKey.delete(taskKey);
-    }
-  };
+  const timers = createTaskTimers(
+    () => started,
+    (projectID, taskID) => tasksByProject.get(projectID)?.get(taskID),
+    (projectID, taskID, due, task) => {
+      void handleScheduledFire(projectID, taskID, due, task);
+    },
+  );
+  const { clearTimerForKey, scheduleTask, rearmFromTaskOrCompute } = timers;
 
   const clearProjectTimers = (projectID: string) => {
     const tasks = tasksByProject.get(projectID);
@@ -291,71 +289,6 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
     tasksByProject.set(projectID, taskMap);
   };
 
-  const scheduleTask = (projectID: string, taskID: string, nextRunAt: number | null | undefined) => {
-    const taskKey = buildTaskKey(projectID, taskID);
-    clearTimerForKey(taskKey);
-
-    if (!started) {
-      return;
-    }
-
-    if (!isFiniteNumber(nextRunAt) || nextRunAt <= 0) {
-      return;
-    }
-
-    const delayBase = Math.max(0, Math.round(nextRunAt - Date.now()));
-    const jitter = delayBase === 0 ? 0 : Math.floor(Math.random() * (JITTER_MAX_MS + 1));
-    const delay = delayBase + jitter;
-    const boundedDelay = Math.min(delay, WALL_CLOCK_CHECK_MS);
-
-    const timer = setTimeout(async () => {
-      if (delay > WALL_CLOCK_CHECK_MS) {
-        scheduleTask(projectID, taskID, nextRunAt);
-        return;
-      }
-
-      clearTimerForKey(taskKey);
-      const taskMap = tasksByProject.get(projectID);
-      const task = taskMap?.get(taskID);
-      if (!task || !task.enabled) {
-        return;
-      }
-      if (
-        Number.isFinite(nextRunAt)
-        && nextRunAt <= Date.now() - TASK_DUE_SLACK_MS
-        && task.runIfMissed === false
-      ) {
-        // The timer fired late after a short sleep and the task opts out of
-        // missed slots: skip the run and re-arm the next future slot instead
-        // of dispatching it late. A one-time task has no future slot, so it
-        // is consumed with a terminal skipped status instead. On a failed
-        // consume the overdue slot is left intact for a later sync to retry.
-        logger.info?.('[ScheduledTasks] skipping missed occurrence (runIfMissed is off)', {
-          projectID,
-          taskID,
-          scheduledFor: nextRunAt,
-          lateByMs: Date.now() - nextRunAt,
-        });
-        try {
-          if ((await consumeSkippedOnceTask(projectID, task)) === 'not-applicable') {
-            await syncTaskSchedule(projectID, task, true, Date.now(), new Map());
-          }
-        } catch (error) {
-          logger.warn?.('[ScheduledTasks] failed to re-arm after skipping a missed occurrence', {
-            projectID,
-            taskID,
-            error: safeErrorMessage(error),
-          });
-        }
-        return;
-      }
-      queueTaskRun(projectID, taskID, 'scheduled', nextRunAt);
-      pumpQueue();
-    }, boundedDelay);
-
-    timersByTaskKey.set(taskKey, timer);
-  };
-
   const updateInMemoryTask = (projectID: string, nextTask: ScheduledTask | null) => {
     if (!nextTask) {
       return;
@@ -378,7 +311,7 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
   const onceDelivery = createOnceDelivery({
     store: projectConfigRuntime, dueMsOf: (task) => computeNextRunAt(task, 0), ...deps.sendRetry,
     taskOf: (projectID, taskID) => tasksByProject.get(projectID)?.get(taskID),
-    arm: (projectID, taskID, delayMs, fire) => { if (started) { clearTimerForKey(buildTaskKey(projectID, taskID)); timersByTaskKey.set(buildTaskKey(projectID, taskID), setTimeout(fire, delayMs)); } },
+    arm: timers.armWait,
     disarm: (projectID, taskID) => clearTimerForKey(buildTaskKey(projectID, taskID)),
     run: (projectID, taskID, due) => { queueTaskRun(projectID, taskID, 'scheduled', due); pumpQueue(); },
     remember: updateInMemoryTask, cancelQueued: (projectID, taskID) => existingSessionTasks?.cancel(projectID, taskID),
@@ -392,16 +325,27 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
     remember: updateInMemoryTask,
   });
 
-  const syncTaskSchedule = async (projectID: string, task: ScheduledTask, wasArmed: boolean, nowMs: number, owners: Map<number, Promise<string | null>>) => {
-    const currentTask = await runningRecovery.reconcile(projectID, task, nowMs, owners);
+  const schedulePatch = (currentTask: ScheduledTask, wasArmed: boolean, nowMs: number) => {
     const nextRunAt = onceDelivery.pendingFor(currentTask) !== null
       ? currentTask.state.nextRunAt
       : (wasArmed ? unstartedRunAt(currentTask, nowMs) : null) ?? imminentFutureRunAt(currentTask, nowMs) ?? computeNextRunAt(currentTask, nowMs);
-    const statePatch = {
+    return {
       ...folderWait.staleWaitPatch(currentTask), ...onceDelivery.staleRetryPatch(currentTask),
       nextRunAt: Number.isFinite(nextRunAt) ? nextRunAt : undefined, updatedAt: nowMs,
     };
-    const result = await projectConfigRuntime.updateScheduledTaskState(projectID, currentTask.id, statePatch);
+  };
+
+  const syncTaskSchedule = async (projectID: string, task: ScheduledTask, wasArmed: boolean, nowMs: number, owners: Map<number, Promise<string | null>>) => {
+    const currentTask = await runningRecovery.reconcile(projectID, task, nowMs, owners);
+    const statePatch = schedulePatch(currentTask, wasArmed, nowMs);
+    const result = await projectConfigRuntime.updateScheduledTaskState(projectID, currentTask.id, statePatch, (stored) => {
+      if (stored.enabled !== currentTask.enabled || !sameSchedule(stored, currentTask)) return schedulePatch(stored, false, Date.now());
+      if (stored.state.lastScheduledFor !== currentTask.state.lastScheduledFor || stored.state.nextRunAt !== currentTask.state.nextRunAt
+        || stored.state.sendRetry?.due !== currentTask.state.sendRetry?.due || stored.state.waitingForFolder !== currentTask.state.waitingForFolder) {
+        return schedulePatch(stored, wasArmed && stored.state.nextRunAt === currentTask.state.nextRunAt, Date.now());
+      }
+      return statePatch;
+    });
     if (result.task) {
       updateInMemoryTask(projectID, result.task);
       const waitingFor = folderWait.pendingFor(result.task);
@@ -449,9 +393,7 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
     const loops = projectPath && !isChatsScope(projectID) ? await readProjectLoops(projectPath, logger) : null;
     const tasks = loops ? await projectConfigRuntime.reconcileLoopTasks(projectID, loops) : await projectConfigRuntime.listScheduledTasks(projectID);
     const loadedAt = Date.now();
-    const previousTasks = tasksByProject.get(projectID);
-    const armed = new Set(tasks.filter((task) => timersByTaskKey.has(buildTaskKey(projectID, task.id))
-      && previousTasks?.get(task.id)?.state.nextRunAt === task.state.nextRunAt).map((task) => task.id));
+    const armed = new Set(tasks.filter((task) => timers.isArmed(projectID, task)).map((task) => task.id));
     setProjectTasks(projectID, tasks);
     const syncedTasks: ScheduledTask[] = [];
     for (const task of tasks) {
@@ -502,7 +444,7 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
     }
   };
 
-  const queueTaskRun = (projectID: string, taskID: string, reason: RunReason, scheduledFor?: number) => {
+  const queueTaskRun = (projectID: string, taskID: string, reason: RunReason, scheduledFor?: number, armedTask?: ScheduledTask) => {
     const taskKey = buildTaskKey(projectID, taskID);
     if (queuedTaskKeys.has(taskKey) || runningTaskKeys.has(taskKey)) {
       return;
@@ -514,6 +456,7 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
       reason,
     };
     if (isFiniteNumber(scheduledFor)) item.scheduledFor = scheduledFor;
+    if (armedTask) item.armedTask = armedTask;
     queue.push(item);
   };
 
@@ -673,6 +616,44 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
       });
       return 'failed';
     }
+  };
+
+  const handleScheduledFire = async (projectID: string, taskID: string, due: number, task: ScheduledTask) => {
+    const current = tasksByProject.get(projectID)?.get(taskID) ?? task;
+    if (!current || !current.enabled) {
+      return;
+    }
+    if (
+      Number.isFinite(due)
+      && due <= Date.now() - TASK_DUE_SLACK_MS
+      && current.runIfMissed === false
+    ) {
+      // The timer fired late after a short sleep and the task opts out of
+      // missed slots: skip the run and re-arm the next future slot instead
+      // of dispatching it late. A one-time task has no future slot, so it
+      // is consumed with a terminal skipped status instead. On a failed
+      // consume the overdue slot is left intact for a later sync to retry.
+      logger.info?.('[ScheduledTasks] skipping missed occurrence (runIfMissed is off)', {
+        projectID,
+        taskID,
+        scheduledFor: due,
+        lateByMs: Date.now() - due,
+      });
+      try {
+        if ((await consumeSkippedOnceTask(projectID, current)) === 'not-applicable') {
+          await syncTaskSchedule(projectID, current, true, Date.now(), new Map());
+        }
+      } catch (error) {
+        logger.warn?.('[ScheduledTasks] failed to re-arm after skipping a missed occurrence', {
+          projectID,
+          taskID,
+          error: safeErrorMessage(error),
+        });
+      }
+      return;
+    }
+    queueTaskRun(projectID, taskID, 'scheduled', due, task);
+    pumpQueue();
   };
 
   const heartbeatTick = () => {
@@ -1000,37 +981,8 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
     }
   };
 
-  const scheduleFutureRun = (projectID: string, taskID: string, nextRunAt: number | null | undefined, fromMs = Date.now()) => {
-    if (!isFiniteNumber(nextRunAt)) {
-      return false;
-    }
-    const base = Number.isFinite(fromMs) ? fromMs : Date.now();
-    if (nextRunAt <= base) {
-      return false;
-    }
-    scheduleTask(projectID, taskID, nextRunAt);
-    return true;
-  };
-
-  const rearmFromTaskOrCompute = (projectID: string, taskID: string, fallbackTask: ScheduledTask, fromMs: number) => {
-    const latest = (tasksByProject.get(projectID)?.get(taskID)) || fallbackTask;
-    if (!latest?.enabled) {
-      return;
-    }
-    const base = Number.isFinite(fromMs) ? fromMs : Date.now();
-    const persistedNext = latest.state?.nextRunAt;
-    if (scheduleFutureRun(projectID, taskID, persistedNext, base)) {
-      return;
-    }
-    const computedNext = computeNextRunAt(latest, base);
-    scheduleFutureRun(projectID, taskID, computedNext, base);
-  };
-
   const armFolderWait = (projectID: string, taskID: string, due: number, delayMs = folderWait.recheckMs) => {
-    if (!started) return;
-    const taskKey = buildTaskKey(projectID, taskID);
-    clearTimerForKey(taskKey);
-    timersByTaskKey.set(taskKey, setTimeout(async () => {
+    timers.armWait(projectID, taskID, delayMs, async () => {
       const task = tasksByProject.get(projectID)?.get(taskID);
       if (!task || folderWait.pendingFor(task) !== due) return;
       const offline = await folderWait.offlineFolder(projectID);
@@ -1042,7 +994,7 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
       }
       queueTaskRun(projectID, taskID, 'scheduled', due);
       pumpQueue();
-    }, delayMs));
+    });
   };
 
   const waitForFolder = async (projectID: string, task: ScheduledTask, due: number, claimed = false): Promise<ScheduledTaskRunResult> => {
@@ -1054,33 +1006,58 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
     return { ok: false, error: waited.task.state.lastError, statusCode: 503, task: waited.task };
   };
 
-  const runTask = async (projectID: string, taskID: string, reason: RunReason, scheduledFor?: number, mayStart?: MayStart): Promise<ScheduledTaskRunResult> => {
+  const runTask = async (projectID: string, taskID: string, reason: RunReason, scheduledFor?: number, mayStart?: MayStart, armedTask?: ScheduledTask, restoreArchived = false): Promise<ScheduledTaskRunResult> => {
     const task = tasksByProject.get(projectID)?.get(taskID);
-    if (!task || runningTaskKeys.has(buildTaskKey(projectID, taskID))) return dispatchTask(projectID, taskID, reason, scheduledFor, mayStart);
+    if (armedTask && task && (!sameSchedule(armedTask, task) || onceDelivery.pendingFor(task) !== null)) {
+      if (!timers.has(buildTaskKey(projectID, taskID))) followEdit(projectID, task, scheduledFor);
+      return { ok: false, skipped: true };
+    }
+    if (!task || runningTaskKeys.has(buildTaskKey(projectID, taskID))) return dispatchTask(projectID, taskID, reason, scheduledFor, mayStart, restoreArchived);
     const pending = folderWait.pendingFor(task) ?? onceDelivery.pendingFor(task);
-    if (reason === 'manual' && pending === null) return dispatchTask(projectID, taskID, reason, undefined, mayStart);
+    if (reason === 'manual' && pending === null) return dispatchTask(projectID, taskID, reason, undefined, mayStart, restoreArchived);
     const due = pending ?? scheduledFor;
     if (task.schedule.kind === 'once' && isFiniteNumber(due) && await folderWait.offlineFolder(projectID)) {
       return waitForFolder(projectID, task, due);
     }
     const current = tasksByProject.get(projectID)?.get(taskID);
     if (task.schedule.kind === 'once' && (!current || !sameSchedule(current, task))) return { ok: false, skipped: true };
-    return dispatchTask(projectID, taskID, 'scheduled', due);
+    return dispatchTask(projectID, taskID, 'scheduled', due, undefined, restoreArchived);
   };
 
   const rescheduleAfterSlowAdmission = async (projectID: string, task: ScheduledTask) => {
     const next = computeNextRunAt(task, Date.now());
     if (!isFiniteNumber(next)) return;
     try {
-      const saved = await projectConfigRuntime.updateScheduledTaskState(projectID, task.id, { nextRunAt: next });
-      if (saved.task) updateInMemoryTask(projectID, saved.task);
+      const saved = await projectConfigRuntime.updateScheduledTaskState(projectID, task.id, { nextRunAt: next },
+        (stored) => stored.enabled && sameSchedule(stored, task) ? { nextRunAt: next } : schedulePatch(stored, false, Date.now()));
+      if (saved.task) {
+        updateInMemoryTask(projectID, saved.task);
+        armAfterWrite(projectID, saved.task);
+      }
+      return;
     } catch (error) {
       logger.warn?.('[ScheduledTasks] next run state write failed', { projectID, taskID: task.id, error: safeErrorMessage(error) });
     }
-    scheduleFutureRun(projectID, task.id, next);
+    scheduleTask(projectID, task.id, next, task);
   };
 
-  const dispatchTask = async (projectID: string, taskID: string, reason: RunReason, scheduledFor?: number, mayStart?: MayStart): Promise<ScheduledTaskRunResult> => {
+  const armAfterWrite = (projectID: string, stored: ScheduledTask) => {
+    if (onceDelivery.pendingFor(stored) !== null || folderWait.pendingFor(stored) !== null) {
+      const key = buildTaskKey(projectID, stored.id);
+      timers.clearOccurrence(key);
+      return;
+    }
+    scheduleTask(projectID, stored.id, stored.enabled ? stored.state.nextRunAt : undefined, stored);
+  };
+
+  const followEdit = (projectID: string, stored: ScheduledTask, scheduledFor: number | undefined) => {
+    updateInMemoryTask(projectID, stored);
+    if (onceDelivery.pendingFor(stored) !== null || folderWait.pendingFor(stored) !== null) return;
+    const sharedTime = isFiniteNumber(scheduledFor) && stored.state.nextRunAt === scheduledFor;
+    scheduleTask(projectID, stored.id, schedulePatch(stored, sharedTime, Date.now()).nextRunAt, stored);
+  };
+
+  const dispatchTask = async (projectID: string, taskID: string, reason: RunReason, scheduledFor?: number, mayStart?: MayStart, restoreArchived = false): Promise<ScheduledTaskRunResult> => {
     const task = tasksByProject.get(projectID)?.get(taskID);
     if (!task || (reason !== 'manual' && !task.enabled)) {
       return { ok: false, skipped: true };
@@ -1093,13 +1070,23 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
     if (task.targetSessionId) {
       const sessionTasks = existingSessionTasks;
       if (!sessionTasks) return { ok: false, error: 'Existing-session scheduling is unavailable', statusCode: 503 };
-      const admit = (claimed: ScheduledTaskStatePatch): Promise<ScheduledTaskRunResult> => sessionTasks.run(projectID, task, reason, scheduledFor, claimed, mayStart);
+      const changed = (stored: ScheduledTask) => !stored.enabled || !sameSchedule(stored, task) || stored.targetSessionId !== task.targetSessionId;
+      const admit = async (claimed: AdmissionClaim): Promise<ScheduledTaskRunResult> => {
+        const result = await sessionTasks.run(projectID, task, reason, scheduledFor, claimed, mayStart, restoreArchived);
+        if (reason === 'scheduled' && result.task && changed(result.task)) {
+          followEdit(projectID, result.task, scheduledFor);
+        }
+        return result;
+      };
       if (reason === 'scheduled' && task.schedule.kind === 'once' && isFiniteNumber(scheduledFor)) {
         return onceDelivery.attempt(projectID, task, scheduledFor, admit, async () => (await folderWait.offlineFolder(projectID) ? waitForFolder(projectID, task, scheduledFor, true) : null));
       }
       const nextRunAt = computeNextRunAt(task, Math.max(Date.now(), (scheduledFor ?? 0) + 1));
       const result = await admit({ nextRunAt: nextRunAt ?? undefined });
-      if (reason === 'scheduled' && !scheduleFutureRun(projectID, taskID, nextRunAt)) await rescheduleAfterSlowAdmission(projectID, task);
+      if (reason === 'scheduled' && (!result.task || !changed(result.task))) {
+        if (isFiniteNumber(nextRunAt) && nextRunAt > Date.now()) scheduleTask(projectID, taskID, nextRunAt, task);
+        else await rescheduleAfterSlowAdmission(projectID, task);
+      }
       return result;
     }
 
@@ -1138,7 +1125,7 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
           if (!candidate?.enabled) {
             return false;
           }
-          if (task.schedule.kind === 'once' && !sameSchedule(candidate, task)) {
+          if (candidate.targetSessionId || !sameSchedule(candidate, task)) {
             return false;
           }
           const lastScheduledFor = candidate.state?.lastScheduledFor;
@@ -1223,6 +1210,10 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
 
         if (!claimResult?.updated) {
           if (claimResult?.task) {
+            if (!sameSchedule(claimResult.task, task) || claimResult.task.targetSessionId || !claimResult.task.enabled) {
+              followEdit(projectID, claimResult.task, scheduledFor);
+              return { ok: false, skipped: true, reason: 'occurrence-claimed' };
+            }
             updateInMemoryTask(projectID, claimResult.task);
             rearmFromTaskOrCompute(
               projectID,
@@ -1348,20 +1339,30 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
         updatedAt: finishedAt,
       };
 
+      const writeOutcome = async () => {
+        const result = await projectConfigRuntime.updateScheduledTaskState(projectID, taskID, statePatch, (stored) => {
+          const pending = onceDelivery.pendingFor(stored);
+          if (pending !== null) {
+            const deadline = stored.state.nextRunAt;
+            const admitting = stored.state.lastScheduledFor === pending;
+            return { ...statePatch, nextRunAt: admitting && isFiniteNumber(nextRunAt) ? Math.max(deadline ?? 0, nextRunAt) : deadline };
+          }
+          if (stored.enabled === task.enabled && sameSchedule(stored, task) && sameSchedule(stored, latestTask)
+            && stored.enabled === latestTask.enabled) return statePatch;
+          return { ...statePatch, nextRunAt: schedulePatch(stored, false, Date.now()).nextRunAt };
+        });
+        if (result.task) {
+          updateInMemoryTask(projectID, result.task);
+          armAfterWrite(projectID, result.task);
+        } else {
+          clearTimerForKey(taskKey);
+          tasksByProject.get(projectID)?.delete(taskID);
+        }
+        return result;
+      };
       let stateResult: Pick<ScheduledTaskStateResult, 'task'> = { task: null };
       try {
-        stateResult = await projectConfigRuntime.updateScheduledTaskState(projectID, taskID, statePatch);
-        if (stateResult.task) {
-          updateInMemoryTask(projectID, stateResult.task);
-          if (stateResult.task.enabled) {
-            scheduleFutureRun(
-              projectID,
-              taskID,
-              stateResult.task.state?.nextRunAt,
-              finishedAt,
-            );
-          }
-        }
+        stateResult = await writeOutcome();
       } catch (persistError) {
         const message = safeErrorMessage(persistError);
         logger.warn?.('[ScheduledTasks] run completion state write failed', {
@@ -1384,17 +1385,8 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
             updatedAt: finishedAt,
           },
         };
-        updateInMemoryTask(projectID, recoveredTask);
-
         try {
-          const retry = await projectConfigRuntime.updateScheduledTaskState(projectID, taskID, statePatch);
-          if (retry.task) {
-            updateInMemoryTask(projectID, retry.task);
-            stateResult = retry;
-            if (retry.task.enabled) {
-              scheduleFutureRun(projectID, taskID, retry.task.state?.nextRunAt, finishedAt);
-            }
-          }
+          stateResult = await writeOutcome();
         } catch (retryError) {
           logger.warn?.('[ScheduledTasks] run completion state retry failed', {
             projectID,
@@ -1402,8 +1394,14 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
             reason,
             error: safeErrorMessage(retryError),
           });
-          stateResult = { task: recoveredTask };
-          rearmFromTaskOrCompute(projectID, taskID, recoveredTask, finishedAt);
+          const current = tasksByProject.get(projectID)?.get(taskID);
+          if (current && current.enabled === latestTask.enabled && sameSchedule(current, latestTask)
+            && onceDelivery.pendingFor(current) === null && folderWait.pendingFor(current) === null) {
+            const fallback = { ...current, state: recoveredTask.state };
+            updateInMemoryTask(projectID, fallback);
+            rearmFromTaskOrCompute(projectID, taskID, fallback, finishedAt);
+          }
+          stateResult = { task: tasksByProject.get(projectID)?.get(taskID) ?? null };
         }
 
         return {
@@ -1472,7 +1470,7 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
       queuedTaskKeys.delete(taskKey);
       consumed = true;
 
-      void runTask(item.projectID, item.taskID, item.reason, item.scheduledFor)
+      void runTask(item.projectID, item.taskID, item.reason, item.scheduledFor, undefined, item.armedTask)
         .catch((error) => {
           logger.warn?.('[ScheduledTasks] queued run rejected', {
             projectID: item.projectID,
@@ -1491,25 +1489,7 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
     }
   };
 
-  const runNow = async (projectID: string, taskID: string, mayStart?: MayStart): Promise<ScheduledTaskRunResult> => {
-    const taskKey = buildTaskKey(projectID, taskID);
-    if (runningTaskKeys.has(taskKey)) {
-      return {
-        ok: false,
-        running: true,
-        error: 'task is already running',
-      };
-    }
-    if (queuedTaskKeys.has(taskKey)) {
-      return {
-        ok: false,
-        queued: true,
-        error: 'task is already queued',
-      };
-    }
-
-    return runTask(projectID, taskID, 'manual', undefined, mayStart);
-  };
+  const runNow = createRunNow({ runningTaskKeys, queuedTaskKeys, runTask });
 
   const start = async () => {
     if (started) {
@@ -1562,10 +1542,7 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
     }
     for (const controller of pendingCleanups.values()) controller.abort();
     pendingCleanups.clear();
-    for (const timer of timersByTaskKey.values()) {
-      clearTimeout(timer);
-    }
-    timersByTaskKey.clear();
+    timers.clearAll();
     queuedTaskKeys.clear();
     queue.length = 0;
   };

@@ -24,7 +24,7 @@ import { ShellCallLabel } from './message/parts/toolRow/ShellCallLabel';
 import { ToolScrollableSection } from './message/parts/toolRow/ToolScrollableSection';
 import { useShellOutput } from './message/parts/useShellOutput';
 import { backgroundImagesOfSessions, useBackgroundImagesStore } from '@/sync/background-images';
-import type { RunningImageJob } from '@/lib/opencode/background-image';
+import type { RunningMediaJob } from '@/lib/opencode/background-image';
 import { useDirectorySync } from '@/sync/sync-context';
 import { requestMessageFocus } from '@/lib/router/messageFocus';
 import { useSessionUIStore } from '@/sync/session-ui-store';
@@ -64,7 +64,7 @@ const useSessionTreeShells = (sessionId: string): TrackedShell[] => {
   ), [treeIds])));
 };
 
-const useSessionTreeImages = (sessionId: string): RunningImageJob[] => {
+const useSessionTreeImages = (sessionId: string): RunningMediaJob[] => {
   const treeIds = useTreeIds(sessionId, useBackgroundImagesStore((state) => state.sessionIds));
   return useBackgroundImagesStore(useShallow(React.useCallback((state) => (
     treeIds.size === 0 ? [] : backgroundImagesOfSessions(state.byId, treeIds)
@@ -309,28 +309,47 @@ export const ShellRow: React.FC<ShellRowProps> = ({ shell, fromSubagent, expande
 
 const imageName = (path: string): string => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path;
 
-const ImageRow: React.FC<{ job: RunningImageJob; fromSubagent: boolean }> = ({ job, fromSubagent }) => {
+const MediaRow: React.FC<{ job: RunningMediaJob; fromSubagent: boolean; directory?: string }> = ({ job, fromSubagent, directory }) => {
   const { t } = useI18n();
+  const video = job.kind === 'video';
+  const [stopping, setStopping] = React.useState(false);
+  const stop = async () => {
+    const owner = useGlobalSessionsStore.getState().entityById.get(job.sessionID);
+    setStopping(true);
+    try {
+      await opencodeClient.cancelBackgroundJob(job.id, owner?.directory ?? directory);
+    } catch {
+      toast.error(t('chat.video.stopFailed'));
+    } finally {
+      setStopping(false);
+    }
+  };
 
   return (
-    <div className="flex oc-composer-row items-center gap-2 ps-3 pe-3">
-      <Icon name="image" className="size-3.5 shrink-0 text-muted-foreground" />
-      <span className="shrink-0 typography-meta text-foreground">{t('chat.backgroundImages.generating')}</span>
+    <div className={cn('flex oc-composer-row items-center gap-2 ps-3 pe-3', video && '@max-[17rem]/jobs:h-auto! @max-[17rem]/jobs:flex-wrap @max-[17rem]/jobs:gap-1 @max-[17rem]/jobs:py-1')}>
+      <Icon name={video ? 'file-video' : 'image'} className={cn('size-3.5 shrink-0 text-muted-foreground', video && '@max-[17rem]/jobs:hidden')} />
+      <span className={cn('truncate typography-meta text-foreground', video ? 'min-w-0 @max-[17rem]/jobs:w-full' : 'shrink-0')}>{t(video ? 'chat.video.generating' : 'chat.backgroundImages.generating')}</span>
       <Tooltip delayDuration={COMMAND_TOOLTIP_DELAY_MS}>
         <TooltipTrigger asChild>
-          <span className="min-w-0 flex-1 truncate font-mono typography-code text-muted-foreground">
+          <span dir="auto" className={cn('min-w-0 flex-1 truncate font-mono typography-code text-muted-foreground', video && '@max-[17rem]/jobs:basis-full')}>
             {imageName(job.path)}
           </span>
         </TooltipTrigger>
         <TooltipContent side="top" sideOffset={6} className="max-w-[min(36rem,90vw)] break-words">
           <div className="font-mono typography-code">{job.path}</div>
-          <div className="typography-meta text-muted-foreground">{job.model}</div>
+          {job.model && <div className="typography-meta text-muted-foreground">{job.model}</div>}
         </TooltipContent>
       </Tooltip>
       {fromSubagent ? (
         <span className="shrink-0 typography-meta text-muted-foreground">{t('chat.backgroundShells.subagent')}</span>
       ) : null}
       <ShellElapsed startedAt={job.startedAt} />
+      {video && (
+        <Button type="button" variant="ghost" size="sm" className={STOP_BUTTON_CLASS} disabled={stopping}
+          aria-label={t('chat.backgroundShells.stopAria', { command: imageName(job.path) })} onClick={() => void stop()}>
+          {t('chat.backgroundShells.stop')}
+        </Button>
+      )}
     </div>
   );
 };
@@ -344,8 +363,9 @@ const ImageRow: React.FC<{ job: RunningImageJob; fromSubagent: boolean }> = ({ j
  */
 const StripView: React.FC<{
   sessionId: string;
+  directory?: string;
   shells: readonly TrackedShell[];
-  images: readonly RunningImageJob[];
+  images: readonly RunningMediaJob[];
   origins: ReadonlyMap<string, ShellOrigin>;
   expanded: boolean;
   onToggleExpanded: () => void;
@@ -354,7 +374,7 @@ const StripView: React.FC<{
   onStop: (shells: readonly TrackedShell[]) => void;
   onStopOne: (shell: TrackedShell) => void;
   onGoTo: (shell: TrackedShell, messageID: string) => void;
-}> = ({ sessionId, shells, images, origins, expanded, onToggleExpanded, listId, stoppingIds, onStop, onStopOne, onGoTo }) => {
+}> = ({ sessionId, directory, shells, images, origins, expanded, onToggleExpanded, listId, stoppingIds, onStop, onStopOne, onGoTo }) => {
   const { t } = useI18n();
   // Stops started from a command's chat row count too, so Stop all is off
   // while it would stop nothing and comes back when such a stop fails.
@@ -392,12 +412,12 @@ const StripView: React.FC<{
         />
       );
     }),
-    ...images.map((job) => <ImageRow key={job.id} job={job} fromSubagent={job.sessionID !== sessionId} />),
+    ...images.map((job) => <MediaRow key={job.id} job={job} directory={directory} fromSubagent={job.sessionID !== sessionId} />),
   ];
 
   if (count === 1) {
     return (
-      <div role="group" className="border-b border-edge" aria-label={ariaLabel}>
+      <div role="group" className="@container/jobs border-b border-edge" aria-label={ariaLabel}>
         <ScrollableOverlay outerClassName={listHeight} disableHorizontal preventOverscroll>
           {rows}
         </ScrollableOverlay>
@@ -406,7 +426,7 @@ const StripView: React.FC<{
   }
 
   return (
-    <div role="group" className="border-b border-edge" aria-label={ariaLabel}>
+    <div role="group" className="@container/jobs border-b border-edge" aria-label={ariaLabel}>
       <div className="flex oc-composer-row items-center gap-2 ps-3 pe-1.5">
         <Tooltip>
           <TooltipTrigger asChild>
@@ -420,7 +440,7 @@ const StripView: React.FC<{
               aria-controls={expanded ? listId : undefined}
               className="min-w-0 flex-1 shrink justify-start gap-2 px-0 typography-meta font-normal normal-case text-muted-foreground hover:!bg-transparent hover:text-foreground has-[>svg]:px-0"
             >
-              <Icon name={shells.length === 0 ? 'image' : 'terminal-box'} className="size-3.5 shrink-0" aria-hidden="true" />
+              <Icon name={shells.length ? 'terminal-box' : images.some((job) => job.kind === 'video') ? 'file-video' : 'image'} className="size-3.5 shrink-0" aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate text-start">
                 {images.length === 0
                   ? t('chat.backgroundShells.count', { count })
@@ -466,7 +486,7 @@ const StripWithOrigins: React.FC<{
   sessionId: string;
   directory?: string;
   shells: readonly TrackedShell[];
-  images: readonly RunningImageJob[];
+  images: readonly RunningMediaJob[];
   expanded: boolean;
   onToggleExpanded: () => void;
   listId: string;
@@ -476,7 +496,7 @@ const StripWithOrigins: React.FC<{
   onGoTo: (shell: TrackedShell, messageID: string) => void;
 }> = ({ directory, shells, ...rest }) => {
   const origins = useShellOrigins(shells, directory);
-  return <StripView shells={shells} origins={origins} {...rest} />;
+  return <StripView directory={directory} shells={shells} origins={origins} {...rest} />;
 };
 
 const EMPTY_ORIGINS: ReadonlyMap<string, ShellOrigin> = new Map();
@@ -507,6 +527,7 @@ export const BackgroundShellsStrip: React.FC<BackgroundShellsStripProps> = React
     return (
       <StripView
         sessionId={sessionId}
+        directory={directory}
         shells={shells}
         images={images}
         origins={EMPTY_ORIGINS}
