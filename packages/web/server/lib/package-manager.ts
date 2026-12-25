@@ -9,7 +9,7 @@ import { getWebPackagePaths } from './web-package-paths.js';
 import { fetchUpdateNotes } from './changelog/update-notes.js';
 import { compareVersions } from './version-order.js';
 import { isUsageReportingAllowed } from './usage-reporting.js';
-import { getCommandOutput, getSpawnSyncBaseOptions, spawnPackageManagerProbe } from './package-manager-probe.js';
+import { detectPackageManagerInWorker, getCommandOutput, getSpawnSyncBaseOptions, spawnPackageManagerProbe } from './package-manager-probe.js';
 import {
   getComparablePaths,
   getNpmGlobalNodeModulesRoot,
@@ -424,7 +424,7 @@ function rememberDetection(packageManager: PackageManager, reason: DetectionReas
   return { ...cachedDetection };
 }
 
-export function detectPackageManagerDetails(): PackageManagerDetection {
+export function detectPackageManagerDetails(fromWorker?: PackageManagerDetection): PackageManagerDetection {
   if (process.env.OPENCHAMBER_RUNTIME === 'desktop') {
     return {
       packageManager: 'electron',
@@ -435,9 +435,8 @@ export function detectPackageManagerDetails(): PackageManagerDetection {
     };
   }
 
-  if (cachedDetection) {
-    return { ...cachedDetection };
-  }
+  cachedDetection ??= fromWorker ?? null;
+  if (cachedDetection) return { ...cachedDetection };
 
   const forcedPm = process.env.OPENCHAMBER_PACKAGE_MANAGER?.trim();
   if (forcedPm && isPackageManager(forcedPm)) {
@@ -903,7 +902,8 @@ async function checkForkWebUpdate(currentVersion: VersionValue) {
 
 export async function checkForUpdates(options: UpdateCheckOptions = {}): Promise<UpdateCheckResult> {
   const currentVersion = options.currentVersion || getCurrentVersion();
-  const pm = detectPackageManager();
+  const detection = cachedDetection ?? await detectPackageManagerInWorker(detectPackageManagerDetails);
+  const pm = detection.packageManager;
   const appType = normalizeAppType(options.appType);
   const platform = normalizePlatform(options.platform);
 

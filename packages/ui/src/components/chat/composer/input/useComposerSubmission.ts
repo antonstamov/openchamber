@@ -45,7 +45,6 @@ import { loadMagicPrompts } from '@/lib/magicPrompts';
 import { captureRuntimeInstance, getRuntimeKey } from '@/lib/runtime-switch';
 import { createChatDraftIdentity, getChatDraftIdentityKey, type ChatDraftIdentity } from '@/lib/chatDraftPersistence';
 import { useBtwStore } from '@/stores/useBtwStore';
-import { useConfigStore } from '@/stores/useConfigStore';
 import { buildBtwSyntheticTexts, btwPendingComposerKey, preparePendingBtwSend, startBtwSession } from '@/lib/btw';
 import { parseAgentMentions } from '@/lib/messages/agentMentions';
 import { toast } from '@/components/ui';
@@ -83,7 +82,9 @@ import { recordLinkedReferences } from './recordLinkedReferences';
 import { handleComposerSendFailure } from './handleComposerSendFailure';
 import { createComposerSubmitErrorMessage } from './createComposerSubmitErrorMessage';
 import { saveAttachmentsHeldForSend } from './saveAttachmentsHeldForSend';
-import { appendWithLineBreaks } from '../../composer/text';
+import { directAttachmentInputs } from '@/sync/model-attachment-paths';
+import { pendingVideoOffer, videoDraftKey } from './useComposerFileIntake';
+import { withPresetText } from '../../composer/text';
 
 type Dependencies = {
     i18n: Pick<ReturnType<typeof useI18n>, 't'>;
@@ -101,7 +102,7 @@ type Dependencies = {
     parallelRun: Pick<ReturnType<typeof useComposerParallelRun>, 'parallel'>;
     sessionLifecycle: Pick<ReturnType<typeof useComposerSessionLifecycle>, 'sessionPhase' | 'autoReviewRunning'>;
     queueState: Pick<ReturnType<typeof useComposerQueueState>, 'messageQueueTarget' | 'takeForSend'>;
-    selection: Pick<ReturnType<typeof useComposerSelection>, 'effectiveBtwSelection' | 'currentProviderId' | 'currentModelId' | 'currentAgentName' | 'currentVariant' | 'mailboxTarget' | 'currentModelMetadata'>;
+    selection: Pick<ReturnType<typeof useComposerSelection>, 'effectiveBtwSelection' | 'currentProviderId' | 'currentModelId' | 'currentAgentName' | 'currentVariant' | 'mailboxTarget' | 'currentModelMetadata' | 'btwModelMetadata'>;
     language: Pick<ReturnType<typeof useComposerLanguage>, 'readSessionMentionsBeforeSend' | 'guestCommands' | 'availableSkills' | 'linkedReferences' | 'referenceLinksIn' | 'sessionMentionsIn' | 'setOpenSharedPageKey'>;
     preferences: Pick<ReturnType<typeof useComposerPreferences>, 'isMobile'>;
     expansion: Pick<ReturnType<typeof useComposerExpansion>, 'setExpandedInput'>;
@@ -186,11 +187,17 @@ export function useComposerSubmission({
     }, shownModel, settlePendingSpaceSend);
 
     const getSubmitErrorMessage = createComposerSubmitErrorMessage(t);
+    const keepPresetText = (options?: SubmitOptions) => {
+        const { presetText, composerTextAtStart = composerText.get() } = options ?? {};
+        if (presetText !== undefined && presetText !== composerTextAtStart) setMessage(withPresetText(getCurrentInputSnapshot().message, presetText));
+    };
     const submitComposer = async (options: SubmitOptions | undefined, endPreparation: () => void) => {
         if (isChatActionUnavailable() || isMobileCommentOpen()) return;
         if (newSessionDraftOpen && newSessionDraft.target !== 'chat' && unavailableMachineOf(useNodesStore.getState().nodes, useNodesStore.getState().loaded, newSessionDraft.directoryOverride, '') !== null) return;
         if (options?.startedInDraft !== undefined && options.startedInDraft !== draftKey) return;
-        if (largeTextPasteOffer && !options?.queuedOnly) return;
+        if (!options?.queuedOnly && (largeTextPasteOffer || pendingVideoOffer(composerRef, videoDraftKey(chatDraftIdentity, newSessionDraftOpen ? newSessionDraft.draftId : null)))) {
+            return keepPresetText(options);
+        }
         const pendingQueueItem = options?.pendingQueueItem;
         const pendingPartsAtStart = useInputStore.getState().getPendingSyntheticParts(mailboxTarget) ?? [];
         const composerTextAtStart = options?.composerTextAtStart ?? composerText.get();
@@ -226,8 +233,8 @@ export function useComposerSubmission({
             const draftDirectory = newSessionDraft.target === 'chat' ? null : newSessionDraft.bootstrapPendingDirectory ?? newSessionDraft.directoryOverride;
             const sessionDirectory = isBtwActive ? btwDirectory ?? currentSessionDirectoryForSync : messageQueueTarget?.directory ?? currentSessionDirectoryForSync;
             const fileDirectory = (newSessionDraftOpen ? draftDirectory : sessionDirectory) ?? currentDirectory;
-            const model = isBtwActive && shownModel ? useConfigStore.getState().getModelMetadata(shownModel.providerId, shownModel.modelId) : selection.currentModelMetadata;
-            const held = await saveAttachmentsHeldForSend(chatDraftIdentity, fileDirectory ?? undefined, sent, t, model?.modalities?.input);
+            const model = isBtwActive ? selection.btwModelMetadata : selection.currentModelMetadata;
+            const held = await saveAttachmentsHeldForSend(chatDraftIdentity, fileDirectory ?? undefined, sent, t, directAttachmentInputs(model));
             if (held === 'stopped') return;
             if (held === 'saved') return submitComposerRef.current(resumed, endPreparation);
         }
@@ -819,13 +826,7 @@ export function useComposerSubmission({
         const presetText = options?.presetText;
         const preparationKey = options?.queuedOnly ? JSON.stringify([draftKey, options.queuedMessageId ?? null]) : draftKey;
         const preparing = preparationsRef.current.get(preparationKey);
-        if (preparing) {
-            if (presetText !== undefined && presetText !== preparing.presetText) {
-                const draft = getCurrentInputSnapshot().message;
-                setMessage(presetText.includes(draft.trim()) ? presetText : appendWithLineBreaks(draft, presetText));
-            }
-            return;
-        }
+        if (preparing) return presetText === preparing.presetText ? undefined : keepPresetText(options);
         const endPreparation = beginPreparation(preparationsRef.current, preparationKey, presetText);
         try {
             await submitComposer(options, endPreparation);

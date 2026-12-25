@@ -39,7 +39,7 @@ const args = (overrides: Partial<Omit<Args, 't'>> & { selectedPath: string; snif
     pdfPositionKey: null,
     pdfSrc: '',
     pdfUpdateAvailable: false,
-    rawAsset: { src: '', loading: false, renew: async () => '' },
+    rawAsset: { src: '', loading: false, tooLarge: false, renew: async () => '' },
     reloadPdfAsset: async () => {},
     saveOfficeBytes: async () => true,
     tableDelimiter: ',',
@@ -70,7 +70,7 @@ const args = (overrides: Partial<Omit<Args, 't'>> & { selectedPath: string; snif
   imageFullscreen: { available: false, setOpen: () => {} },
   imageNavigation: { imageNeighbors: null },
   layout: { suppressFileLoadingIndicator: false },
-  tabs: { selectedFile: file(overrides.selectedPath), selectedFileIsOutsideWorkspace: false },
+  tabs: { selectedFile: file(overrides.selectedPath), selectedFileIsOutsideWorkspace: false, selectedFileReadOptions: { allowOutsideWorkspace: false, directory: undefined } },
   viewModes: { mermaidViewMode: 'preview', tableViewMode: 'table' },
   // SAFETY: the binary branch only reads files.uploadFile, which is absent here, so the office save stays off.
   files: {} as Args['files'],

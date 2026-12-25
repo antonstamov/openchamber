@@ -483,7 +483,21 @@ host switcher, a mobile instance switch). Four rules hold that:
   resolves, and `synchronizeHomeDirectory` then adopts that host's
   no-project directory whatever is stored. The reset writes nothing, so the previous host's stored last
   directory survives for its next start. Coming from no host (a cold launch
-  that connects through a switch) the directory the window started with stays.
+  that connects through a switch) a web or desktop window keeps the directory it
+  started with. The mobile app keeps it only for the server it belongs to: that
+  server may not answer, and the user picks another one from the connect screen.
+  Without this the folder moved to the other server, and when it was missing
+  there, leaving it erased the last folder saved on that server. A folder with
+  no recorded owner, as after an update from a version without one, is forgotten
+  too. Moving between two keys that name no host forgets nothing.
+- `lib/lastDirectory.ts` is the only writer of `lastDirectory` and saves the
+  host's runtime key beside it as `lastDirectoryOwner`. A write without a host
+  keeps the owner of the same folder and gives any other folder none. The old
+  owner is removed first, so an interrupted write never pairs a folder with the
+  wrong host.
+- In the mobile app the chats root is never left as a missing directory. A
+  server creates it with its first chat, it is where leaving would lead, and
+  leaving would clear the last folder saved on the server.
   Leaving a host records its directory unless it is unknown; a key that names
   no host (disconnected) records none. A host whose home lookup failed still
   has a directory, and it is recorded.
@@ -1137,7 +1151,7 @@ Core model:
 
 - active runtime owns one `directories` map keyed by directory
 - each directory entry contains:
-  - repo detection, and `repoUnreadable`: Git's message when Git could not tell whether the directory is a repository (`GIT_REPOSITORY_UNREADABLE`; a refused `safe.directory`, a Git that cannot start, a timeout). `isGitRepo` stays `null` then and every git surface shows `GitRepositoryUnreadableState` for the project root (Git's words, a retry, no "Initialize Git"), never a "not a repository" answer. A nested repository selected under the root that Git cannot read is dropped like a stale selection instead, so the picker stays reachable. A directory whose status is already on screen keeps it through one such failed read and shows the state on the next one in a row; one known only from a cache, with no status yet, shows it at once instead of waiting forever. Any answer from Git clears it.
+  - repo detection, and `repoUnreadable`: Git's message when Git could not tell whether the directory is a repository (`GIT_REPOSITORY_UNREADABLE`; a refused `safe.directory`, a Git that cannot start, a timeout). `isGitRepo` stays `null` then and every git surface shows `GitRepositoryUnreadableState` for the project root (Git's words, a retry, no "Initialize Git"), never a "not a repository" answer. A nested repository the user picked that reads as one shows its own content instead of the root's state. A nested repository selected under the root that Git cannot read is dropped like a stale selection instead, so the picker stays reachable. A directory whose status is already on screen keeps it through one such failed read and shows the state on the next one in a row; one known only from a cache, with no status yet, shows it at once instead of waiting forever. Any answer from Git clears it.
   - status, and `linesOwed`: the status came from a light read and no full read has landed yet, so it lists files without line counts. It is set from the mode of the read, never from whether `diffStats` is present, because the VS Code runtime's full status carries none. The first counts of such a status are not a change to its files: they keep cached diffs and `lastStatusChange`, where comparing against missing counts used to mark every file changed.
   - branches
   - log

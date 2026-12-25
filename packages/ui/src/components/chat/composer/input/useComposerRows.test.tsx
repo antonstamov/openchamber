@@ -21,7 +21,7 @@ const makeDeps = (overrides?: { isBtwActive?: boolean; newSessionDraftOpen?: boo
   draftText: { setMessage: noop },
   editorState: { composerRef: React.createRef() },
   i18n: { t: (key: string) => key },
-  preferences: { isMobile: false },
+  preferences: { isMobile: false, chatInputRadius: '' },
   mobileShell: {
     mobileComposerExpanded: false,
     mobileShell: {
@@ -45,6 +45,7 @@ const makeDeps = (overrides?: { isBtwActive?: boolean; newSessionDraftOpen?: boo
   sessionScope: {
     chatDraftIdentity: { runtimeKey: 'test', directory: '/test', sessionId: 'session-1' },
     newSessionDraftOpen: overrides?.newSessionDraftOpen ?? false,
+    newSessionDraft: { draftId: 1, open: false, directoryOverride: null, parentID: null, target: 'chat' },
     isBtwActive: overrides?.isBtwActive ?? false,
     isBtwPanelVisible: false,
     hasPendingForm: false,

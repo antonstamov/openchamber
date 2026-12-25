@@ -48,9 +48,10 @@ list itself, since they are fixed-position. The fade stays on the glass element 
 with opacity below 1 is a backdrop root and the blur would go flat mid-fade.
 Exit needs `AnimatePresence` around the conditional popup, so each dock keys
 its panel there (BTW keys each stage, forms key the draft's identity: runtime,
-directory, session and form id); switching panels cross-fades. The frame's clearance cleanup leaves the variable alone while
-another panel is still mounted, because the outgoing panel unmounts after the
-incoming one has written its own height.
+directory, session and form id); switching panels cross-fades. Panels overlap
+during that fade, and only the newest mounted panel owns the clearance, so an
+exiting panel that resizes or unmounts cannot overwrite or clear the offset
+the incoming panel wrote (`Why the newest floating panel owns the clearance`).
 
 `FormDock` is the agent's question (a v2 form request) for the composer's
 session, one field per step with a segment row, Back / Next, and Submit in
@@ -619,8 +620,24 @@ grows by it and the transcript's tail spacer by its reserve twin
 `--chat-floating-panel-reserve` (equal to it except while a panel holds its
 room, see the question dock above; so the frame never covers the last rows), and the column carries `data-floating-panel` while any frame is
 mounted so the recap hint hides instead of landing over the transcript.
-Unmounting clears the offset and the marker; resizing or collapsing the frame
-updates it.
+Only the newest mounted frame publishes the offset and reserve: an older
+frame still fading out may resize, but keeps its measurement without
+overwriting the replacement, and unmounting the newest republishes the newest
+remaining frame. Unmounting the last clears the offset and the marker;
+resizing or collapsing the active frame updates it.
+
+### Why the newest floating panel owns the clearance and reserve
+
+An exiting panel stays mounted after the one replacing it, and it can still
+resize during its exit fade, for example when the mobile keyboard closes as a
+collapsed BTW strip replaces the expanded sheet. A count of mounted panels
+could not tell that resize was stale, so the exiting sheet published its
+large height after the strip's small height and the final unmount left the
+large value behind: the status pill and scroll button floated above the strip
+and the tail spacer kept a blank gap. Keeping the mounted panels in mount
+order makes the newest one the only publisher; older entries keep their last
+measured values so removing the newest can restore the remaining panel, and
+the last removal withdraws the offset and marker.
 
 ## Floating composer
 
@@ -1157,7 +1174,7 @@ caret). There are no thumbnails above the input.
   chip whose file is gone draws dashed with a tooltip saying so, instead of
   turning into bracketed text.
 - A click on a chip opens what it stands for (`onChipOpen` in the language
-  context): an image, a text file or a PDF in its dialog, as in a sent message,
+  context): an image, a video, a text file or a PDF in its dialog, as in a sent message,
   a file by path in the file viewer, an item in the Tracker. Where the Tracker
   cannot show the item (VS Code, a repository no open project reads, a tracker
   nobody signed in to) the chip opens its link in the browser
@@ -1170,8 +1187,8 @@ caret). There are no thumbnails above the input.
   (`MessageFilesDisplay`, compact) of tiles of one height, images as
   thumbnails and files as small pages: the name on up to two lines, then the
   type and the size when the part carries it, scrolled sideways when they
-  do not fit. A visible prose chip that opens a non-image file replaces its
-  tile. Images keep their thumbnails, and a citation clipped by collapse
+  do not fit. Images and videos keep their thumbnails. A visible prose chip
+  that opens another file replaces its tile, and a citation clipped by collapse
   leaves the file reachable from its tile.
 An Android image paste arrives from the input method rather than from a paste event, because
 a WebView declares no content types on its `EditorInfo` and the IME refuses the paste before

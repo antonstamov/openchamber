@@ -27,6 +27,9 @@ functions.
 
 ## Invariants
 
+- A buffered media preview over the size limit still renders `MediaArtifact`
+  in the error slot. Download uses the selected file's read options. Other
+  read failures keep the retry action.
 - Position memory retains coordinates only, without editor instances or file
   contents. Editor positions are read before DOM teardown collapses offsets;
   preview cleanup keeps the last scroll event's coordinates.
@@ -45,6 +48,10 @@ functions.
 - Mobile line comments collapse native text selection while the comment bar is
   open because the system copy/paste toolbar would cover it. The line-range
   decoration preserves the selected range; desktop keeps native selection.
+- Unfinished comments of every kind belong to the file, not to `FilesView`:
+  `useFileComments` reads them from `lib/unfinishedComments` by runtime and
+  path, so they survive a file switch, a closed tab and an unmounted view, and
+  follow a rename. Changing the workspace root does not touch them.
 - Git gutters accept an empty baseline only for a status-listed new file.
   Ignored and untracked-by-HEAD files can also return an empty original and must
   not appear wholly added. Refetch keys include the file's own status and branch,
@@ -89,6 +96,10 @@ functions.
   context-panel tab shows a dot while text waits.
 - A rename or move carries the text to the new path (`lib/fileDrafts` follows
   `filePathMoves`), and deleting a file or folder drops the text inside it.
+- A delete, from the open file's menu or the sidebar tree, goes through
+  `closeDeletedPath`: it drops the unsaved text first, so nothing asks and
+  Auto-save cannot write the file back, then closes every file tab at or below
+  the path and selects the file the active tab names.
 - Only a closed tab drops its text, so every user close path goes through
   `closeFilesKeepingDrafts`: the tab strip's close button, its Close others /
   left / right / all menu, the close shortcut and the editor's own close. A
