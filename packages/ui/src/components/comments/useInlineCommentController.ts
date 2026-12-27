@@ -25,6 +25,7 @@ import {
   changeCommentFields,
   createUnfinishedCommentStore,
   fileCommentKey,
+  hasUnfinishedText,
   trackUnfinishedComments,
   type CommentFields,
   type CommentImages,
@@ -152,7 +153,7 @@ export function useInlineCommentController<TRange extends LineRangeBase>(
   const commentText = shown?.text ?? '';
   const editingDraftId = shownEdit?.editing?.draftId ?? null;
   const selectionAnchor = shown?.anchor;
-  const hasUnfinished = Boolean(fields && (fields.fresh?.text || Object.keys(fields.edits).length > 0));
+  const hasUnfinished = hasUnfinishedText(fields);
 
   // The draft text the current edit started from: a late transcript landing
   // in the store meanwhile is merged into the save, not overwritten by it.
@@ -264,13 +265,13 @@ export function useInlineCommentController<TRange extends LineRangeBase>(
     editBaseRef.current = draft.text;
     editBaseIdRef.current = draft.id;
     lastSelectionRef.current = range;
-    const edit = { selection: range, text: draft.text, anchor: anchorAt(range), editing: { draftId: draft.id, target } };
+    const edit = { selection: range, text: draft.text, anchor: anchorAt(range), editing: { draftId: draft.id, target, sessionId: currentSessionId, savedText: draft.text } };
     changeCommentFields(store, fieldsKey, (current) => ({
       place,
       fresh: current.fresh?.text.trim() ? current.fresh : undefined,
       edits: { ...current.edits, [targetKey]: edit },
     }));
-  }, [anchorAt, latestRef]);
+  }, [anchorAt, currentSessionId, latestRef]);
 
   const deleteDraft = React.useCallback((draft: InlineCommentDraft) => {
     if (target) removeDraft(target, draft.id);

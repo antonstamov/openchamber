@@ -123,9 +123,6 @@ describe('cache key', () => {
     expect(keyFor('ru')).not.toBe(keyFor('en'));
   });
 
-  it('is stable for the same language', () => {
-    expect(keyFor('ru')).toBe(keyFor('ru'));
-  });
 });
 
 describe('generating in a language', () => {

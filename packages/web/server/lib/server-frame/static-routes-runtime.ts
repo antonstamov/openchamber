@@ -115,7 +115,6 @@ export const createStaticRoutesRuntime = (dependencies: StaticRoutesDependencies
       }));
 
       registerPwaManifestRoute(app, {
-        process,
         resolveProjectDirectory,
         buildOpenCodeUrl,
         getOpenCodeAuthHeaders,

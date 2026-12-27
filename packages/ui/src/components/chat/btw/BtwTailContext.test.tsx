@@ -119,8 +119,6 @@ describe('btw sheet folding', () => {
         importTheme: unexpectedThemeChange,
         deleteImportedTheme: unexpectedThemeChange,
         customThemeIds: [],
-        isSystemPreference: false,
-        setSystemPreference: unexpectedThemeChange,
         themeMode: 'light',
         setThemeMode: unexpectedThemeChange,
         lightThemeId: theme.metadata.id,

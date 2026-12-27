@@ -10,6 +10,7 @@ import { useChangeRequestReviewContext } from '@/components/review/useChangeRequ
 import { diffLineSource } from '@/lib/diff/selectedDiffLines';
 import { textLineSource } from '@/lib/commentAnchor';
 import type { DiffCommentOrigin } from '@/lib/diffCommentOrigin';
+import type { FileCommentPlace, UnfinishedCommentStore } from '@/lib/unfinishedComments';
 import { useLiveRowReport } from '@/hooks/useStackedLiveRows';
 import { extractSelectedCode, isSameSelection } from './diffSelection';
 import type { DiffAnnotation } from './types';
@@ -22,6 +23,7 @@ interface DiffCommentsInput {
   commentLabel?: string;
   language: string;
   commentOrigin: DiffCommentOrigin | undefined;
+  keptComment?: { store: UnfinishedCommentStore<SelectedLineRange>; place: FileCommentPlace };
   enableComments: boolean;
   isMobile: boolean;
   diffInstanceRef: RefObject<PierreFileDiff<DiffAnnotation> | null>;
@@ -36,6 +38,7 @@ export const useDiffComments = ({
   commentLabel,
   language,
   commentOrigin,
+  keptComment,
   enableComments,
   isMobile,
   diffInstanceRef,
@@ -50,6 +53,7 @@ export const useDiffComments = ({
     fileLabel: commentLabel || fileName || 'unknown',
     origin: commentOrigin,
     language,
+    kept: keptComment,
     getCodeForRange: (range) => extractSelectedCode(original, modified, incomingFileDiff, range),
     toStoreRange: (range) => ({
       startLine: range.start,
@@ -86,6 +90,7 @@ export const useDiffComments = ({
     [onUnsavedCommentChange],
   );
   useLiveRowReport(fileName ?? '', hasUnfinished, onUnsavedCommentChange ? reportUnsavedComment : undefined);
+  const unfinishedLine = hasUnfinished && selection ? Math.max(selection.start, selection.end) : null;
   const fileDrafts = useMemo(() => diffDrafts.filter((draft) => !isWholeFileComment(draft)), [diffDrafts]);
 
   const review = useChangeRequestReviewContext();
@@ -239,6 +244,7 @@ export const useDiffComments = ({
     startEdit,
     deleteDraft,
     fileDrafts,
+    unfinishedLine,
     review,
     reviewUnavailable,
     reviewItems,

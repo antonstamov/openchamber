@@ -201,20 +201,6 @@ export function FilePreviewCommentMenu({ containerRef, filePath, fileContent }: 
 
   const lineRange = commentMode ? resolveLineRange(selectedText) : null;
 
-  const highlightOverlay = commentMode && highlightRects && highlightRects.length > 0
-    ? (
-      <div className="pointer-events-none fixed inset-0 z-40">
-        {highlightRects.map((rect, index) => (
-          <div
-            key={index}
-            className="oc-chat-comment-rect absolute"
-            style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}
-          />
-        ))}
-      </div>
-    )
-    : null;
-
   const commentInput = (
     <InlineCommentInput
       initialText={initialCommentText}
@@ -232,7 +218,7 @@ export function FilePreviewCommentMenu({ containerRef, filePath, fileContent }: 
       anchor={anchor}
       commentMode={commentMode}
       commentInput={commentInput}
-      highlightOverlay={highlightOverlay}
+      highlightRects={highlightRects}
       menuRef={menuRef}
       onComment={() => openComment('')}
     />

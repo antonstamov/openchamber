@@ -108,7 +108,6 @@ const FieldInlineDictationButton: React.FC<{
         view={recording.view}
         actions={actions}
         buttonClassName={buttonClassName}
-        iconClassName={iconClassName}
       />
     );
   }

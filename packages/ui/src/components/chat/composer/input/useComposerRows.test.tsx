@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { Window } from 'happy-dom';
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { SessionDoneHintRow } from '@/components/chat/SessionDoneHintRow';
+import { ComposerSessionHints } from './ComposerSessionRows';
 import { useUIStore } from '@/stores/useUIStore';
 import { useComposerRows } from './useComposerRows';
 
@@ -18,27 +18,9 @@ const makeDeps = (overrides?: { isBtwActive?: boolean; newSessionDraftOpen?: boo
   props: { active: true },
   showAgentStatus: true,
   isLocalPrompt: false,
-  draftText: { setMessage: noop },
   editorState: { composerRef: React.createRef() },
   i18n: { t: (key: string) => key },
   preferences: { isMobile: false, chatInputRadius: '' },
-  mobileShell: {
-    mobileComposerExpanded: false,
-    mobileShell: {
-      expanded: false,
-      focused: false,
-      overlayHostBusy: false,
-      dictationActive: false,
-      expand: noop,
-      onDictationActiveChange: noop,
-      holdDictationSend: noop,
-      holdSend: noop,
-      onEditorFocus: noop,
-      onEditorBlur: noop,
-      skipNextOverlayCloseRestore: noop,
-      cancelOverlayCloseRestore: noop,
-    },
-  },
   inlineContext: { hasDrafts: false, inlineDraftTarget: null },
   referenceActions: { openAttachmentByName: noop },
   sendAvailability: { hasContent: false, pendingFirstSend: null, isPageWaiting: false },
@@ -54,14 +36,14 @@ const makeDeps = (overrides?: { isBtwActive?: boolean; newSessionDraftOpen?: boo
     currentDirectory: '/test',
     setReviewDialogOpen: noop,
     sessionFolder: { tracked: false, missing: false, confirmed: true, recheck: noop, markMissing: noop, clearSendMark: noop },
-    trustPausedDirectory: null,
     btwComposerSessionId: null,
     inputMode: 'normal',
+    attachedFiles: [],
   },
-  queueState: { queuedMessages: [], parentMessageQueueTarget: null, followUpBehavior: 'queue' },
+  queueState: { queuedMessages: [], followUpBehavior: 'queue' },
   draftTarget: { showDraftTargetSelectors: false, messageWaitsForSpace: false, unavailableDraftMachine: null },
   selection: { currentAgentName: undefined, effectiveBtwSelection: { agent: undefined, model: null, variant: undefined }, agentStatus: { promptAgent: undefined, recordedAgent: undefined, pickedAgent: null, reconcilingAgent: false, routedByAuto: false, catalog: [] }, currentProviderId: 'prov', currentModelId: 'mod' },
-  queueActions: { handleQueuedMessageEdit: noop, handleQueuedMessageSend: noop },
+  queueActions: { handleQueuedMessageEdit: noop, handleQueuedMessageSend: noop, handleSubmitRef: { current: async () => {} } },
   sessionLifecycle: { sessionPhase: 'idle', currentSessionPhase: 'idle', autoReviewRunning: false, handleOpenMobilePanel: noop },
   editorActions: { handleCycleThinking: noop, handleOpenThinkingPanel: noop, handleCycleAgent: noop },
   referencePicker: { handleOpenAgentPanel: noop },
@@ -72,10 +54,14 @@ const makeDeps = (overrides?: { isBtwActive?: boolean; newSessionDraftOpen?: boo
 const elementChildren = (element: React.ReactElement): React.ReactNode =>
   (element.props as { children?: React.ReactNode }).children;
 
-const hasDoneHintRow = (node: React.ReactNode): boolean => {
-  if (!React.isValidElement(node)) return false;
-  if (node.type === SessionDoneHintRow) return true;
-  return React.Children.toArray(elementChildren(node)).some(hasDoneHintRow);
+const doneHintEnabledIn = (node: React.ReactNode): boolean | undefined => {
+  if (!React.isValidElement(node)) return undefined;
+  if (node.type === ComposerSessionHints) return Boolean((node.props as { doneHintEnabled?: boolean }).doneHintEnabled);
+  for (const child of React.Children.toArray(elementChildren(node))) {
+    const result = doneHintEnabledIn(child);
+    if (result !== undefined) return result;
+  }
+  return undefined;
 };
 
 describe('done hint row gate', () => {
@@ -122,18 +108,18 @@ describe('done hint row gate', () => {
     await windowInstance.happyDOM.close();
   });
 
-  test('mounts the done hint row while the preference is on', async () => {
+  test('enables the done hint row while the preference is on', async () => {
     useUIStore.setState({ sessionWorkDoneHintEnabled: true });
-    expect(hasDoneHintRow(await renderTopRows(makeDeps()))).toBe(true);
+    expect(doneHintEnabledIn(await renderTopRows(makeDeps()))).toBe(true);
   });
 
-  test('omits the done hint row while the preference is off', async () => {
+  test('hides the done hint row while the preference is off', async () => {
     useUIStore.setState({ sessionWorkDoneHintEnabled: false });
-    expect(hasDoneHintRow(await renderTopRows(makeDeps()))).toBe(false);
+    expect(doneHintEnabledIn(await renderTopRows(makeDeps()))).toBe(false);
   });
 
   test('keeps hiding the done hint row in BTW while the preference is on', async () => {
     useUIStore.setState({ sessionWorkDoneHintEnabled: true });
-    expect(hasDoneHintRow(await renderTopRows(makeDeps({ isBtwActive: true })))).toBe(false);
+    expect(doneHintEnabledIn(await renderTopRows(makeDeps({ isBtwActive: true })))).toBe(false);
   });
 });

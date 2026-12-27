@@ -763,7 +763,7 @@ export const Header: React.FC = () => {
               <Button
                 variant="ghost"
                 size="icon"
-                className="app-region-no-drag me-1 size-6 text-muted-foreground hover:bg-transparent hover:text-foreground"
+                className="app-region-no-drag me-1 size-6 text-muted-foreground hover:text-foreground"
                 aria-label={t('header.mainSurface.backToChat')}
                 onClick={() => useUIStore.getState().closeMainSurfaces()}
               >
@@ -788,7 +788,7 @@ export const Header: React.FC = () => {
             {isCurrentSessionAiRenaming ? <Icon name="loader-4" className="me-1 size-3 shrink-0 animate-spin text-primary" aria-label={t('sessions.aiRename.generating')} /> : null}
             {!isSidebarOpen ? (
               <Tooltip>
-              <SessionSwitcherDropdown align="start">
+              <SessionSwitcherDropdown>
                 <TooltipTrigger asChild>
                 <button
                   type="button"
@@ -826,7 +826,7 @@ export const Header: React.FC = () => {
                     type="submit"
                     aria-label={t('sessions.sidebar.session.rename.save')}
                     title={t('sessions.sidebar.session.rename.save')}
-                    className="shrink-0 text-muted-foreground hover:text-foreground"
+                    className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <Icon name="check" className="size-4" />
                   </button>
@@ -835,7 +835,7 @@ export const Header: React.FC = () => {
                     onClick={() => setIsRenamingHeaderSession(false)}
                     aria-label={t('sessions.sidebar.session.rename.cancel')}
                     title={t('sessions.sidebar.session.rename.cancel')}
-                    className="shrink-0 text-muted-foreground hover:text-foreground"
+                    className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <Icon name="close" className="size-4" />
                   </button>
@@ -882,7 +882,7 @@ export const Header: React.FC = () => {
                   }}
                 >
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="xs" className="h-[1.125rem] w-6 px-0 text-muted-foreground hover:bg-transparent hover:text-foreground" aria-label={t('header.sessionActions.openAria')}>
+                    <Button variant="ghost" size="xs" className="h-[1.125rem] w-6 px-0 text-muted-foreground hover:text-foreground" aria-label={t('header.sessionActions.openAria')}>
                       <Icon name="more" className="size-4" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -939,7 +939,7 @@ export const Header: React.FC = () => {
                     type="submit"
                     aria-label={t('sessions.sidebar.session.rename.save')}
                     title={t('sessions.sidebar.session.rename.save')}
-                    className="shrink-0 text-muted-foreground hover:text-foreground"
+                    className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <Icon name="check" className="size-4" />
                   </button>
@@ -948,7 +948,7 @@ export const Header: React.FC = () => {
                     onClick={() => setIsRenamingHeaderSession(false)}
                     aria-label={t('sessions.sidebar.session.rename.cancel')}
                     title={t('sessions.sidebar.session.rename.cancel')}
-                    className="shrink-0 text-muted-foreground hover:text-foreground"
+                    className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <Icon name="close" className="size-4" />
                   </button>
@@ -1045,10 +1045,10 @@ export const Header: React.FC = () => {
             <DialogDescription>{t('sessions.sidebar.dialogs.deleteSession.single', { sessionTitle: pendingDeleteSessionTitle })}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" size="sm" onClick={() => setPendingDeleteSessionId(null)}>
+            <Button variant="ghost" size="sm" onClick={() => setPendingDeleteSessionId(null)}>
               {t('sessions.sidebar.dialogs.cancel')}
             </Button>
-            <Button variant="destructive" size="sm" onClick={() => void confirmHeaderDelete()}>
+            <Button variant="destructive-confirm" size="sm" onClick={() => void confirmHeaderDelete()}>
               {t('sessions.sidebar.bulkActions.delete')}
             </Button>
           </DialogFooter>
