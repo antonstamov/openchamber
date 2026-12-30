@@ -60,6 +60,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { leadBoardI18n } from './leadBoard.i18n';
 import { squadI18n } from './squad.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
@@ -124,6 +125,13 @@ import { syncedItemsI18n } from './synced-items.i18n';
 import type { I18nKey } from './en';
 
 export const dict: Record<I18nKey, string> = {
+  'chat.activity.title': 'Активность сессии',
+  'chat.activity.permission': 'Разрешение',
+  'chat.activity.question': 'Вопрос',
+  'chat.activity.queue': '{count} в очереди',
+  'chat.activity.jobs': 'Выполняется: {count}',
+  'chat.activity.done': 'Похоже, готово',
+  'chat.activity.review': 'Готово к ревью',
   'quota.family.zen': 'Модели Zen',
   'quota.value.requests': 'Запросы: {count}',
   'quota.value.spent': 'Потрачено {spent}',
@@ -321,6 +329,7 @@ export const dict: Record<I18nKey, string> = {
   ...worktreeArchiveI18n.ru,
   ...operatorChildrenI18n.ru,
   ...leadI18n.ru,
+  ...leadBoardI18n.ru,
   ...squadI18n.ru,
   ...syncedItemsI18n.ru,
   ...omniSearchI18n.ru,
@@ -497,8 +506,6 @@ export const dict: Record<I18nKey, string> = {
   'mobile.menu.instances': 'Инстансы',
   'mobile.menu.update': 'Обновить',
   'mobile.menu.settings': 'Настройки',
-  'mobile.sessions.empty.noProjectsTitle': 'Пока нет проектов',
-  'mobile.sessions.empty.noProjectsDescription': 'Добавьте проект, чтобы начать общаться с кодом.',
   'mobile.sessions.newChat': 'Новый чат',
   'mobile.sessions.editOrder': 'Изменить порядок проектов',
   'mobile.sessions.doneEditing': 'Готово',
@@ -745,8 +752,7 @@ export const dict: Record<I18nKey, string> = {
   'sessions.sidebar.footer.actions.updateApp': 'Обновить приложение',
   'sessions.sidebar.empty.noSessions.title': 'Сессий пока нет',
   'sessions.sidebar.empty.noSessions.description': 'Создайте свою первую сессию, чтобы начать программировать.',
-  'sessions.sidebar.empty.noProjects.title': 'Проектов пока нет',
-  'sessions.sidebar.empty.noProjects.description': 'Добавьте проект, чтобы начать программировать.',
+  'sessions.sidebar.empty.noProjects.description': 'Выберите папку с вашим кодом.',
   'sessions.sidebar.empty.noMatches.title': 'Нет подходящих сессий',
   'sessions.sidebar.empty.noMatches.description': 'Попробуйте другой заголовок, ветку, папку или путь.',
   'sessions.sidebar.activity.chatsTitle': 'Чаты',

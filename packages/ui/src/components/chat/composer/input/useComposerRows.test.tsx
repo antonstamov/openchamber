@@ -20,7 +20,7 @@ const makeDeps = (overrides?: { isBtwActive?: boolean; newSessionDraftOpen?: boo
   isLocalPrompt: false,
   editorState: { composerRef: React.createRef() },
   i18n: { t: (key: string) => key },
-  preferences: { isMobile: false, chatInputRadius: '' },
+  preferences: { isMobile: false, isTabletLayout: false, hasHardwareKeyboard: false, chatInputRadius: '' },
   inlineContext: { hasDrafts: false, inlineDraftTarget: null },
   referenceActions: { openAttachmentByName: noop },
   sendAvailability: { hasContent: false, pendingFirstSend: null, isPageWaiting: false },
