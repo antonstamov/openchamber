@@ -126,6 +126,8 @@ import type { I18nKey } from './en';
 
 export const dict: Record<I18nKey, string> = {
   'chat.activity.title': 'Активность сессии',
+  'chat.activity.titleMore': 'Активность сессии, ещё {count}',
+  'chat.activity.status': 'Подробности состояния',
   'chat.activity.permission': 'Разрешение',
   'chat.activity.question': 'Вопрос',
   'chat.activity.queue': '{count} в очереди',
@@ -1969,6 +1971,9 @@ export const dict: Record<I18nKey, string> = {
   'chat.prWatch.status.failed': 'проверка не пройдена',
   'chat.prWatch.status.waking': 'агент просыпается',
   'chat.prWatch.actions.stop': 'Перестать следить',
+  'chat.prWatch.status.open': 'нет результатов проверок',
+  'chat.prWatch.status.unknown': 'ждём первого результата',
+  'chat.prWatch.actions.stopOne': 'Перестать следить за {reference}',
   'chat.prWatch.actions.stopAll': 'Остановить все',
   'chat.prWatch.toast.stopFailed': 'Не удалось связаться с сервером, чтобы перестать следить за PR. Повторите.',
   'chat.extensionWait.title': 'Ожидание: {title}',
@@ -3524,6 +3529,7 @@ export const dict: Record<I18nKey, string> = {
   'chat.permissionCard.summary.grep': 'Поиск по содержимому файлов',
   'chat.permissionCard.summary.webfetch': 'Открытие веб-страницы',
   'chat.permissionCard.summary.websearch': 'Поиск в интернете',
+  'chat.tool.readSkill': 'Прочитать навык',
   'chat.permissionCard.summary.skill': 'Загрузка навыка',
   'chat.permissionCard.summary.tool': 'Использование {tool}',
   'chat.permissionCard.summary.inPath': 'в {path}',
